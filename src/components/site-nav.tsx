@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
 const links = [
-  { href: "/", label: "Accueil" },
-  { href: "/yoga-femmes", label: "Yoga femmes" },
+  { href: "/yoga-femmes", label: "Accueil" },
+  { href: "/", label: "À propos de moi" },
+  { href: "/reserver", label: "Réserver une séance", cta: true },
   { href: "/entreprises", label: "Entreprise" },
   { href: "/ateliers", label: "Ateliers" },
   { href: "/blog", label: "Blog" },
@@ -63,20 +64,16 @@ export function SiteNav() {
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="rounded-lg px-3 py-2 text-[var(--muted)] hover:bg-[var(--beige)] hover:text-[var(--foreground)]"
+                className={
+                  item.cta
+                    ? "brand-btn brand-btn-sm rounded-lg px-4 py-2"
+                    : "rounded-lg px-3 py-2 text-[var(--muted)] hover:bg-[var(--beige)] hover:text-[var(--foreground)]"
+                }
               >
                 {item.label}
               </Link>
             </li>
           ))}
-          <li>
-            <Link
-              href="/reserver"
-              className="brand-btn brand-btn-sm ml-2 rounded-lg px-4 py-2"
-            >
-              Réserver
-            </Link>
-          </li>
         </ul>
       </nav>
 
@@ -94,25 +91,20 @@ export function SiteNav() {
           >
             <ul className="flex flex-col py-2">
               {links.map((item) => (
-                <li key={item.href}>
+                <li key={item.href} className={item.cta ? "px-6 py-3" : undefined}>
                   <Link
                     href={item.href}
-                    className="block px-6 py-3.5 text-base hover:bg-[var(--beige)]"
+                    className={
+                      item.cta
+                        ? "brand-btn brand-btn-sm inline-flex rounded-lg px-4 py-2"
+                        : "block px-6 py-3.5 text-base hover:bg-[var(--beige)]"
+                    }
                     onClick={() => setOpen(false)}
                   >
                     {item.label}
                   </Link>
                 </li>
               ))}
-              <li className="px-6 py-3">
-                <Link
-                  href="/reserver"
-                  className="brand-btn brand-btn-sm inline-flex rounded-lg px-4 py-2"
-                  onClick={() => setOpen(false)}
-                >
-                  Réserver une séance
-                </Link>
-              </li>
             </ul>
           </div>
         </>

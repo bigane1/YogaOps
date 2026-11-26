@@ -625,9 +625,19 @@ export default async function ReserverPage({ searchParams }: Props) {
                         <form action={reserveSlot} className="mt-4 grid gap-3 max-w-xl">
                           <input type="hidden" name="slotId" value={selectedSlotForForm.id} />
                           {!canBook ? (
-                            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                              Connectez-vous pour finaliser la réservation.
-                            </p>
+                            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-900">
+                              <p>Connectez-vous pour finaliser la réservation.</p>
+                              {!member ? (
+                                <Link
+                                  href={`/compte/connexion?next=${encodeURIComponent(
+                                    `/reserver?date=${selectedDateKey}${typeQuery}&slotId=${encodeURIComponent(selectedSlotForForm.id)}#creneaux`,
+                                  )}`}
+                                  className="brand-btn brand-btn-sm mt-3 inline-flex rounded-lg px-4 py-2"
+                                >
+                                  Se connecter ou créer un compte
+                                </Link>
+                              ) : null}
+                            </div>
                           ) : (
                             <p className="rounded-lg bg-[var(--beige)] px-3 py-2 text-sm">
                               Réservation pour <strong>{memberDisplayName(member)}</strong> ·{" "}
