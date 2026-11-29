@@ -237,6 +237,18 @@ export default async function ReserverPage({ searchParams }: Props) {
           </p>
         )}
 
+        {errorParam === "already_booked" ? (
+          <p id="reservation-message" className="brand-alert mt-6 scroll-mt-24 rounded-lg p-3 text-sm">
+            Vous avez déjà réservé ce créneau.
+          </p>
+        ) : null}
+
+        {errorParam === "slot_unavailable" ? (
+          <p id="reservation-message" className="brand-alert mt-6 scroll-mt-24 rounded-lg p-3 text-sm">
+            Ce créneau n&apos;est plus disponible. Choisissez un autre créneau.
+          </p>
+        ) : null}
+
         {errorParam === "stripe_checkout" ? (
           <p className="brand-alert mt-6 rounded-lg p-3 text-sm">
             Le paiement en ligne n&apos;a pas pu être initialisé. Vérifiez Stripe puis réessayez.
@@ -624,6 +636,11 @@ export default async function ReserverPage({ searchParams }: Props) {
                       return (
                         <form action={reserveSlot} className="mt-4 grid gap-3 max-w-xl">
                           <input type="hidden" name="slotId" value={selectedSlotForForm.id} />
+                          <input
+                            type="hidden"
+                            name="returnTo"
+                            value={`/reserver-une-seance?date=${selectedDateKey}${typeQuery}&slotId=${encodeURIComponent(selectedSlotForForm.id)}`}
+                          />
                           {!canBook ? (
                             <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-900">
                               <p>Connectez-vous pour finaliser la réservation.</p>

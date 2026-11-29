@@ -205,17 +205,18 @@ export async function reserveSlot(formData: FormData) {
     );
   }
 
-  const booking = await prisma.$transaction(async (tx) => {
+  const txResult = await prisma.$transaction(async (tx) => {
     const slot = await tx.timeSlot.findUnique({
       where: { id: slotId },
       include: { course: true },
     });
 
-    if (!slot || slot.available <= 0) {
-      throw new Error("Ce créneau n'est plus disponible.");
+    if (!slot) {
+      return { error: "slot_unavailable" as const };
     }
 
-    const alreadyBooked = await tx.booking.findFirst({
+    // Réservation déjà existante de cette membre sur ce créneau.
+    const existing = await tx.booking.findFirst({
       where: {
         slotId,
         memberId: member.id,
@@ -223,8 +224,12 @@ export async function reserveSlot(formData: FormData) {
       },
       select: { id: true },
     });
-    if (alreadyBooked) {
-      throw new Error("Vous avez déjà réservé ce créneau.");
+    if (existing) {
+      return { error: "already_booked" as const };
+    }
+
+    if (slot.available <= 0) {
+      return { error: "slot_unavailable" as const };
     }
 
     if (paymentMethod === PaymentMethod.stripe && !slot.course.acceptsUnitPayment) {
@@ -274,7 +279,7 @@ export async function reserveSlot(formData: FormData) {
       data: { available: slot.available - 1, booked: slot.booked + 1 },
     });
 
-    return tx.booking.create({
+    const created = await tx.booking.create({
       data: {
         customerName,
         customerEmail,
@@ -289,9 +294,49 @@ export async function reserveSlot(formData: FormData) {
       },
       include: { slot: { include: { course: true } } },
     });
+    return { booking: created };
   });
 
+  if ("error" in txResult) {
+    // On revient sur le même créneau (returnTo limité à cette page, pas de redirection externe).
+    const returnTo = String(formData.get("returnTo") ?? "");
+    const base = returnTo.startsWith("/reserver-une-seance?")
+      ? returnTo
+      : "/reserver-une-seance?";
+    const sep = base.endsWith("?") ? "" : "&";
+    redirect(`${base}${sep}error=${txResult.error}#reservation-message`);
+  }
+  const { booking } = txResult;
+
   if (paymentMethod === PaymentMethod.credit_pack) {
+    // Réservation confirmée : on crée (ou réutilise) le lien Zoom du créneau, comme pour Stripe.
+    let zoomLink: string | null = booking.slot.zoomLink ?? null;
+    try {
+      zoomLink = await prisma.$transaction(
+        async (tx) => {
+          const link = await resolveOrCreateSharedZoomLink(tx, {
+            bookingId: booking.id,
+            slotId: booking.slotId,
+            courseTitle: booking.slot.course.title,
+            slotStartsAt: booking.slot.startsAt,
+            durationMin: booking.slot.course.durationMin,
+            location: booking.slot.course.location,
+            bookingZoomLink: booking.zoomLink,
+          });
+          if (link) {
+            await tx.booking.update({
+              where: { id: booking.id },
+              data: { zoomLink: link },
+            });
+          }
+          return link;
+        },
+        { timeout: 20000 },
+      );
+    } catch {
+      // la réservation reste valide ; le lien pourra être renseigné dans le backoffice
+    }
+
     try {
       await sendBookingConfirmationEmail({
         bookingId: booking.id,
@@ -299,7 +344,7 @@ export async function reserveSlot(formData: FormData) {
         customerName,
         courseTitle: booking.slot.course.title,
         startsAt: booking.slot.startsAt,
-        zoomLink: booking.slot.zoomLink,
+        zoomLink,
         priceEur: 0,
       });
     } catch {

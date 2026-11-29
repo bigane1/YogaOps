@@ -16,8 +16,19 @@ type Props = {
     type?: string;
     payment?: string;
     q?: string;
+    start?: string;
   }>;
 };
+
+/** Planning consultable sur 4 mois (≈ 17 semaines) vers l'avenir, et 4 semaines vers le passé. */
+const WEEKS_AHEAD = 17;
+const WEEKS_BACK = 4;
+
+function mondayOf(date: Date): Date {
+  const d = startOfDay(date);
+  const day = d.getDay();
+  return addDays(d, day === 0 ? -6 : 1 - day);
+}
 
 export default async function AdminPlanningPage({ searchParams }: Props) {
   await ensureSeedData();
@@ -47,14 +58,30 @@ export default async function AdminPlanningPage({ searchParams }: Props) {
   const paymentFilter = params.payment ?? "all";
   const q = (params.q ?? "").trim().toLowerCase();
 
-  const today = startOfDay(new Date());
-  const weekStart = (() => {
-    const d = new Date(today);
-    const day = d.getDay();
-    const mondayOffset = day === 0 ? -6 : 1 - day;
-    return addDays(d, mondayOffset);
-  })();
+  const currentWeekStart = mondayOf(new Date());
+  const minWeekStart = addDays(currentWeekStart, -7 * WEEKS_BACK);
+  const maxWeekStart = addDays(currentWeekStart, 7 * WEEKS_AHEAD);
+  const requested = /^(\d{4})-(\d{2})-(\d{2})$/.exec(params.start ?? "");
+  let weekStart = requested
+    ? mondayOf(new Date(Number(requested[1]), Number(requested[2]) - 1, Number(requested[3])))
+    : currentWeekStart;
+  if (weekStart < minWeekStart) weekStart = minWeekStart;
+  if (weekStart > maxWeekStart) weekStart = maxWeekStart;
   const weekEnd = addDays(weekStart, 7);
+  const prevWeekStart = addDays(weekStart, -7);
+  const nextWeekStart = addDays(weekStart, 7);
+  const weekOptions = Array.from({ length: WEEKS_BACK + WEEKS_AHEAD + 1 }).map((_, i) =>
+    addDays(minWeekStart, i * 7)
+  );
+  const filterQuery = (start: Date) => {
+    const sp = new URLSearchParams();
+    sp.set("start", toSiteDateKey(start));
+    if (statusFilter !== "all") sp.set("status", statusFilter);
+    if (typeFilter !== "all") sp.set("type", typeFilter);
+    if (paymentFilter !== "all") sp.set("payment", paymentFilter);
+    if (q) sp.set("q", q);
+    return `?${sp.toString()}`;
+  };
   const weekDays = Array.from({ length: 7 }).map((_, i) => addDays(weekStart, i));
 
   const [weekSlots, weekBookings] = await Promise.all([
@@ -76,12 +103,41 @@ export default async function AdminPlanningPage({ searchParams }: Props) {
       <SiteNav />
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <h1 className="text-3xl font-semibold tracking-tight" style={{ color: "var(--brand)" }}>
-          Planning (7 jours)
+          Planning
         </h1>
         <AdminSubnav />
 
-        <section className="brand-card mt-6 rounded-xl p-4">
+        <section className="brand-card mt-6 flex flex-wrap items-center gap-2 rounded-xl p-4">
+          {weekStart > minWeekStart ? (
+            <a href={filterQuery(prevWeekStart)} className="brand-btn-secondary brand-btn-sm rounded-md border px-3 py-2 text-sm">
+              ← Semaine précédente
+            </a>
+          ) : null}
+          <span className="text-sm font-semibold" style={{ color: "var(--brand)" }}>
+            Du {formatSiteDate(weekStart, { day: "2-digit", month: "2-digit", year: "numeric" })} au{" "}
+            {formatSiteDate(addDays(weekStart, 6), { day: "2-digit", month: "2-digit", year: "numeric" })}
+          </span>
+          {weekStart < maxWeekStart ? (
+            <a href={filterQuery(nextWeekStart)} className="brand-btn-secondary brand-btn-sm rounded-md border px-3 py-2 text-sm">
+              Semaine suivante →
+            </a>
+          ) : null}
+          {weekStart.getTime() !== currentWeekStart.getTime() ? (
+            <a href={filterQuery(currentWeekStart)} className="text-sm underline">
+              Aujourd&apos;hui
+            </a>
+          ) : null}
+        </section>
+
+        <section className="brand-card mt-4 rounded-xl p-4">
           <form className="grid gap-2 sm:grid-cols-4">
+            <select name="start" defaultValue={toSiteDateKey(weekStart)} className="brand-field rounded-md px-3 py-2 text-sm sm:col-span-4">
+              {weekOptions.map((w) => (
+                <option key={toSiteDateKey(w)} value={toSiteDateKey(w)}>
+                  Semaine du {formatSiteDate(w, { day: "2-digit", month: "2-digit", year: "numeric" })}
+                </option>
+              ))}
+            </select>
             <select name="status" defaultValue={statusFilter} className="brand-field rounded-md px-3 py-2 text-sm">
               <option value="all">Tous statuts</option>
               <option value="pending">En attente</option>
