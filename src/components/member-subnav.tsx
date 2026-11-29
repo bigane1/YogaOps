@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const items = [
   { href: "/compte", label: "Tableau de bord" },
   { href: "/compte/cartes", label: "Mes cartes" },
-  { href: "/reserver", label: "Réserver" },
+  { href: "/reserver-une-seance", label: "Réserver" },
   { href: "/compte/profil", label: "Mon profil" },
 ];
 

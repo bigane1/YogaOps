@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     "Séances de yoga douces pour les femmes derrière un écran : collectif, Femmes Tech et accompagnement individuel.",
 };
 
-export default async function YogaFemmesPage() {
+export default async function AccueilPage() {
   await ensureSeedData();
   const landing = await getLandingContent();
 

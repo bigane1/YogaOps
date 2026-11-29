@@ -31,7 +31,7 @@ const WEEKDAY_MAP: Record<string, number> = {
 };
 
 /**
- * Fenêtre publique de /reserver, à partir d'aujourd'hui.
+ * Fenêtre publique de /reserver-une-seance, à partir d'aujourd'hui.
  * Les créneaux publiés au-delà ne sont pas proposés à la réservation.
  * 120 jours couvre une série hebdomadaire sur un trimestre (ex. novembre → début mars).
  */

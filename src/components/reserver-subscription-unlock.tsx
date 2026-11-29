@@ -27,7 +27,7 @@ export function ReserverSubscriptionUnlock({
     const e = email.trim();
     if (e) q.set("email", e);
     if (subscriptionId) q.set("subscriptionId", subscriptionId);
-    router.push(`/reserver?${q.toString()}`);
+    router.push(`/reserver-une-seance?${q.toString()}`);
   };
 
   return (

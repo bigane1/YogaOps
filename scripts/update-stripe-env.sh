@@ -72,4 +72,4 @@ echo ""
 echo "Redemarrage PM2 ($PM2_APP_NAME)..."
 run_pm2 restart "$PM2_APP_NAME" || run_pm2 restart all || true
 run_pm2 save || true
-echo "OK. Testez un paiement sur https://yogaops.fr/reserver"
+echo "OK. Testez un paiement sur https://yogaops.fr/reserver-une-seance"

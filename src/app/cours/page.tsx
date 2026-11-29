@@ -46,7 +46,7 @@ export default async function CoursPage() {
             En ligne ou sur place, en solo ou en groupe.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/reserver" className="brand-btn rounded-lg px-5 py-2.5">
+            <Link href="/reserver-une-seance" className="brand-btn rounded-lg px-5 py-2.5">
               Réserver une séance
             </Link>
             <Link href="/tarifs" className="brand-btn-secondary rounded-lg px-5 py-2.5">
@@ -93,7 +93,7 @@ export default async function CoursPage() {
           <p className="mx-auto mt-3 max-w-xl text-sm opacity-90">
             Première séance offerte, sans engagement. Choisissez votre créneau et réservez en quelques clics.
           </p>
-          <Link href="/reserver" className="brand-btn mt-5 inline-block rounded-lg px-5 py-2.5">
+          <Link href="/reserver-une-seance" className="brand-btn mt-5 inline-block rounded-lg px-5 py-2.5">
             Voir les créneaux disponibles
           </Link>
         </section>
@@ -160,7 +160,7 @@ function CourseCard({ course }: { course: { title: string; description: string; 
           <span className="text-lg font-semibold" style={{ color: "var(--brand)" }}>
             {course.priceEur} €<span className="text-sm font-normal opacity-60"> / séance</span>
           </span>
-          <Link href="/reserver" className="brand-btn brand-btn-sm rounded-lg px-4 py-2 text-sm">
+          <Link href="/reserver-une-seance" className="brand-btn brand-btn-sm rounded-lg px-4 py-2 text-sm">
             Réserver
           </Link>
         </div>

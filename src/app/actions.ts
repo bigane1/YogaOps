@@ -162,11 +162,11 @@ async function isAdmin(): Promise<boolean> {
 function revalidatePublicAndAdmin() {
   revalidatePath("/admin", "layout");
   revalidatePath("/", "layout");
-  revalidatePath("/reserver");
+  revalidatePath("/reserver-une-seance");
   revalidatePath("/tarifs");
   revalidatePath("/blog");
   revalidatePath("/ateliers");
-  revalidatePath("/entreprises");
+  revalidatePath("/entreprise");
   revalidatePath("/cgv");
   revalidatePath("/cgu");
   revalidatePath("/mentions-legales");
@@ -179,10 +179,10 @@ export async function reserveSlot(formData: FormData) {
 
   const member = await getCurrentMember();
   if (!member) {
-    redirect(`/compte/connexion?next=${encodeURIComponent("/reserver")}`);
+    redirect(`/compte/connexion?next=${encodeURIComponent("/reserver-une-seance")}`);
   }
   if (!isMemberProfileComplete(member) || !member.profileComplete) {
-    redirect(`/compte/profil?next=${encodeURIComponent("/reserver")}`);
+    redirect(`/compte/profil?next=${encodeURIComponent("/reserver-une-seance")}`);
   }
 
   const customerName = memberDisplayName(member);
@@ -305,7 +305,7 @@ export async function reserveSlot(formData: FormData) {
     } catch {
       // email optionnel
     }
-    revalidatePath("/reserver");
+    revalidatePath("/reserver-une-seance");
     revalidatePath("/compte");
     revalidatePath("/admin");
     redirect(`/confirmation?bookingId=${booking.id}`);
@@ -355,11 +355,11 @@ export async function reserveSlot(formData: FormData) {
           data: { available: slot.available + 1, booked: Math.max(slot.booked - 1, 0) },
         });
       });
-      redirect(`/reserver?error=stripe_checkout`);
+      redirect(`/reserver-une-seance?error=stripe_checkout`);
     }
   }
 
-  revalidatePath("/reserver");
+  revalidatePath("/reserver-une-seance");
   revalidatePath("/admin");
   redirect(`/confirmation?bookingId=${booking.id}`);
 }
@@ -402,10 +402,10 @@ export async function buySubscriptionStripe(formData: FormData) {
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     customer_email: customerEmail,
-    success_url: `${baseUrl}/reserver?subscriptionId=${subscription.id}&email=${encodeURIComponent(
+    success_url: `${baseUrl}/reserver-une-seance?subscriptionId=${subscription.id}&email=${encodeURIComponent(
       customerEmail
     )}`,
-    cancel_url: `${baseUrl}/reserver?subscriptionId=${subscription.id}&email=${encodeURIComponent(
+    cancel_url: `${baseUrl}/reserver-une-seance?subscriptionId=${subscription.id}&email=${encodeURIComponent(
       customerEmail
     )}`,
     line_items: [
@@ -1427,26 +1427,26 @@ export async function sendContactMessage(formData: FormData) {
   const startedAtRaw = String(formData.get("startedAt") ?? "").trim();
 
   if (website) {
-    redirect("/?contact=ok#contact-form");
+    redirect("/a-propos-de-moi?contact=ok#contact-form");
   }
 
   const startedAt = Number(startedAtRaw);
   const elapsedMs = Number.isFinite(startedAt) ? Date.now() - startedAt : 0;
   if (elapsedMs > 0 && elapsedMs < 1500) {
-    redirect("/?contact=error#contact-form");
+    redirect("/a-propos-de-moi?contact=error#contact-form");
   }
 
   if (!fullName || !email || !message) {
-    redirect("/?contact=error#contact-form");
+    redirect("/a-propos-de-moi?contact=error#contact-form");
   }
 
   try {
     await sendContactEmail({ fullName, email, message });
   } catch {
-    redirect("/?contact=error#contact-form");
+    redirect("/a-propos-de-moi?contact=error#contact-form");
   }
 
-  redirect("/?contact=ok#contact-form");
+  redirect("/a-propos-de-moi?contact=ok#contact-form");
 }
 
 export async function notifyAtelierInterest(formData: FormData) {

@@ -115,7 +115,7 @@ function YogaFemmesBlocks({ landing }: { landing: LandingContent }) {
           key={`collective-${landing.collectiveOfferImageUrl}`}
           name="collectiveOfferImageUrl"
           label="Image cours collectif (en ligne)"
-          homepageHint="Yoga femmes + /reserver : carte Collectif"
+          homepageHint="Yoga femmes + /reserver-une-seance : carte Collectif"
           currentUrl={landing.collectiveOfferImageUrl}
           className={fieldMd}
         />
@@ -123,7 +123,7 @@ function YogaFemmesBlocks({ landing }: { landing: LandingContent }) {
           key={`individual-${landing.individualOfferImageUrl}`}
           name="individualOfferImageUrl"
           label="Image cours individuel (visio / telephone)"
-          homepageHint="Yoga femmes + /reserver : carte Individuel"
+          homepageHint="Yoga femmes + /reserver-une-seance : carte Individuel"
           currentUrl={landing.individualOfferImageUrl}
           className={fieldMd}
         />
@@ -131,7 +131,7 @@ function YogaFemmesBlocks({ landing }: { landing: LandingContent }) {
           key={`presentiel-${landing.presentielOfferImageUrl}`}
           name="presentielOfferImageUrl"
           label="Image cours presentiel (Poissy)"
-          homepageHint="Page /reserver : bandeau presentiel"
+          homepageHint="Page /reserver-une-seance : bandeau presentiel"
           currentUrl={landing.presentielOfferImageUrl}
           className={fieldMd}
         />
@@ -139,14 +139,14 @@ function YogaFemmesBlocks({ landing }: { landing: LandingContent }) {
           key={`tech-women-offer-${landing.techWomenOfferImageUrl}`}
           name="techWomenOfferImageUrl"
           label="Image Seance Femmes Tech"
-          homepageHint="Yoga femmes + /reserver : carte Femmes Tech"
+          homepageHint="Yoga femmes + /reserver-une-seance : carte Femmes Tech"
           currentUrl={landing.techWomenOfferImageUrl}
           className={fieldMd}
         />
       </LandingBlockForm>
 
       <LandingBlockForm blockId="reserver" title="Page Reserver" className="mt-8 grid gap-3">
-        <BlockHeading>Page Reserver (/reserver)</BlockHeading>
+        <BlockHeading>Page Reserver (/reserver-une-seance)</BlockHeading>
         <p className="text-xs text-[var(--muted)]">
           Jours visibles dans le calendrier par type de cours (1 ligne = 1 jour : lundi, mardi, mercredi…).
           Laissez vide pour n&apos;afficher que les jours avec un creneau publie dans « Cours &amp; creneaux ».
@@ -297,7 +297,7 @@ function EntrepriseBlocks({ landing }: { landing: LandingContent }) {
   return (
     <>
       <LandingBlockForm blockId="entreprises" title="Page Entreprises" className="mt-8 grid gap-3">
-        <BlockHeading>Page Entreprises (/entreprises)</BlockHeading>
+        <BlockHeading>Page Entreprises (/entreprise)</BlockHeading>
         <FieldLabel>Titre principal</FieldLabel>
         <input name="entreprisesHeroTitle" defaultValue={landing.entreprisesHeroTitle} className={fieldMd} />
         <FieldLabel>Texte d introduction</FieldLabel>
@@ -331,7 +331,7 @@ function EntrepriseBlocks({ landing }: { landing: LandingContent }) {
           key={`entreprises-${landing.chairYogaImageUrl}`}
           name="chairYogaImageUrl"
           label="Image page Entreprises"
-          homepageHint="Page /entreprises : image principale"
+          homepageHint="Page /entreprise : image principale"
           currentUrl={landing.chairYogaImageUrl}
           className={fieldMd}
         />

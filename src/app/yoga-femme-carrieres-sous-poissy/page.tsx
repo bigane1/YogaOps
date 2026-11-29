@@ -45,7 +45,7 @@ export default function YogaFemmesCarrieresSousPoissyPage() {
             propose des cours adaptes aux femmes actives, en ligne et sur place.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/reserver" className="brand-btn rounded-lg px-4 py-2">
+            <Link href="/reserver-une-seance" className="brand-btn rounded-lg px-4 py-2">
               Reserver ma seance
             </Link>
             <Link href="/tarifs" className="brand-btn-secondary rounded-lg px-4 py-2">

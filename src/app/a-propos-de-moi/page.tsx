@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     "Des seances en ligne pour apaiser le mental, relacher les tensions et retrouver l equilibre entre corps et esprit.",
 };
 
-export default async function Home({ searchParams }: Props) {
+export default async function AProposDeMoiPage({ searchParams }: Props) {
   const params = await searchParams;
   const contactStatus = params.contact;
   await ensureSeedData();

@@ -17,7 +17,15 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    return [{ source: "/favicon.ico", destination: "/icon", permanent: false }];
+    return [
+      { source: "/favicon.ico", destination: "/icon", permanent: false },
+      // La racine du site pointe vers la page « Accueil ».
+      { source: "/", destination: "/accueil", permanent: false },
+      // Anciennes URLs : redirections permanentes pour conserver le SEO et les liens existants.
+      { source: "/yoga-femmes", destination: "/accueil", permanent: true },
+      { source: "/entreprises", destination: "/entreprise", permanent: true },
+      { source: "/reserver", destination: "/reserver-une-seance", permanent: true },
+    ];
   },
   async headers() {
     return [
@@ -26,7 +34,11 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
-        source: "/",
+        source: "/accueil",
+        headers: [{ key: "Cache-Control", value: "no-store, must-revalidate" }],
+      },
+      {
+        source: "/a-propos-de-moi",
         headers: [{ key: "Cache-Control", value: "no-store, must-revalidate" }],
       },
       {

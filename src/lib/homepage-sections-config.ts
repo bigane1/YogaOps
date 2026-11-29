@@ -32,7 +32,7 @@ export const DEFAULT_HOMEPAGE_SECTION_ORDER: HomepageSectionId[] = [
   "contact",
 ];
 
-/** Contenu regroupé sur /yoga-femmes. */
+/** Contenu regroupé sur /accueil. */
 export const YOGA_FEMMES_SECTION_ORDER: HomepageSectionId[] = [
   "femmes-tech",
   "pourquoi",

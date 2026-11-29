@@ -4,13 +4,13 @@ import { listPublishedBlogPosts } from "@/lib/blog";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yogaops.fr";
   const staticPages: MetadataRoute.Sitemap = [
-    { url: `${baseUrl}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${baseUrl}/a-propos-de-moi`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/cours`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/reserver`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/reserver-une-seance`, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/tarifs`, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/entreprises`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/entreprise`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/blog`, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/yoga-femmes`, changeFrequency: "weekly", priority: 0.95 },
+    { url: `${baseUrl}/accueil`, changeFrequency: "weekly", priority: 1 },
     {
       url: `${baseUrl}/yoga-femme-carrieres-sous-poissy`,
       changeFrequency: "weekly",

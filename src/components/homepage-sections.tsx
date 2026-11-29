@@ -50,7 +50,7 @@ export function HomepageSection({
                 </p>
                 <p className="section-subtitle mt-4">{landing.heroIntro}</p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <Link href="/reserver" className="brand-btn inline-flex rounded-lg px-5 py-2.5">
+                  <Link href="/reserver-une-seance" className="brand-btn inline-flex rounded-lg px-5 py-2.5">
                     {landing.finalCtaButtonLabel}
                   </Link>
                   {landing.firstSessionOffer ? (
@@ -90,7 +90,7 @@ export function HomepageSection({
                 <p key={paragraph.slice(0, 40)}>{paragraph}</p>
               ))}
             </div>
-            <Link href="/yoga-femmes" className="brand-btn mt-8 inline-flex rounded-lg px-5 py-2.5">
+            <Link href="/accueil" className="brand-btn mt-8 inline-flex rounded-lg px-5 py-2.5">
               {landing.techWomenCtaLabel}
             </Link>
           </ScrollReveal>
@@ -115,7 +115,7 @@ export function HomepageSection({
                 imageUrl={collectiveOfferSrc}
                 imageAlt="Séances collectives de yoga en ligne"
                 meta={landing.offerCollectiveMeta}
-                href="/reserver?type=collective#creneaux"
+                href="/reserver-une-seance?type=collective#creneaux"
               />
               <OfferCard
                 label={landing.offerTechLabel}
@@ -124,7 +124,7 @@ export function HomepageSection({
                 imageUrl={techWomenOfferSrc}
                 imageAlt="Séance Femmes Tech en ligne"
                 meta={landing.offerTechMeta}
-                href="/reserver?type=techWomen#creneaux"
+                href="/reserver-une-seance?type=techWomen#creneaux"
               />
               <OfferCard
                 label={landing.offerIndividualLabel}
@@ -133,7 +133,7 @@ export function HomepageSection({
                 imageUrl={individualOfferSrc}
                 imageAlt="Accompagnement individuel en yoga"
                 meta={landing.offerIndividualMeta}
-                href="/reserver?type=individual#creneaux"
+                href="/reserver-une-seance?type=individual#creneaux"
               />
             </ScrollStagger>
           </ScrollReveal>
@@ -182,7 +182,7 @@ export function HomepageSection({
           <ScrollReveal className="mx-auto w-full max-w-3xl px-5 text-center md:px-8">
             <h2 className="font-display text-2xl font-medium md:text-3xl">{landing.finalCtaTitle}</h2>
             <div className="mt-6 flex flex-col items-center gap-3">
-              <Link href="/reserver" className="brand-btn inline-flex rounded-lg px-6 py-3">
+              <Link href="/reserver-une-seance" className="brand-btn inline-flex rounded-lg px-6 py-3">
                 {landing.finalCtaButtonLabel}
               </Link>
               <p className="text-sm text-[var(--muted)]">{landing.finalCtaText}</p>

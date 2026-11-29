@@ -105,7 +105,7 @@ export default async function ReserverPage({ searchParams }: Props) {
   ) {
     const firstVisible = toSiteDateKey(visibleDays[0]);
     const slotQuery = selectedSlotId ? `&slotId=${encodeURIComponent(selectedSlotId)}` : "";
-    redirect(`/reserver?date=${firstVisible}${typeQuery}${slotQuery}`);
+    redirect(`/reserver-une-seance?date=${firstVisible}${typeQuery}${slotQuery}`);
   }
 
   const dayStart = selectedDate;
@@ -205,13 +205,13 @@ export default async function ReserverPage({ searchParams }: Props) {
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
-                href={`/compte/connexion?next=${encodeURIComponent("/reserver")}`}
+                href={`/compte/connexion?next=${encodeURIComponent("/reserver-une-seance")}`}
                 className="brand-btn rounded-lg px-4 py-2 text-sm"
               >
                 Se connecter
               </Link>
               <Link
-                href={`/compte/inscription?next=${encodeURIComponent("/reserver")}`}
+                href={`/compte/inscription?next=${encodeURIComponent("/reserver-une-seance")}`}
                 className="brand-btn-secondary rounded-lg px-4 py-2 text-sm"
               >
                 Créer un compte
@@ -225,7 +225,7 @@ export default async function ReserverPage({ searchParams }: Props) {
               Nom, prénom et téléphone sont nécessaires avant une réservation.
             </p>
             <Link
-              href={`/compte/profil?next=${encodeURIComponent("/reserver")}`}
+              href={`/compte/profil?next=${encodeURIComponent("/reserver-une-seance")}`}
               className="brand-btn mt-4 inline-flex rounded-lg px-4 py-2 text-sm"
             >
               Compléter mon profil
@@ -254,7 +254,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                   </p>
                 </div>
                 <Link
-                  href="/reserver"
+                  href="/reserver-une-seance"
                   className="text-sm underline underline-offset-2 text-[var(--muted)]"
                 >
                   Changer d&apos;offre
@@ -269,7 +269,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                     imageUrl={landing.collectiveOfferImageUrl}
                     imageAlt="Cours de yoga collectif en ligne"
                     meta={landing.offerCollectiveMeta}
-                    href="/reserver?type=collective#creneaux"
+                    href="/reserver-une-seance?type=collective#creneaux"
                     selected
                   />
                 ) : null}
@@ -281,7 +281,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                     imageUrl={landing.techWomenOfferImageUrl}
                     imageAlt="Séance Femmes Tech en ligne"
                     meta={landing.offerTechMeta}
-                    href="/reserver?type=techWomen#creneaux"
+                    href="/reserver-une-seance?type=techWomen#creneaux"
                     selected
                   />
                 ) : null}
@@ -293,7 +293,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                     imageUrl={landing.individualOfferImageUrl}
                     imageAlt="Accompagnement individuel en yoga"
                     meta={landing.offerIndividualMeta}
-                    href="/reserver?type=individual#creneaux"
+                    href="/reserver-une-seance?type=individual#creneaux"
                     selected
                   />
                 ) : null}
@@ -313,7 +313,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                   imageUrl={landing.collectiveOfferImageUrl}
                   imageAlt="Cours de yoga collectif en ligne"
                   meta={landing.offerCollectiveMeta}
-                  href="/reserver?type=collective#creneaux"
+                  href="/reserver-une-seance?type=collective#creneaux"
                 />
                 <OfferCard
                   label={landing.offerTechLabel}
@@ -322,7 +322,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                   imageUrl={landing.techWomenOfferImageUrl}
                   imageAlt="Séance Femmes Tech en ligne"
                   meta={landing.offerTechMeta}
-                  href="/reserver?type=techWomen#creneaux"
+                  href="/reserver-une-seance?type=techWomen#creneaux"
                 />
                 <OfferCard
                   label={landing.offerIndividualLabel}
@@ -331,7 +331,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                   imageUrl={landing.individualOfferImageUrl}
                   imageAlt="Accompagnement individuel en yoga"
                   meta={landing.offerIndividualMeta}
-                  href="/reserver?type=individual#creneaux"
+                  href="/reserver-une-seance?type=individual#creneaux"
                 />
               </div>
               <div className="mt-4 grid gap-3 text-sm text-[var(--muted)] md:grid-cols-2 lg:grid-cols-3">
@@ -451,7 +451,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                             return (
                               <ReserverQueryLink
                                 key={iso}
-                                href={`/reserver?date=${iso}${typeQuery}#creneaux`}
+                                href={`/reserver-une-seance?date=${iso}${typeQuery}#creneaux`}
                                 className={`shrink-0 snap-start rounded-xl px-4 py-3 text-center text-sm shadow-sm md:rounded-lg md:px-3 md:py-2 md:shadow-none ${
                                   isActive
                                     ? "brand-badge-ok font-semibold ring-2 ring-[var(--brand)] ring-offset-2 ring-offset-[var(--background)]"
@@ -569,7 +569,7 @@ export default async function ReserverPage({ searchParams }: Props) {
 
                         <div className="mt-4">
                           <ReserverQueryLink
-                            href={`/reserver?date=${selectedDateKey}&type=${bookingGroup}&slotId=${slot.id}#creneaux`}
+                            href={`/reserver-une-seance?date=${selectedDateKey}&type=${bookingGroup}&slotId=${slot.id}#creneaux`}
                             className={`brand-btn-sm inline-flex w-full items-center justify-center rounded-lg px-4 py-3 text-sm font-medium md:w-auto md:py-2 ${
                               isSelected ? "brand-btn" : "brand-btn-secondary"
                             }`}
@@ -630,7 +630,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                               {!member ? (
                                 <Link
                                   href={`/compte/connexion?next=${encodeURIComponent(
-                                    `/reserver?date=${selectedDateKey}${typeQuery}&slotId=${encodeURIComponent(selectedSlotForForm.id)}#creneaux`,
+                                    `/reserver-une-seance?date=${selectedDateKey}${typeQuery}&slotId=${encodeURIComponent(selectedSlotForForm.id)}#creneaux`,
                                   )}`}
                                   className="brand-btn brand-btn-sm mt-3 inline-flex rounded-lg px-4 py-2"
                                 >
@@ -723,7 +723,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                       );
                     })()}
                     <ReserverQueryLink
-                      href={`/reserver?date=${selectedDateKey}&type=${bookingGroup}#creneaux`}
+                      href={`/reserver-une-seance?date=${selectedDateKey}&type=${bookingGroup}#creneaux`}
                       className="mt-3 inline-block text-sm opacity-80 underline"
                     >
                       Annuler

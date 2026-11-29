@@ -94,7 +94,7 @@ export default async function TarifsPage() {
 
         <p className="mt-10 text-sm text-[var(--muted)]">
           Pour réserver une séance :{" "}
-          <Link href="/reserver" className="underline underline-offset-2">
+          <Link href="/reserver-une-seance" className="underline underline-offset-2">
             page Réserver
           </Link>
           .

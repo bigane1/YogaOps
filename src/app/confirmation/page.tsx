@@ -106,7 +106,7 @@ export default async function ConfirmationPage({ searchParams }: Props) {
             Mon compte
           </Link>
           <Link
-            href="/reserver"
+            href="/reserver-une-seance"
             className="brand-btn-secondary brand-btn-sm inline-block rounded-lg px-4 py-2"
           >
             Retour aux creneaux

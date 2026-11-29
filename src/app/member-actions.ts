@@ -22,7 +22,7 @@ function toText(value: FormDataEntryValue | null): string {
 function revalidateMemberPaths() {
   revalidatePath("/compte");
   revalidatePath("/compte/cartes");
-  revalidatePath("/reserver");
+  revalidatePath("/reserver-une-seance");
   revalidatePath("/admin/cartes");
   revalidatePath("/admin/clients");
 }
@@ -85,7 +85,7 @@ export async function loginMember(formData: FormData) {
 export async function logoutMember() {
   await clearMemberSession();
   revalidateMemberPaths();
-  redirect("/");
+  redirect("/accueil");
 }
 
 /** Annulation membre : libère le créneau, ne rembourse pas le crédit. */

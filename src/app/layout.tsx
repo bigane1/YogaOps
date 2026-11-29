@@ -37,7 +37,7 @@ export const metadata: Metadata = {
       "Des seances douces et realistes pour les femmes du digital et de la tech.",
     type: "website",
     locale: "fr_FR",
-    url: "/",
+    url: "/accueil",
     images: [
       {
         url: "/opengraph-image",
