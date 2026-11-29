@@ -125,15 +125,8 @@ export async function ensureDefaultBookableCourses() {
     });
   }
 
-  // Harmonise les prix des cours collectifs / individuels existants (hors ateliers)
-  await prisma.course.updateMany({
-    where: { type: CourseType.collectif, isWorkshop: false, isActive: true },
-    data: { priceEur: 12 },
-  });
-  await prisma.course.updateMany({
-    where: { type: CourseType.individuel, isWorkshop: false, isActive: true },
-    data: { priceEur: 29 },
-  });
+  // Les prix saisis dans le backoffice (Cours) ne sont jamais réinitialisés ici :
+  // les montants par défaut ci-dessus ne servent qu'à la création d'un cours manquant.
 }
 
 export async function ensureSeedData() {
