@@ -202,6 +202,9 @@ export type LandingContent = {
   reserverTechWomenWeekdays: string[];
   reserverIndividualWeekdays: string[];
   reserverTechWomenMatch: string;
+  reserverAteliersTitle: string;
+  reserverAteliersParagraphs: string[];
+  reserverAteliersCtaLabel: string;
   teacherBioTitle: string;
   teacherBioText: string;
   teacherPhotoUrl: string;
@@ -288,9 +291,12 @@ export function parseWorkshopItems(raw: string | null | undefined, fallback: Wor
   return items.length > 0 ? items : fallback;
 }
 
+const HERO_COPY_VERSION = "2026-12-accueil";
+
 export const defaultLandingContent: LandingContent = {
-  heroTitle: "Yoga doux pour les femmes actives",
-  heroSubtitle: "Une parenthese au coeur de vos journees bien remplies",
+  heroTitle: "La pause qui vous fait souffler",
+  heroSubtitle:
+    "Pour toutes les femmes derrière un écran — avec un espace pensé pour celles de la tech",
   heroImage1Url:
     "https://images.pexels.com/photos/4050315/pexels-photo-4050315.jpeg?auto=compress&cs=tinysrgb&w=1200",
   heroImage2Url:
@@ -302,7 +308,7 @@ export const defaultLandingContent: LandingContent = {
   presentielOfferImageUrl:
     "https://images.pexels.com/photos/3822622/pexels-photo-3822622.jpeg?auto=compress&cs=tinysrgb&w=1200",
   heroIntro:
-    "Des seances en ligne pensees pour apaiser le mental, relacher les tensions et restaurer l equilibre entre corps et esprit.",
+    "Des séances de mouvement, de respiration et de relâchement, pour souffler sans quitter votre poste. Pas de posture parfaite à atteindre. Pas de discours à suivre. Juste une vraie pause, opérationnelle.",
   whyTitle: "Un espace pour ralentir",
   whyParagraphs: [
     "Entre ecrans, reunions et responsabilites, le rythme du quotidien laisse peu de place pour souffler.",
@@ -323,7 +329,7 @@ export const defaultLandingContent: LandingContent = {
     "Dev, PM, data, RH tech, freelances… Le quotidien de la tech ajoute souvent une couche : environnements majoritairement masculins, charge mentale liee a la disponibilite permanente, sentiment de devoir constamment prouver sa legitimite.",
     "YogaOps propose un creneau et un espace penses specifiquement pour les femmes de la tech — un moment ou souffler ne demande aucune justification.",
   ],
-  techWomenCtaLabel: "Decouvrir la session Femmes Tech",
+  techWomenCtaLabel: "Rejoindre la session Femmes Tech",
   offerCollectiveLabel: "Séances collectives — en ligne",
   offerCollectiveTitle: "Votre pause opérationnelle",
   offerCollectiveDescription: "40 minutes de mouvement, respiration et relâchement.",
@@ -365,7 +371,7 @@ export const defaultLandingContent: LandingContent = {
     "deconnecter des ecrans",
   outdoorMessage:
     "retrouver du calme et de la clarte mentale",
-  firstSessionOffer: "Première séance collective offerte",
+  firstSessionOffer: "Votre première vraie pause offerte\nSans engagement",
   socialProofTitle: "Experiences vecues",
   socialProofItems: [
     "Super cours ! Basma explique tres bien, c est facile a suivre et tres relaxant. Je recommande. – Julia",
@@ -416,6 +422,12 @@ export const defaultLandingContent: LandingContent = {
   reserverTechWomenWeekdays: [...DEFAULT_RESERVER_WEEKDAYS.techWomen],
   reserverIndividualWeekdays: [...DEFAULT_RESERVER_WEEKDAYS.individual],
   reserverTechWomenMatch: "femmes tech",
+  reserverAteliersTitle: "Ateliers",
+  reserverAteliersParagraphs: [
+    "Au-delà des séances régulières, les ateliers YogaOps prennent le temps d'aller plus loin sur une thématique précise : reprise, pic de charge, sommeil et récupération.",
+    "Dates et lieux annoncés prochainement — inscrivez-vous pour être prévenue en priorité.",
+  ],
+  reserverAteliersCtaLabel: "Découvrir les ateliers",
   teacherPhotoUrl:
     "https://images.pexels.com/photos/3822863/pexels-photo-3822863.jpeg?auto=compress&cs=tinysrgb&w=800",
   teacherBioTitle: "Une pratique ancree dans la vraie vie",
@@ -583,6 +595,10 @@ async function ensureLandingContentTableInner() {
     "reserverTechWomenWeekdays",
     "reserverIndividualWeekdays",
     "reserverTechWomenMatch",
+    "reserverAteliersTitle",
+    "reserverAteliersParagraphs",
+    "reserverAteliersCtaLabel",
+    "heroCopyVersion",
   ];
 
   for (const column of requiredColumns) {
@@ -749,6 +765,9 @@ type LandingRow = {
   reserverTechWomenWeekdays: string;
   reserverIndividualWeekdays: string;
   reserverTechWomenMatch: string;
+  reserverAteliersTitle: string;
+  reserverAteliersParagraphs: string;
+  reserverAteliersCtaLabel: string;
   teacherBioTitle: string;
   teacherBioText: string;
   teacherPhotoUrl: string;
@@ -983,6 +1002,8 @@ export async function upgradeExpandedSectionsIfEmpty() {
     ["ateliersBlogIntro", defaultLandingContent.ateliersBlogIntro],
     ["homepageSectionOrder", defaultLandingContent.homepageSectionOrder.join("\n")],
     ["reserverTechWomenMatch", defaultLandingContent.reserverTechWomenMatch],
+    ["reserverAteliersTitle", defaultLandingContent.reserverAteliersTitle],
+    ["reserverAteliersCtaLabel", defaultLandingContent.reserverAteliersCtaLabel],
     ["techWomenOfferImageUrl", defaultLandingContent.techWomenOfferImageUrl],
   ];
 
@@ -998,6 +1019,7 @@ export async function upgradeExpandedSectionsIfEmpty() {
     ["entreprisesWhyItems", defaultLandingContent.entreprisesWhyItems],
     ["entreprisesHowItems", defaultLandingContent.entreprisesHowItems],
     ["homepageSectionOrder", defaultLandingContent.homepageSectionOrder],
+    ["reserverAteliersParagraphs", defaultLandingContent.reserverAteliersParagraphs],
   ];
 
   for (const [column, value] of arrayColumns) {
@@ -1041,6 +1063,35 @@ export async function upgradeExpandedSectionsIfEmpty() {
   );
 }
 
+/**
+ * Bascule une seule fois le hero vers les textes validés pour l'accueil.
+ * Ensuite les modifications faites dans le backoffice ne sont plus écrasées.
+ */
+export async function upgradeHeroCopyOnce() {
+  await ensureLandingContentTable();
+
+  const rows = (await prisma.$queryRawUnsafe<Array<{ heroCopyVersion: string | null }>>(
+    "SELECT heroCopyVersion FROM LandingContent WHERE id = 1 LIMIT 1",
+  )) as Array<{ heroCopyVersion: string | null }>;
+  if (!rows?.[0] || rows[0].heroCopyVersion === HERO_COPY_VERSION) return;
+
+  await prisma.$executeRawUnsafe(
+    `UPDATE LandingContent
+     SET heroTitle = ?,
+         heroSubtitle = ?,
+         heroIntro = ?,
+         firstSessionOffer = ?,
+         techWomenCtaLabel = ?,
+         heroCopyVersion = ?
+     WHERE id = 1`,
+    defaultLandingContent.heroTitle,
+    defaultLandingContent.heroSubtitle,
+    defaultLandingContent.heroIntro,
+    defaultLandingContent.firstSessionOffer,
+    defaultLandingContent.techWomenCtaLabel,
+    HERO_COPY_VERSION,
+  );
+}
 export async function getLandingContent(): Promise<LandingContent> {
   await seedLandingContentIfMissing();
   await upgradeLegalTemplatesIfNeeded();
@@ -1049,6 +1100,7 @@ export async function getLandingContent(): Promise<LandingContent> {
   await upgradeHomeSectionsIfEmpty();
   await upgradeOfferMarketingCopyIfLegacy();
   await upgradeExpandedSectionsIfEmpty();
+  await upgradeHeroCopyOnce();
   const rows = (await prisma.$queryRawUnsafe<LandingRow[]>(
     "SELECT * FROM LandingContent WHERE id = 1 LIMIT 1",
   )) as LandingRow[];
@@ -1162,6 +1214,14 @@ export async function getLandingContent(): Promise<LandingContent> {
     ),
     reserverTechWomenMatch:
       row.reserverTechWomenMatch || defaultLandingContent.reserverTechWomenMatch,
+    reserverAteliersTitle:
+      row.reserverAteliersTitle || defaultLandingContent.reserverAteliersTitle,
+    reserverAteliersParagraphs: parseItems(
+      row.reserverAteliersParagraphs,
+      defaultLandingContent.reserverAteliersParagraphs,
+    ),
+    reserverAteliersCtaLabel:
+      row.reserverAteliersCtaLabel || defaultLandingContent.reserverAteliersCtaLabel,
     teacherBioTitle: row.teacherBioTitle || defaultLandingContent.teacherBioTitle,
     teacherBioText: row.teacherBioText || defaultLandingContent.teacherBioText,
     teacherPhotoUrl: row.teacherPhotoUrl || "",
@@ -1249,6 +1309,9 @@ export async function updateLandingContentInDb(content: LandingContent) {
          reserverTechWomenWeekdays = ?,
          reserverIndividualWeekdays = ?,
          reserverTechWomenMatch = ?,
+         reserverAteliersTitle = ?,
+         reserverAteliersParagraphs = ?,
+         reserverAteliersCtaLabel = ?,
          teacherBioTitle = ?,
          teacherBioText = ?,
          teacherPhotoUrl = ?,
@@ -1330,6 +1393,9 @@ export async function updateLandingContentInDb(content: LandingContent) {
     content.reserverTechWomenWeekdays.join("\n"),
     content.reserverIndividualWeekdays.join("\n"),
     content.reserverTechWomenMatch,
+    content.reserverAteliersTitle,
+    content.reserverAteliersParagraphs.join("\n"),
+    content.reserverAteliersCtaLabel,
     content.teacherBioTitle,
     content.teacherBioText,
     content.teacherPhotoUrl,

@@ -32,8 +32,9 @@ export const DEFAULT_HOMEPAGE_SECTION_ORDER: HomepageSectionId[] = [
   "contact",
 ];
 
-/** Contenu regroupé sur /accueil. */
-export const YOGA_FEMMES_SECTION_ORDER: HomepageSectionId[] = [
+/** Sections affichées sur /accueil : le hero, puis la session Femmes Tech et les offres. */
+export const ACCUEIL_SECTION_ORDER: HomepageSectionId[] = [
+  "hero",
   "femmes-tech",
   "pourquoi",
   "benefices",
@@ -41,6 +42,9 @@ export const YOGA_FEMMES_SECTION_ORDER: HomepageSectionId[] = [
   "cta",
   "temoignages",
 ];
+
+/** Sections affichées sur /a-propos-de-moi : uniquement la présentation (ni hero, ni pourquoi, ni contact). */
+export const APROPOS_SECTION_ORDER: HomepageSectionId[] = ["apropos"];
 
 export function resolveHomepageSectionOrder(
   raw: string[] | null | undefined,

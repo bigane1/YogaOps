@@ -5,26 +5,20 @@ import { HomepageSection } from "@/components/homepage-sections";
 import { SiteNav } from "@/components/site-nav";
 import { splitBioParagraphs } from "@/components/site-ui";
 import { ensureSeedData } from "@/lib/db";
-import { DEFAULT_HOMEPAGE_SECTION_ORDER } from "@/lib/homepage-sections-config";
+import { APROPOS_SECTION_ORDER } from "@/lib/homepage-sections-config";
 import {
   getLandingContent,
   resolveHeroBannerImageUrl,
   withImageCacheBust,
 } from "@/lib/landing-content";
 
-type Props = {
-  searchParams: Promise<{ contact?: string }>;
-};
-
 export const metadata: Metadata = {
-  title: "Yoga doux pour les femmes actives | YogaOps",
+  title: "À propos de Basma, fondatrice de YogaOps | YogaOps",
   description:
-    "Des seances en ligne pour apaiser le mental, relacher les tensions et retrouver l equilibre entre corps et esprit.",
+    "Recruteuse IT freelance, certifiée en Hatha, Vinyasa et Nidra : découvrez le parcours de Basma et la naissance de YogaOps.",
 };
 
-export default async function AProposDeMoiPage({ searchParams }: Props) {
-  const params = await searchParams;
-  const contactStatus = params.contact;
+export default async function AProposDeMoiPage() {
   await ensureSeedData();
   const landing = await getLandingContent();
 
@@ -43,7 +37,6 @@ export default async function AProposDeMoiPage({ searchParams }: Props) {
 
   const sectionProps = {
     landing,
-    contactStatus,
     heroBannerSrc: withImageCacheBust(
       resolveHeroBannerImageUrl(landing.heroImage1Url, landing.heroImage2Url),
       landing.updatedAt ?? "",
@@ -73,7 +66,7 @@ export default async function AProposDeMoiPage({ searchParams }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
         />
 
-        {DEFAULT_HOMEPAGE_SECTION_ORDER.map((sectionId) => (
+        {APROPOS_SECTION_ORDER.map((sectionId) => (
           <HomepageSection key={sectionId} id={sectionId} props={sectionProps} />
         ))}
       </main>

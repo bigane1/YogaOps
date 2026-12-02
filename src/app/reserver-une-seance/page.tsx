@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SiteNav } from "@/components/site-nav";
-import { OfferCard } from "@/components/site-ui";
+import { OfferCard, SectionLabel } from "@/components/site-ui";
 import { ReserverQueryLink } from "@/components/reserver-query-link";
 import { reserveSlot } from "@/app/actions";
 import { MemberCreditStatus } from "@/generated/prisma/enums";
@@ -754,27 +754,24 @@ export default async function ReserverPage({ searchParams }: Props) {
           </section>
         ) : null}
 
-        {landing.presentielOfferImageUrl ? (
-          <div className="mt-12 overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--beige)] md:grid md:grid-cols-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={landing.presentielOfferImageUrl}
-              alt="Cours de yoga en presentiel a Poissy"
-              className="h-56 w-full object-cover md:h-full"
-              loading="lazy"
-            />
-            <div className="flex flex-col justify-center gap-3 p-6">
-              <p className="text-xs font-medium uppercase tracking-wider text-[var(--terracotta)]">
-                Presentiel
-              </p>
-              <h2 className="font-display text-xl font-medium">Cours a Poissy et alentours</h2>
-              <p className="text-sm text-[var(--muted)]">
-                Seances en petit groupe ou en individuel sur place, en complement des cours en
-                ligne.
-              </p>
-            </div>
+        <section
+          id="ateliers"
+          className="brand-card mt-12 scroll-mt-24 rounded-2xl p-6 md:p-8"
+        >
+          <SectionLabel>Ateliers</SectionLabel>
+          <h2 className="section-title mt-3">{landing.reserverAteliersTitle}</h2>
+          <div className="mt-4 space-y-3 text-[var(--muted)] leading-relaxed">
+            {landing.reserverAteliersParagraphs.map((paragraph) => (
+              <p key={paragraph.slice(0, 48)}>{paragraph}</p>
+            ))}
           </div>
-        ) : null}
+          <Link
+            href="/ateliers"
+            className="brand-btn mt-6 inline-flex rounded-lg px-5 py-2.5"
+          >
+            {landing.reserverAteliersCtaLabel}
+          </Link>
+        </section>
       </main>
     </div>
   );

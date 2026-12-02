@@ -5,6 +5,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yogaops.fr";
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/a-propos-de-moi`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/contact`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${baseUrl}/cours`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/reserver-une-seance`, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/tarifs`, changeFrequency: "weekly", priority: 0.8 },

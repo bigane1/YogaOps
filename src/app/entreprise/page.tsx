@@ -47,7 +47,7 @@ export default async function EntreprisesPage() {
           <div>
             <h1 className="section-title">{landing.entreprisesHeroTitle}</h1>
             <p className="section-subtitle mt-4">{landing.entreprisesHeroText}</p>
-            <Link href="/a-propos-de-moi#contact-form" className="brand-btn mt-8 inline-flex rounded-lg px-5 py-2.5">
+            <Link href="/contact#contact-form" className="brand-btn mt-8 inline-flex rounded-lg px-5 py-2.5">
               {landing.entreprisesCtaLabel}
             </Link>
           </div>
@@ -96,7 +96,7 @@ export default async function EntreprisesPage() {
             ))}
           </ul>
           <Link
-            href="/a-propos-de-moi#contact-form"
+            href="/contact#contact-form"
             className="brand-btn mt-8 inline-flex rounded-lg px-5 py-2.5"
           >
             {landing.entreprisesCtaLabel}

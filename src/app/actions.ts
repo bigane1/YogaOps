@@ -1121,15 +1121,17 @@ const LANDING_BLOCK_FIELDS: Record<string, readonly (keyof LandingContent)[]> = 
     "ateliersAnnounceText",
     "ateliersSignupTitle",
     "ateliersSignupButtonLabel",
-    "ateliersBlogTitle",
-    "ateliersBlogIntro",
   ],
-  homepageLayout: ["homepageSectionOrder"],
   reserver: [
     "reserverCollectiveWeekdays",
     "reserverTechWomenWeekdays",
     "reserverIndividualWeekdays",
     "reserverTechWomenMatch",
+  ],
+  reserverAteliers: [
+    "reserverAteliersTitle",
+    "reserverAteliersParagraphs",
+    "reserverAteliersCtaLabel",
   ],
   teacherBio: ["teacherBioTitle", "teacherBioText", "teacherPhotoUrl"],
   cta: ["finalCtaTitle", "finalCtaText", "finalCtaButtonLabel"],
@@ -1163,6 +1165,7 @@ const LANDING_ARRAY_FIELDS = new Set<keyof LandingContent>([
   "reserverCollectiveWeekdays",
   "reserverTechWomenWeekdays",
   "reserverIndividualWeekdays",
+  "reserverAteliersParagraphs",
 ]);
 
 const LANDING_IMAGE_FIELDS = new Set<keyof LandingContent>([
@@ -1429,6 +1432,18 @@ export async function updateLandingContent(formData: FormData) {
       formData.get("reserverTechWomenMatch"),
       defaultLandingContent.reserverTechWomenMatch,
     ),
+    reserverAteliersTitle: toText(
+      formData.get("reserverAteliersTitle"),
+      defaultLandingContent.reserverAteliersTitle,
+    ),
+    reserverAteliersParagraphs: toItems(
+      formData.get("reserverAteliersParagraphs"),
+      defaultLandingContent.reserverAteliersParagraphs,
+    ),
+    reserverAteliersCtaLabel: toText(
+      formData.get("reserverAteliersCtaLabel"),
+      defaultLandingContent.reserverAteliersCtaLabel,
+    ),
     teacherBioTitle: toText(formData.get("teacherBioTitle"), defaultLandingContent.teacherBioTitle),
     teacherBioText: toText(formData.get("teacherBioText"), defaultLandingContent.teacherBioText),
     teacherPhotoUrl: toText(formData.get("teacherPhotoUrl"), ""),
@@ -1472,26 +1487,26 @@ export async function sendContactMessage(formData: FormData) {
   const startedAtRaw = String(formData.get("startedAt") ?? "").trim();
 
   if (website) {
-    redirect("/a-propos-de-moi?contact=ok#contact-form");
+    redirect("/contact?contact=ok#contact-form");
   }
 
   const startedAt = Number(startedAtRaw);
   const elapsedMs = Number.isFinite(startedAt) ? Date.now() - startedAt : 0;
   if (elapsedMs > 0 && elapsedMs < 1500) {
-    redirect("/a-propos-de-moi?contact=error#contact-form");
+    redirect("/contact?contact=error#contact-form");
   }
 
   if (!fullName || !email || !message) {
-    redirect("/a-propos-de-moi?contact=error#contact-form");
+    redirect("/contact?contact=error#contact-form");
   }
 
   try {
     await sendContactEmail({ fullName, email, message });
   } catch {
-    redirect("/a-propos-de-moi?contact=error#contact-form");
+    redirect("/contact?contact=error#contact-form");
   }
 
-  redirect("/a-propos-de-moi?contact=ok#contact-form");
+  redirect("/contact?contact=ok#contact-form");
 }
 
 export async function notifyAtelierInterest(formData: FormData) {

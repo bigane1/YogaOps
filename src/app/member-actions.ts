@@ -214,12 +214,17 @@ export async function deleteCreditPack(formData: FormData) {
   if (!(await requireAdminPin())) return;
   const id = toText(formData.get("id"));
   if (!id) return;
-  await prisma.creditPack.update({
-    where: { id },
-    data: { isActive: false },
-  });
+
+  // Une carte déjà achetée par une cliente ne peut pas disparaître : on garde l'historique
+  // et on propose de la désactiver (elle n'est alors plus vendue).
+  const purchasedCount = await prisma.memberCreditCard.count({ where: { packId: id } });
+  if (purchasedCount > 0) {
+    redirect(`/admin/cartes?error=pack_in_use&count=${purchasedCount}`);
+  }
+
+  await prisma.creditPack.deleteMany({ where: { id } });
   revalidateMemberPaths();
-  redirect("/admin/cartes");
+  redirect("/admin/cartes?deleted=1");
 }
 
 export async function buyCreditPack(formData: FormData) {

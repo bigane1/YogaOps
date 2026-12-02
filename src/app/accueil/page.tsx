@@ -3,10 +3,9 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { HomepageSection } from "@/components/homepage-sections";
 import { SiteNav } from "@/components/site-nav";
-import { SectionLabel, splitBioParagraphs } from "@/components/site-ui";
-import { ScrollReveal } from "@/components/scroll-reveal";
+import { splitBioParagraphs } from "@/components/site-ui";
 import { ensureSeedData } from "@/lib/db";
-import { YOGA_FEMMES_SECTION_ORDER } from "@/lib/homepage-sections-config";
+import { ACCUEIL_SECTION_ORDER } from "@/lib/homepage-sections-config";
 import {
   getLandingContent,
   resolveHeroBannerImageUrl,
@@ -14,9 +13,9 @@ import {
 } from "@/lib/landing-content";
 
 export const metadata: Metadata = {
-  title: "Yoga pour femmes actives | YogaOps",
+  title: "La pause qui vous fait souffler | YogaOps",
   description:
-    "Séances de yoga douces pour les femmes derrière un écran : collectif, Femmes Tech et accompagnement individuel.",
+    "Des séances de mouvement, de respiration et de relâchement pour les femmes derrière un écran, avec un espace pensé pour celles de la tech.",
 };
 
 export default async function AccueilPage() {
@@ -49,20 +48,7 @@ export default async function AccueilPage() {
     <div className="page-shell">
       <SiteNav />
       <main>
-        <section className="section-block">
-          <ScrollReveal className="mx-auto w-full max-w-3xl px-5 md:px-8">
-            <SectionLabel>Yoga femmes</SectionLabel>
-            <h1 className="section-title mt-3">
-              YogaOps pour femmes derrière un écran
-            </h1>
-            <p className="section-subtitle mt-4">
-              Des séances douces pour respirer, relâcher les tensions et retrouver de
-              l&apos;énergie — collectives, Femmes Tech ou individuelles.
-            </p>
-          </ScrollReveal>
-        </section>
-
-        {YOGA_FEMMES_SECTION_ORDER.map((sectionId) => (
+        {ACCUEIL_SECTION_ORDER.map((sectionId) => (
           <HomepageSection key={sectionId} id={sectionId} props={sectionProps} />
         ))}
       </main>

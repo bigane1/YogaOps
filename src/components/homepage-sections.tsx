@@ -54,8 +54,14 @@ export function HomepageSection({
                     {landing.finalCtaButtonLabel}
                   </Link>
                   {landing.firstSessionOffer ? (
-                    <span className="text-sm font-medium text-[var(--terracotta)]">
-                      {landing.firstSessionOffer}
+                    <span className="flex flex-col text-sm font-medium text-[var(--terracotta)]">
+                      {landing.firstSessionOffer
+                        .split("\n")
+                        .map((line) => line.trim())
+                        .filter(Boolean)
+                        .map((line) => (
+                          <span key={line}>{line}</span>
+                        ))}
                     </span>
                   ) : null}
                 </div>
@@ -90,7 +96,10 @@ export function HomepageSection({
                 <p key={paragraph.slice(0, 40)}>{paragraph}</p>
               ))}
             </div>
-            <Link href="/accueil" className="brand-btn mt-8 inline-flex rounded-lg px-5 py-2.5">
+            <Link
+              href="/reserver-une-seance?type=techWomen#creneaux"
+              className="brand-btn mt-8 inline-flex rounded-lg px-5 py-2.5"
+            >
               {landing.techWomenCtaLabel}
             </Link>
           </ScrollReveal>
@@ -208,7 +217,7 @@ export function HomepageSection({
             </div>
             <div>
               <SectionLabel>À propos</SectionLabel>
-              <h2 className="section-title mt-3">{landing.teacherBioTitle}</h2>
+              <h1 className="section-title mt-3">{landing.teacherBioTitle}</h1>
               <div className="mt-5 space-y-4 text-[var(--muted)] leading-relaxed">
                 {bioParagraphs.map((paragraph) => (
                   <p key={paragraph.slice(0, 48)}>{paragraph}</p>

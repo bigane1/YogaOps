@@ -1,11 +1,9 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { notifyAtelierInterest, reserveSlot } from "@/app/actions";
 import { ensureSeedData, formatDateFR } from "@/lib/db";
-import { listPublishedBlogPosts } from "@/lib/blog";
 import {
   defaultWorkshopItems,
   getLandingContent,
@@ -14,9 +12,9 @@ import {
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
-  title: "Ateliers & ressources yoga | YogaOps",
+  title: "Ateliers yoga | YogaOps",
   description:
-    "Ateliers autour du stress, de la charge mentale et des transitions professionnelles. Conseils et articles pratiques.",
+    "Ateliers autour du stress, de la charge mentale et des transitions professionnelles.",
 };
 
 type Props = {
@@ -32,19 +30,14 @@ export default async function AteliersPage({ searchParams }: Props) {
   const workshops = parseWorkshopItems(landing.ateliersWorkshops, defaultWorkshopItems);
 
   const now = new Date();
-  const [slots, posts] = await Promise.all([
-    prisma.timeSlot.findMany({
-      where: {
-        startsAt: { gt: now },
-        course: { isActive: true, isWorkshop: true },
-      },
-      include: { course: true },
-      orderBy: { startsAt: "asc" },
-    }),
-    listPublishedBlogPosts(),
-  ]);
-
-  const displayPosts = posts.length > 0 ? posts.slice(0, 4) : null;
+  const slots = await prisma.timeSlot.findMany({
+    where: {
+      startsAt: { gt: now },
+      course: { isActive: true, isWorkshop: true },
+    },
+    include: { course: true },
+    orderBy: { startsAt: "asc" },
+  });
 
   return (
     <div className="page-shell">
@@ -154,36 +147,6 @@ export default async function AteliersPage({ searchParams }: Props) {
               </button>
             </form>
           </div>
-        </section>
-
-        <section className="section-block border-t border-[var(--border-soft)]">
-          <h2 className="font-display text-xl font-medium">{landing.ateliersBlogTitle}</h2>
-          <p className="mt-3 text-[var(--muted)]">{landing.ateliersBlogIntro}</p>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            {displayPosts
-              ? displayPosts.map((post) => (
-                  <article key={post.id} className="offer-card">
-                    <h3 className="font-medium">
-                      <Link href={`/blog/${post.slug}`} className="hover:underline">
-                        {post.title}
-                      </Link>
-                    </h3>
-                    <p className="text-sm text-[var(--muted)]">{post.excerpt}</p>
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      className="brand-btn-secondary brand-btn-sm mt-auto w-fit rounded-lg px-3 py-1.5"
-                    >
-                      Lire
-                    </Link>
-                  </article>
-                ))
-              : null}
-          </div>
-
-          <Link href="/blog" className="brand-btn-secondary brand-btn-sm mt-8 inline-flex rounded-lg px-4 py-2">
-            Voir tous les articles
-          </Link>
         </section>
       </main>
     </div>

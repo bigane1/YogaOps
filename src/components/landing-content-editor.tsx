@@ -3,7 +3,6 @@
 import { ImageUpload } from "@/components/image-upload";
 import { LandingBlockForm } from "@/components/landing-block-form";
 import type { LandingContent } from "@/lib/landing-content";
-import { HOMEPAGE_SECTION_IDS, HOMEPAGE_SECTION_LABELS } from "@/lib/homepage-sections-config";
 
 const fieldMd = "brand-field rounded-md px-3 py-2 text-sm";
 
@@ -17,7 +16,7 @@ function BlockHeading({ children }: { children: React.ReactNode }) {
   );
 }
 
-export type ContentEditorPage = "accueil" | "yoga-femmes" | "entreprise" | "ateliers";
+export type ContentEditorPage = "accueil" | "a-propos" | "reserver" | "entreprise" | "ateliers";
 
 type LandingContentEditorProps = {
   landing: LandingContent;
@@ -36,7 +35,8 @@ export function LandingContentEditor({ landing, page }: LandingContentEditorProp
       </div>
 
       {page === "accueil" ? <AccueilBlocks landing={landing} /> : null}
-      {page === "yoga-femmes" ? <YogaFemmesBlocks landing={landing} /> : null}
+      {page === "a-propos" ? <AProposBlocks landing={landing} /> : null}
+      {page === "reserver" ? <ReserverBlocks landing={landing} /> : null}
       {page === "entreprise" ? <EntrepriseBlocks landing={landing} /> : null}
       {page === "ateliers" ? <AteliersBlocks landing={landing} /> : null}
     </div>
@@ -55,8 +55,13 @@ function AccueilBlocks({ landing }: { landing: LandingContent }) {
         <input name="heroSubtitle" defaultValue={landing.heroSubtitle} className={fieldMd} />
         <FieldLabel>Texte d introduction</FieldLabel>
         <textarea name="heroIntro" defaultValue={landing.heroIntro} rows={3} className={fieldMd} />
-        <FieldLabel>Phrase sous le bouton (ex. Premiere seance offerte)</FieldLabel>
-        <input name="firstSessionOffer" defaultValue={landing.firstSessionOffer} className={fieldMd} />
+        <FieldLabel>Texte sous le bouton (1 ligne = 1 phrase)</FieldLabel>
+        <textarea
+          name="firstSessionOffer"
+          defaultValue={landing.firstSessionOffer}
+          rows={2}
+          className={fieldMd}
+        />
         <FieldLabel>Libelle du bouton principal</FieldLabel>
         <input name="finalCtaButtonLabel" defaultValue={landing.finalCtaButtonLabel} className={fieldMd} />
         <ImageUpload
@@ -77,36 +82,23 @@ function AccueilBlocks({ landing }: { landing: LandingContent }) {
         />
       </LandingBlockForm>
 
-      <WhyBlock landing={landing} />
+      <HomeSectionsBlocks landing={landing} />
 
-      <LandingBlockForm blockId="homepageLayout" title="Ordre page accueil" className="mt-8 grid gap-3">
-        <BlockHeading>Ordre des sections (page d accueil)</BlockHeading>
-        <p className="text-xs text-[var(--muted)]">
-          Une ligne = une section. Utilisez les identifiants ci-dessous, dans l ordre souhaite.
-        </p>
-        <ul className="grid gap-1 rounded-md border border-[var(--border-soft)] bg-white/60 p-3 text-xs text-[var(--muted)]">
-          {HOMEPAGE_SECTION_IDS.map((id) => (
-            <li key={id}>
-              <code className="text-[var(--foreground)]">{id}</code> — {HOMEPAGE_SECTION_LABELS[id]}
-            </li>
-          ))}
-        </ul>
-        <FieldLabel>Ordre des blocs (1 ligne = 1 section)</FieldLabel>
-        <textarea
-          name="homepageSectionOrder"
-          defaultValue={landing.homepageSectionOrder.join("\n")}
-          rows={9}
-          className={fieldMd}
-        />
-      </LandingBlockForm>
-
-      <TeacherBioBlock landing={landing} />
       <FooterBlock landing={landing} />
     </>
   );
 }
 
-function YogaFemmesBlocks({ landing }: { landing: LandingContent }) {
+function AProposBlocks({ landing }: { landing: LandingContent }) {
+  return (
+    <>
+      <TeacherBioBlock landing={landing} />
+    </>
+  );
+}
+
+/** Sections affichées sous le hero sur la page d'accueil (Femmes Tech, offres, bénéfices…). */
+function HomeSectionsBlocks({ landing }: { landing: LandingContent }) {
   return (
     <>
       <LandingBlockForm blockId="offerImages" title="Images offres yoga" className="mt-8 grid gap-3">
@@ -115,7 +107,7 @@ function YogaFemmesBlocks({ landing }: { landing: LandingContent }) {
           key={`collective-${landing.collectiveOfferImageUrl}`}
           name="collectiveOfferImageUrl"
           label="Image cours collectif (en ligne)"
-          homepageHint="Yoga femmes + /reserver-une-seance : carte Collectif"
+          homepageHint="Accueil + /reserver-une-seance : carte Collectif"
           currentUrl={landing.collectiveOfferImageUrl}
           className={fieldMd}
         />
@@ -123,60 +115,16 @@ function YogaFemmesBlocks({ landing }: { landing: LandingContent }) {
           key={`individual-${landing.individualOfferImageUrl}`}
           name="individualOfferImageUrl"
           label="Image cours individuel (visio / telephone)"
-          homepageHint="Yoga femmes + /reserver-une-seance : carte Individuel"
+          homepageHint="Accueil + /reserver-une-seance : carte Individuel"
           currentUrl={landing.individualOfferImageUrl}
-          className={fieldMd}
-        />
-        <ImageUpload
-          key={`presentiel-${landing.presentielOfferImageUrl}`}
-          name="presentielOfferImageUrl"
-          label="Image cours presentiel (Poissy)"
-          homepageHint="Page /reserver-une-seance : bandeau presentiel"
-          currentUrl={landing.presentielOfferImageUrl}
           className={fieldMd}
         />
         <ImageUpload
           key={`tech-women-offer-${landing.techWomenOfferImageUrl}`}
           name="techWomenOfferImageUrl"
           label="Image Seance Femmes Tech"
-          homepageHint="Yoga femmes + /reserver-une-seance : carte Femmes Tech"
+          homepageHint="Accueil + /reserver-une-seance : carte Femmes Tech"
           currentUrl={landing.techWomenOfferImageUrl}
-          className={fieldMd}
-        />
-      </LandingBlockForm>
-
-      <LandingBlockForm blockId="reserver" title="Page Reserver" className="mt-8 grid gap-3">
-        <BlockHeading>Page Reserver (/reserver-une-seance)</BlockHeading>
-        <p className="text-xs text-[var(--muted)]">
-          Jours visibles dans le calendrier par type de cours (1 ligne = 1 jour : lundi, mardi, mercredi…).
-          Laissez vide pour n&apos;afficher que les jours avec un creneau publie dans « Cours &amp; creneaux ».
-          Les jours avec creneau restent toujours visibles, meme hors de cette liste.
-        </p>
-        <FieldLabel>Seances collectives — jours affiches</FieldLabel>
-        <textarea
-          name="reserverCollectiveWeekdays"
-          defaultValue={landing.reserverCollectiveWeekdays.join("\n")}
-          rows={4}
-          className={fieldMd}
-        />
-        <FieldLabel>Seance Femmes Tech — jours affiches</FieldLabel>
-        <textarea
-          name="reserverTechWomenWeekdays"
-          defaultValue={landing.reserverTechWomenWeekdays.join("\n")}
-          rows={3}
-          className={fieldMd}
-        />
-        <FieldLabel>Accompagnement individuel — jours affiches</FieldLabel>
-        <textarea
-          name="reserverIndividualWeekdays"
-          defaultValue={landing.reserverIndividualWeekdays.join("\n")}
-          rows={4}
-          className={fieldMd}
-        />
-        <FieldLabel>Mot-cle pour reconnaitre le cours Femmes Tech (dans le titre)</FieldLabel>
-        <input
-          name="reserverTechWomenMatch"
-          defaultValue={landing.reserverTechWomenMatch}
           className={fieldMd}
         />
       </LandingBlockForm>
@@ -293,6 +241,79 @@ function YogaFemmesBlocks({ landing }: { landing: LandingContent }) {
   );
 }
 
+function ReserverBlocks({ landing }: { landing: LandingContent }) {
+  return (
+    <>
+      <LandingBlockForm
+        blockId="reserverAteliers"
+        title="Bloc Ateliers (page Reserver)"
+        className="mt-6 grid gap-3"
+      >
+        <BlockHeading>Bloc Ateliers (/reserver-une-seance)</BlockHeading>
+        <p className="text-xs text-[var(--muted)]">
+          Bloc de texte affiche sous les offres de la page Reserver, avec un bouton vers la page
+          Ateliers.
+        </p>
+        <FieldLabel>Titre</FieldLabel>
+        <input
+          name="reserverAteliersTitle"
+          defaultValue={landing.reserverAteliersTitle}
+          className={fieldMd}
+        />
+        <FieldLabel>Texte (1 ligne = 1 paragraphe)</FieldLabel>
+        <textarea
+          name="reserverAteliersParagraphs"
+          defaultValue={landing.reserverAteliersParagraphs.join("\n")}
+          rows={5}
+          className={fieldMd}
+        />
+        <FieldLabel>Libelle du bouton</FieldLabel>
+        <input
+          name="reserverAteliersCtaLabel"
+          defaultValue={landing.reserverAteliersCtaLabel}
+          className={fieldMd}
+        />
+      </LandingBlockForm>
+
+      <LandingBlockForm blockId="reserver" title="Page Reserver" className="mt-8 grid gap-3">
+        <BlockHeading>Page Reserver (/reserver-une-seance)</BlockHeading>
+        <p className="text-xs text-[var(--muted)]">
+          Jours visibles dans le calendrier par type de cours (1 ligne = 1 jour : lundi, mardi, mercredi…).
+          Laissez vide pour n&apos;afficher que les jours avec un creneau publie dans « Cours &amp; creneaux ».
+          Les jours avec creneau restent toujours visibles, meme hors de cette liste.
+        </p>
+        <FieldLabel>Seances collectives — jours affiches</FieldLabel>
+        <textarea
+          name="reserverCollectiveWeekdays"
+          defaultValue={landing.reserverCollectiveWeekdays.join("\n")}
+          rows={4}
+          className={fieldMd}
+        />
+        <FieldLabel>Seance Femmes Tech — jours affiches</FieldLabel>
+        <textarea
+          name="reserverTechWomenWeekdays"
+          defaultValue={landing.reserverTechWomenWeekdays.join("\n")}
+          rows={3}
+          className={fieldMd}
+        />
+        <FieldLabel>Accompagnement individuel — jours affiches</FieldLabel>
+        <textarea
+          name="reserverIndividualWeekdays"
+          defaultValue={landing.reserverIndividualWeekdays.join("\n")}
+          rows={4}
+          className={fieldMd}
+        />
+        <FieldLabel>Mot-cle pour reconnaitre le cours Femmes Tech (dans le titre)</FieldLabel>
+        <input
+          name="reserverTechWomenMatch"
+          defaultValue={landing.reserverTechWomenMatch}
+          className={fieldMd}
+        />
+      </LandingBlockForm>
+    </>
+  );
+}
+
 function EntrepriseBlocks({ landing }: { landing: LandingContent }) {
   return (
     <>
@@ -368,10 +389,6 @@ function AteliersBlocks({ landing }: { landing: LandingContent }) {
           defaultValue={landing.ateliersSignupButtonLabel}
           className={fieldMd}
         />
-        <FieldLabel>Titre section blog</FieldLabel>
-        <input name="ateliersBlogTitle" defaultValue={landing.ateliersBlogTitle} className={fieldMd} />
-        <FieldLabel>Introduction section blog</FieldLabel>
-        <textarea name="ateliersBlogIntro" defaultValue={landing.ateliersBlogIntro} rows={2} className={fieldMd} />
       </LandingBlockForm>
     </>
   );

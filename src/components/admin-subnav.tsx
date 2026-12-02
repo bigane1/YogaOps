@@ -6,13 +6,14 @@ import { adminLogout } from "@/app/actions";
 
 const contentItems = [
   { href: "/admin/accueil", label: "Accueil" },
-  { href: "/admin/yoga-femmes", label: "Yoga femmes" },
-  { href: "/admin/entreprises", label: "Entreprise" },
-  { href: "/admin/ateliers", label: "Ateliers" },
-  { href: "/admin/blog", label: "Blog" },
+  { href: "/admin/a-propos-de-moi", label: "À propos de moi" },
 ];
 
 const adminItems = [
+  { href: "/admin/reserver", label: "Réserver une séance" },
+  { href: "/admin/entreprises", label: "Entreprise" },
+  { href: "/admin/ateliers", label: "Ateliers" },
+  { href: "/admin/blog", label: "Blog" },
   { href: "/admin/cours", label: "Cours" },
   { href: "/admin/creneaux", label: "Créneaux" },
   { href: "/admin/cartes", label: "Cartes crédits" },

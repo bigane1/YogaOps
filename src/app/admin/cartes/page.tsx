@@ -14,7 +14,12 @@ import { prisma } from "@/lib/prisma";
 
 const field = "brand-field rounded-md px-3 py-2 text-sm";
 
-export default async function AdminCartesPage() {
+type Props = {
+  searchParams: Promise<{ error?: string; count?: string; deleted?: string }>;
+};
+
+export default async function AdminCartesPage({ searchParams }: Props) {
+  const params = await searchParams;
   const isLogged = (await cookies()).get("yogaops_admin")?.value === "1";
   if (!isLogged) {
     return (
@@ -109,6 +114,15 @@ export default async function AdminCartesPage() {
           <h2 className="text-xl font-medium" style={{ color: "var(--brand)" }}>
             Cartes existantes
           </h2>
+          {params.deleted === "1" ? (
+            <p className="brand-alert mt-3 rounded-lg p-3 text-sm">La carte a été supprimée.</p>
+          ) : null}
+          {params.error === "pack_in_use" ? (
+            <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              Suppression impossible : cette carte a déjà été achetée ({params.count ?? "plusieurs"}{" "}
+              fois). Décochez « Active » puis enregistrez pour ne plus la proposer à la vente.
+            </p>
+          ) : null}
           {packs.length === 0 ? (
             <p className="mt-3 text-sm text-[var(--muted)]">Aucune carte pour l&apos;instant.</p>
           ) : (
@@ -167,7 +181,7 @@ export default async function AdminCartesPage() {
                       type="submit"
                       className="rounded border border-red-300 bg-red-50 px-3 py-1 text-sm text-red-800 hover:bg-red-100"
                     >
-                      Désactiver
+                      Supprimer
                     </button>
                   </form>
                 </li>
