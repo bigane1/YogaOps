@@ -38,7 +38,7 @@ export default async function AdminReservationsPage() {
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
-        <h1 className="text-3xl font-semibold tracking-tight" style={{ color: "var(--brand)" }}>Reservations</h1>
+        <h1 className="text-3xl font-semibold tracking-tight" style={{ color: "var(--brand)" }}>Réservations</h1>
         <AdminSubnav />
 
         <section className="brand-card mt-6 rounded-xl p-6">

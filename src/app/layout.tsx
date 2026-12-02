@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://yogaops.fr"),
   title: "YogaOps - Yoga doux pour femmes actives du digital",
   description:
-    "Cours de yoga simples et accessibles pour ralentir, relacher la charge mentale et retrouver un espace pour respirer.",
+    "Cours de yoga simples et accessibles pour ralentir, relâcher la charge mentale et retrouver un espace pour respirer.",
   icons: {
     icon: [
       { url: "/icon", sizes: "32x32", type: "image/png" },
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "YogaOps - Yoga doux pour femmes actives du digital",
     description:
-      "Des seances douces et realistes pour les femmes du digital et de la tech.",
+      "Des séances douces et réalistes pour les femmes du digital et de la tech.",
     type: "website",
     locale: "fr_FR",
     url: "/accueil",
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "YogaOps - Yoga doux pour femmes actives du digital",
     description:
-      "Des seances douces et realistes pour les femmes du digital et de la tech.",
+      "Des séances douces et réalistes pour les femmes du digital et de la tech.",
     images: ["/opengraph-image"],
   },
 };

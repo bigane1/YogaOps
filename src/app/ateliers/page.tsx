@@ -70,7 +70,7 @@ export default async function AteliersPage({ searchParams }: Props) {
                       <p>{formatDateFR(slot.startsAt)}</p>
                       <p>{slot.course.durationMin} min</p>
                       <p>
-                        {slot.course.location === "en_ligne" ? "En ligne" : "Presentiel"}
+                        {slot.course.location === "en_ligne" ? "En ligne" : "Présentiel"}
                       </p>
                       <p className="font-medium text-[var(--foreground)]">
                         {slot.course.priceEur} EUR
@@ -99,7 +99,7 @@ export default async function AteliersPage({ searchParams }: Props) {
                           type="submit"
                           className="brand-btn brand-btn-sm w-fit rounded-lg px-4 py-2"
                         >
-                          S inscrire
+                          S&apos;inscrire
                         </button>
                       </form>
                     )}
@@ -117,12 +117,12 @@ export default async function AteliersPage({ searchParams }: Props) {
             <h3 className="font-display text-lg font-medium">{landing.ateliersSignupTitle}</h3>
             {signupStatus === "ok" ? (
               <p className="brand-alert mt-4 rounded-lg p-3 text-sm">
-                Merci, vous serez informee en priorite des prochaines dates.
+                Merci, vous serez informée en priorité des prochaines dates.
               </p>
             ) : null}
             {signupStatus === "error" ? (
               <p className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                Merci de remplir votre prenom et votre email.
+                Merci de remplir votre prénom et votre email.
               </p>
             ) : null}
             <form action={notifyAtelierInterest} className="mt-4 grid gap-3">
@@ -132,7 +132,7 @@ export default async function AteliersPage({ searchParams }: Props) {
               <input
                 name="firstName"
                 required
-                placeholder="Votre prenom"
+                placeholder="Votre prénom"
                 className="brand-field px-3 py-2 text-sm"
               />
               <input

@@ -6,6 +6,7 @@ import { CreditEligibility, MemberCreditStatus } from "@/generated/prisma/enums"
 import { prisma } from "@/lib/prisma";
 import { getStripeClient } from "@/lib/stripe";
 import { addValidityDays } from "@/lib/credits";
+import { sendBookingCancellationEmails, type BookingCancellationMailInput } from "@/lib/mail";
 import {
   clearMemberSession,
   createMemberSession,
@@ -96,6 +97,8 @@ export async function cancelMemberBooking(formData: FormData) {
   const bookingId = toText(formData.get("bookingId"));
   if (!bookingId) redirect("/compte");
 
+  let cancelledMail = null as BookingCancellationMailInput | null;
+
   await prisma.$transaction(async (tx) => {
     const booking = await tx.booking.findFirst({
       where: {
@@ -103,10 +106,22 @@ export async function cancelMemberBooking(formData: FormData) {
         memberId: member.id,
         status: { in: ["pending", "confirmed"] },
       },
-      include: { slot: true },
+      include: { slot: { include: { course: true } } },
     });
     if (!booking) return;
     if (booking.slot.startsAt < new Date()) return;
+
+    // Seules les réservations confirmées ont donné lieu à un mail de confirmation.
+    if (booking.status === "confirmed") {
+      cancelledMail = {
+        bookingId: booking.id,
+        customerName: booking.customerName,
+        customerEmail: booking.customerEmail,
+        courseTitle: booking.slot.course.title,
+        startsAt: booking.slot.startsAt,
+        cancelledBy: "client",
+      };
+    }
 
     await tx.booking.update({
       where: { id: booking.id },
@@ -121,6 +136,10 @@ export async function cancelMemberBooking(formData: FormData) {
     });
     // Pas de remboursement de crédit (règle métier).
   });
+
+  if (cancelledMail) {
+    await sendBookingCancellationEmails(cancelledMail);
+  }
 
   revalidateMemberPaths();
   redirect("/compte?cancelled=1");

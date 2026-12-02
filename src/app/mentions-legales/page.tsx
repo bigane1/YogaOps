@@ -17,7 +17,7 @@ export default async function MentionsLegalesPage() {
       <main className="mx-auto w-full max-w-4xl px-6 py-10">
         <section className="brand-card rounded-xl p-6">
           <h1 className="text-3xl font-semibold" style={{ color: "var(--brand)" }}>
-            Mentions legales
+            Mentions légales
           </h1>
           <p className="mt-4 whitespace-pre-line text-sm opacity-90">
             {landing.legalNoticeContent}

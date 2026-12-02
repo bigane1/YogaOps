@@ -11,7 +11,13 @@ import {
   updateBlogPostInDb,
 } from "@/lib/blog";
 import { packMatchesCourseType } from "@/lib/credits";
-import { sendBookingConfirmationEmail, sendContactEmail, sendSubscriptionActivationEmail } from "@/lib/mail";
+import {
+  sendBookingCancellationEmails,
+  sendBookingConfirmationEmail,
+  sendContactEmail,
+  sendSubscriptionActivationEmail,
+  type BookingCancellationMailInput,
+} from "@/lib/mail";
 import { defaultLandingContent, getLandingContent, isCustomUploadedImage, isStockPlaceholderImage, updateLandingContentInDb, type LandingContent } from "@/lib/landing-content";
 import { resolveHomepageSectionOrder } from "@/lib/homepage-sections-config";
 import { getCurrentMember, isMemberProfileComplete, memberDisplayName } from "@/lib/member-auth";
@@ -118,7 +124,7 @@ export async function cancelFutureBookings(subscriptionId: string): Promise<void
       status: { not: BookingStatus.cancelled },
       slot: { startsAt: { gt: now } },
     },
-    include: { slot: true },
+    include: { slot: { include: { course: true } } },
   });
 
   for (const booking of futureBookings) {
@@ -136,6 +142,17 @@ export async function cancelFutureBookings(subscriptionId: string): Promise<void
         },
       });
     });
+
+    if (booking.status === BookingStatus.confirmed) {
+      await sendBookingCancellationEmails({
+        bookingId: booking.id,
+        customerName: booking.customerName,
+        customerEmail: booking.customerEmail,
+        courseTitle: booking.slot.course.title,
+        startsAt: booking.slot.startsAt,
+        cancelledBy: "admin",
+      });
+    }
 
     // Supprime le meeting Zoom uniquement si plus aucune autre participante confirmée
     const remaining = await prisma.booking.count({
@@ -912,6 +929,8 @@ export async function updateBookingStatus(formData: FormData) {
   const targetStatus = String(formData.get("targetStatus") ?? "");
   if (!bookingId || !targetStatus) return;
 
+  let cancelledMail = null as BookingCancellationMailInput | null;
+
   await prisma.$transaction(async (tx) => {
     const booking = await tx.booking.findUnique({
       where: { id: bookingId },
@@ -920,6 +939,17 @@ export async function updateBookingStatus(formData: FormData) {
     if (!booking) return;
 
     if (targetStatus === "cancelled" && booking.status !== "cancelled") {
+      // Seules les réservations confirmées ont donné lieu à un mail de confirmation.
+      if (booking.status === "confirmed") {
+        cancelledMail = {
+          bookingId: booking.id,
+          customerName: booking.customerName,
+          customerEmail: booking.customerEmail,
+          courseTitle: booking.slot.course.title,
+          startsAt: booking.slot.startsAt,
+          cancelledBy: "admin",
+        };
+      }
       await tx.booking.update({
         where: { id: bookingId },
         data: { status: "cancelled" },
@@ -989,6 +1019,10 @@ export async function updateBookingStatus(formData: FormData) {
       });
     }
   });
+
+  if (cancelledMail) {
+    await sendBookingCancellationEmails(cancelledMail);
+  }
 
   revalidatePublicAndAdmin();
 }
@@ -1128,11 +1162,6 @@ const LANDING_BLOCK_FIELDS: Record<string, readonly (keyof LandingContent)[]> = 
     "reserverIndividualWeekdays",
     "reserverTechWomenMatch",
   ],
-  reserverAteliers: [
-    "reserverAteliersTitle",
-    "reserverAteliersParagraphs",
-    "reserverAteliersCtaLabel",
-  ],
   teacherBio: ["teacherBioTitle", "teacherBioText", "teacherPhotoUrl"],
   cta: ["finalCtaTitle", "finalCtaText", "finalCtaButtonLabel"],
   footer: [
@@ -1165,7 +1194,6 @@ const LANDING_ARRAY_FIELDS = new Set<keyof LandingContent>([
   "reserverCollectiveWeekdays",
   "reserverTechWomenWeekdays",
   "reserverIndividualWeekdays",
-  "reserverAteliersParagraphs",
 ]);
 
 const LANDING_IMAGE_FIELDS = new Set<keyof LandingContent>([
@@ -1229,13 +1257,13 @@ export type LandingBlockResult = { ok: true } | { ok: false; error: string };
 
 export async function updateLandingBlock(formData: FormData): Promise<LandingBlockResult> {
   if (!(await isAdmin())) {
-    return { ok: false, error: "Session expiree. Reconnectez-vous au backoffice." };
+    return { ok: false, error: "Session expirée. Reconnectez-vous au backoffice." };
   }
 
   const blockId = String(formData.get("blockId") ?? "").trim();
   const fields = LANDING_BLOCK_FIELDS[blockId];
   if (!fields) {
-    return { ok: false, error: "Bloc inconnu. Rechargez la page et reessayez." };
+    return { ok: false, error: "Bloc inconnu. Rechargez la page et réessayez." };
   }
 
   try {
@@ -1248,7 +1276,7 @@ export async function updateLandingBlock(formData: FormData): Promise<LandingBlo
     revalidatePublicAndAdmin();
     return { ok: true };
   } catch {
-    return { ok: false, error: "Impossible d enregistrer ce bloc. Verifiez vos donnees et reessayez." };
+    return { ok: false, error: "Impossible d'enregistrer ce bloc. Vérifiez vos données et réessayez." };
   }
 }
 
@@ -1432,18 +1460,6 @@ export async function updateLandingContent(formData: FormData) {
       formData.get("reserverTechWomenMatch"),
       defaultLandingContent.reserverTechWomenMatch,
     ),
-    reserverAteliersTitle: toText(
-      formData.get("reserverAteliersTitle"),
-      defaultLandingContent.reserverAteliersTitle,
-    ),
-    reserverAteliersParagraphs: toItems(
-      formData.get("reserverAteliersParagraphs"),
-      defaultLandingContent.reserverAteliersParagraphs,
-    ),
-    reserverAteliersCtaLabel: toText(
-      formData.get("reserverAteliersCtaLabel"),
-      defaultLandingContent.reserverAteliersCtaLabel,
-    ),
     teacherBioTitle: toText(formData.get("teacherBioTitle"), defaultLandingContent.teacherBioTitle),
     teacherBioText: toText(formData.get("teacherBioText"), defaultLandingContent.teacherBioText),
     teacherPhotoUrl: toText(formData.get("teacherPhotoUrl"), ""),
@@ -1527,7 +1543,7 @@ export async function notifyAtelierInterest(formData: FormData) {
       fullName: firstName,
       email,
       message:
-        "Inscription a la liste d attente des prochains ateliers YogaOps (prenom + email).",
+        "Inscription à la liste d'attente des prochains ateliers YogaOps (prénom + email).",
     });
   } catch {
     redirect("/ateliers?signup=error#atelier-signup");
@@ -1545,7 +1561,7 @@ function revalidateBlogSlug(slug: string | null | undefined) {
 
 export async function createBlogPost(formData: FormData): Promise<BlogPostResult> {
   if (!(await isAdmin())) {
-    return { ok: false, error: "Session expiree. Reconnectez-vous au backoffice." };
+    return { ok: false, error: "Session expirée. Reconnectez-vous au backoffice." };
   }
   const title = String(formData.get("title") ?? "").trim();
   const excerpt = String(formData.get("excerpt") ?? "").trim();
@@ -1562,13 +1578,13 @@ export async function createBlogPost(formData: FormData): Promise<BlogPostResult
     revalidateBlogSlug(slug);
     return { ok: true };
   } catch {
-    return { ok: false, error: "Impossible de creer l article. Reessayez." };
+    return { ok: false, error: "Impossible de créer l'article. Réessayez." };
   }
 }
 
 export async function updateBlogPost(formData: FormData): Promise<BlogPostResult> {
   if (!(await isAdmin())) {
-    return { ok: false, error: "Session expiree. Reconnectez-vous au backoffice." };
+    return { ok: false, error: "Session expirée. Reconnectez-vous au backoffice." };
   }
   const id = Number(formData.get("id") ?? 0);
   const title = String(formData.get("title") ?? "").trim();
@@ -1586,13 +1602,13 @@ export async function updateBlogPost(formData: FormData): Promise<BlogPostResult
     revalidateBlogSlug(slug);
     return { ok: true };
   } catch {
-    return { ok: false, error: "Impossible de mettre a jour l article. Reessayez." };
+    return { ok: false, error: "Impossible de mettre à jour l'article. Réessayez." };
   }
 }
 
 export async function deleteBlogPost(id: number): Promise<BlogPostResult> {
   if (!(await isAdmin())) {
-    return { ok: false, error: "Session expiree. Reconnectez-vous au backoffice." };
+    return { ok: false, error: "Session expirée. Reconnectez-vous au backoffice." };
   }
   if (!id) {
     return { ok: false, error: "Article introuvable." };
@@ -1609,6 +1625,6 @@ export async function deleteBlogPost(id: number): Promise<BlogPostResult> {
     revalidateBlogSlug(slug);
     return { ok: true };
   } catch {
-    return { ok: false, error: "Impossible de supprimer l article." };
+    return { ok: false, error: "Impossible de supprimer l'article." };
   }
 }

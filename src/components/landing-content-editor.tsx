@@ -27,10 +27,10 @@ export function LandingContentEditor({ landing, page }: LandingContentEditorProp
   return (
     <div>
       <div className="rounded-lg border border-[var(--border-soft)] bg-[var(--beige)]/50 p-4 text-sm text-[var(--muted)]">
-        <p className="font-medium text-[var(--foreground)]">Chaque section a son bouton d enregistrement</p>
+        <p className="font-medium text-[var(--foreground)]">Chaque section a son bouton d&apos;enregistrement</p>
         <p className="mt-2">
           1. Choisissez la photo et attendez la miniature. 2. Cliquez « Enregistrer ce bloc » dans la
-          meme section.
+          même section.
         </p>
       </div>
 
@@ -47,13 +47,13 @@ function AccueilBlocks({ landing }: { landing: LandingContent }) {
   return (
     <>
 
-      <LandingBlockForm blockId="hero" title="Hero (bandeau d accueil)" className="mt-6 grid gap-3">
-        <BlockHeading>Hero (bandeau d accueil)</BlockHeading>
+      <LandingBlockForm blockId="hero" title="Hero (bandeau d'accueil)" className="mt-6 grid gap-3">
+        <BlockHeading>Hero (bandeau d&apos;accueil)</BlockHeading>
         <FieldLabel>Titre principal</FieldLabel>
         <input name="heroTitle" defaultValue={landing.heroTitle} className={fieldMd} />
-        <FieldLabel>Sous-titre (parenthese…)</FieldLabel>
+        <FieldLabel>Sous-titre (parenthèse…)</FieldLabel>
         <input name="heroSubtitle" defaultValue={landing.heroSubtitle} className={fieldMd} />
-        <FieldLabel>Texte d introduction</FieldLabel>
+        <FieldLabel>Texte d&apos;introduction</FieldLabel>
         <textarea name="heroIntro" defaultValue={landing.heroIntro} rows={3} className={fieldMd} />
         <FieldLabel>Texte sous le bouton (1 ligne = 1 phrase)</FieldLabel>
         <textarea
@@ -68,7 +68,7 @@ function AccueilBlocks({ landing }: { landing: LandingContent }) {
           key={`hero-1-${landing.heroImage1Url}`}
           name="heroImage1Url"
           label="Photo principale (grande image hero)"
-          homepageHint="Page d accueil : grande photo a droite du titre principal"
+          homepageHint="Page d'accueil : grande photo a droite du titre principal"
           currentUrl={landing.heroImage1Url}
           className={fieldMd}
         />
@@ -76,7 +76,7 @@ function AccueilBlocks({ landing }: { landing: LandingContent }) {
           key={`hero-2-${landing.heroImage2Url}`}
           name="heroImage2Url"
           label="Photo secondaire hero"
-          homepageHint="Bandeau d accueil : affichee si la photo principale est encore l image par defaut. Sinon section A propos."
+          homepageHint="Bandeau d'accueil : affichée si la photo principale est encore l'image par defaut. Sinon section À propos."
           currentUrl={landing.heroImage2Url}
           className={fieldMd}
         />
@@ -114,7 +114,7 @@ function HomeSectionsBlocks({ landing }: { landing: LandingContent }) {
         <ImageUpload
           key={`individual-${landing.individualOfferImageUrl}`}
           name="individualOfferImageUrl"
-          label="Image cours individuel (visio / telephone)"
+          label="Image cours individuel (visio / téléphone)"
           homepageHint="Accueil + /reserver-une-seance : carte Individuel"
           currentUrl={landing.individualOfferImageUrl}
           className={fieldMd}
@@ -122,7 +122,7 @@ function HomeSectionsBlocks({ landing }: { landing: LandingContent }) {
         <ImageUpload
           key={`tech-women-offer-${landing.techWomenOfferImageUrl}`}
           name="techWomenOfferImageUrl"
-          label="Image Seance Femmes Tech"
+          label="Image Séance Femmes Tech"
           homepageHint="Accueil + /reserver-une-seance : carte Femmes Tech"
           currentUrl={landing.techWomenOfferImageUrl}
           className={fieldMd}
@@ -210,11 +210,11 @@ function HomeSectionsBlocks({ landing }: { landing: LandingContent }) {
 
       <WhyBlock landing={landing} />
 
-      <LandingBlockForm blockId="benefits" title="Benefices" className="mt-8 grid gap-3">
-        <BlockHeading>Benefices</BlockHeading>
-        <FieldLabel>Titre section benefices</FieldLabel>
+      <LandingBlockForm blockId="benefits" title="Bénéfices" className="mt-8 grid gap-3">
+        <BlockHeading>Bénéfices</BlockHeading>
+        <FieldLabel>Titre section bénéfices</FieldLabel>
         <input name="practicalInfoTitle" defaultValue={landing.practicalInfoTitle} className={fieldMd} />
-        <FieldLabel>Liste des benefices (1 ligne = 1 point)</FieldLabel>
+        <FieldLabel>Liste des bénéfices (1 ligne = 1 point)</FieldLabel>
         <textarea
           name="practicalInfoItems"
           defaultValue={landing.practicalInfoItems.join("\n")}
@@ -223,11 +223,11 @@ function HomeSectionsBlocks({ landing }: { landing: LandingContent }) {
         />
       </LandingBlockForm>
 
-      <LandingBlockForm blockId="testimonials" title="Temoignages" className="mt-8 grid gap-3">
-        <BlockHeading>Temoignages</BlockHeading>
-        <FieldLabel>Titre temoignages</FieldLabel>
+      <LandingBlockForm blockId="testimonials" title="Témoignages" className="mt-8 grid gap-3">
+        <BlockHeading>Témoignages</BlockHeading>
+        <FieldLabel>Titre témoignages</FieldLabel>
         <input name="socialProofTitle" defaultValue={landing.socialProofTitle} className={fieldMd} />
-        <FieldLabel>Citations (1 ligne = 1 temoignage)</FieldLabel>
+        <FieldLabel>Citations (1 ligne = 1 témoignage)</FieldLabel>
         <textarea
           name="socialProofItems"
           defaultValue={landing.socialProofItems.join("\n")}
@@ -244,52 +244,21 @@ function HomeSectionsBlocks({ landing }: { landing: LandingContent }) {
 function ReserverBlocks({ landing }: { landing: LandingContent }) {
   return (
     <>
-      <LandingBlockForm
-        blockId="reserverAteliers"
-        title="Bloc Ateliers (page Reserver)"
-        className="mt-6 grid gap-3"
-      >
-        <BlockHeading>Bloc Ateliers (/reserver-une-seance)</BlockHeading>
-        <p className="text-xs text-[var(--muted)]">
-          Bloc de texte affiche sous les offres de la page Reserver, avec un bouton vers la page
-          Ateliers.
-        </p>
-        <FieldLabel>Titre</FieldLabel>
-        <input
-          name="reserverAteliersTitle"
-          defaultValue={landing.reserverAteliersTitle}
-          className={fieldMd}
-        />
-        <FieldLabel>Texte (1 ligne = 1 paragraphe)</FieldLabel>
-        <textarea
-          name="reserverAteliersParagraphs"
-          defaultValue={landing.reserverAteliersParagraphs.join("\n")}
-          rows={5}
-          className={fieldMd}
-        />
-        <FieldLabel>Libelle du bouton</FieldLabel>
-        <input
-          name="reserverAteliersCtaLabel"
-          defaultValue={landing.reserverAteliersCtaLabel}
-          className={fieldMd}
-        />
-      </LandingBlockForm>
-
-      <LandingBlockForm blockId="reserver" title="Page Reserver" className="mt-8 grid gap-3">
-        <BlockHeading>Page Reserver (/reserver-une-seance)</BlockHeading>
+      <LandingBlockForm blockId="reserver" title="Page Réserver" className="mt-6 grid gap-3">
+        <BlockHeading>Page Réserver (/reserver-une-seance)</BlockHeading>
         <p className="text-xs text-[var(--muted)]">
           Jours visibles dans le calendrier par type de cours (1 ligne = 1 jour : lundi, mardi, mercredi…).
-          Laissez vide pour n&apos;afficher que les jours avec un creneau publie dans « Cours &amp; creneaux ».
-          Les jours avec creneau restent toujours visibles, meme hors de cette liste.
+          Laissez vide pour n&apos;afficher que les jours avec un créneau publie dans « Cours &amp; créneaux ».
+          Les jours avec créneau restent toujours visibles, même hors de cette liste.
         </p>
-        <FieldLabel>Seances collectives — jours affiches</FieldLabel>
+        <FieldLabel>Séances collectives — jours affiches</FieldLabel>
         <textarea
           name="reserverCollectiveWeekdays"
           defaultValue={landing.reserverCollectiveWeekdays.join("\n")}
           rows={4}
           className={fieldMd}
         />
-        <FieldLabel>Seance Femmes Tech — jours affiches</FieldLabel>
+        <FieldLabel>Séance Femmes Tech — jours affiches</FieldLabel>
         <textarea
           name="reserverTechWomenWeekdays"
           defaultValue={landing.reserverTechWomenWeekdays.join("\n")}
@@ -303,7 +272,7 @@ function ReserverBlocks({ landing }: { landing: LandingContent }) {
           rows={4}
           className={fieldMd}
         />
-        <FieldLabel>Mot-cle pour reconnaitre le cours Femmes Tech (dans le titre)</FieldLabel>
+        <FieldLabel>Mot-cle pour reconnaître le cours Femmes Tech (dans le titre)</FieldLabel>
         <input
           name="reserverTechWomenMatch"
           defaultValue={landing.reserverTechWomenMatch}
@@ -321,7 +290,7 @@ function EntrepriseBlocks({ landing }: { landing: LandingContent }) {
         <BlockHeading>Page Entreprises (/entreprise)</BlockHeading>
         <FieldLabel>Titre principal</FieldLabel>
         <input name="entreprisesHeroTitle" defaultValue={landing.entreprisesHeroTitle} className={fieldMd} />
-        <FieldLabel>Texte d introduction</FieldLabel>
+        <FieldLabel>Texte d&apos;introduction</FieldLabel>
         <textarea
           name="entreprisesHeroText"
           defaultValue={landing.entreprisesHeroText}
@@ -402,13 +371,13 @@ function TeacherBioBlock({ landing }: { landing: LandingContent }) {
           key={`teacher-${landing.teacherPhotoUrl}`}
           name="teacherPhotoUrl"
           label="Photo du professeur"
-          homepageHint="Page d accueil : section « A propos » (prioritaire sur la photo secondaire hero)"
+          homepageHint="Page d'accueil : section « À propos » (prioritaire sur la photo secondaire hero)"
           currentUrl={landing.teacherPhotoUrl}
           shape="circle"
         />
         <FieldLabel>Titre</FieldLabel>
         <input name="teacherBioTitle" defaultValue={landing.teacherBioTitle} className={fieldMd} />
-        <FieldLabel>Texte a propos (paragraphes separes par une ligne vide)</FieldLabel>
+        <FieldLabel>Texte à propos (paragraphes séparés par une ligne vide)</FieldLabel>
         <textarea name="teacherBioText" defaultValue={landing.teacherBioText} rows={5} className={fieldMd} />
       </LandingBlockForm>
   );
@@ -416,8 +385,8 @@ function TeacherBioBlock({ landing }: { landing: LandingContent }) {
 
 function CtaBlock({ landing }: { landing: LandingContent }) {
   return (
-      <LandingBlockForm blockId="cta" title="Appel a l action" className="mt-8 grid gap-3">
-        <BlockHeading>Appel a l action</BlockHeading>
+      <LandingBlockForm blockId="cta" title="Appel à l'action" className="mt-8 grid gap-3">
+        <BlockHeading>Appel à l&apos;action</BlockHeading>
         <FieldLabel>Titre CTA</FieldLabel>
         <input name="finalCtaTitle" defaultValue={landing.finalCtaTitle} className={fieldMd} />
         <FieldLabel>Texte sous le titre CTA</FieldLabel>
@@ -434,7 +403,7 @@ function FooterBlock({ landing }: { landing: LandingContent }) {
         <BlockHeading>Contact et pied de page</BlockHeading>
         <FieldLabel>Adresse (footer)</FieldLabel>
         <input name="footerAddress" defaultValue={landing.footerAddress} className={fieldMd} />
-        <FieldLabel>Telephone</FieldLabel>
+        <FieldLabel>Téléphone</FieldLabel>
         <input name="footerPhone" defaultValue={landing.footerPhone} className={fieldMd} />
         <FieldLabel>Email</FieldLabel>
         <input name="footerEmail" defaultValue={landing.footerEmail} className={fieldMd} />
@@ -450,7 +419,7 @@ function FooterBlock({ landing }: { landing: LandingContent }) {
         <textarea name="cgvContent" defaultValue={landing.cgvContent} rows={6} className={fieldMd} />
         <FieldLabel>Contenu CGU</FieldLabel>
         <textarea name="cguContent" defaultValue={landing.cguContent} rows={6} className={fieldMd} />
-        <FieldLabel>Mentions legales</FieldLabel>
+        <FieldLabel>Mentions légales</FieldLabel>
         <textarea
           name="legalNoticeContent"
           defaultValue={landing.legalNoticeContent}

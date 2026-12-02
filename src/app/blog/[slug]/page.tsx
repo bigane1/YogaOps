@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) {
     return {
       title: "Article introuvable - YogaOps",
-      description: "L article demande n est pas disponible.",
+      description: "L'article demande n'est pas disponible.",
     };
   }
 

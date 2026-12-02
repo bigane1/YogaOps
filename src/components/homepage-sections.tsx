@@ -302,10 +302,10 @@ export function HomepageSection({
               </div>
 
               <div className="brand-card rounded-2xl p-6">
-                <h3 className="font-display text-lg font-medium">Une question ?</h3>
+                <h3 className="font-display text-lg font-medium">Contact</h3>
                 {contactStatus === "ok" ? (
                   <p className="brand-alert mt-4 rounded-lg p-3 text-sm">
-                    Merci, votre message a bien ete envoye.
+                    Merci, votre message a bien été envoyé.
                   </p>
                 ) : null}
                 {contactStatus === "error" ? (

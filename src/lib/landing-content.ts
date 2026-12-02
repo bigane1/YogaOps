@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { fixFrenchAccents } from "@/lib/french-spelling";
 import {
   DEFAULT_HOMEPAGE_SECTION_ORDER,
   resolveHomepageSectionOrder,
@@ -14,126 +15,126 @@ export {
   resolveHomepageSectionOrder,
 } from "@/lib/homepage-sections-config";
 
-const CGV_TEMPLATE = `CGV - Conditions Generales de Vente (Micro-entreprise)
+const CGV_TEMPLATE = `CGV - Conditions Générales de Vente (Micro-entreprise)
 
 1. Objet
-Les presentes Conditions Generales de Vente (CGV) regissent la vente de seances de yoga (individuelles, collectives, en ligne, en presentiel ou en entreprise) et des formules associees proposees par YogaOps.
+Les présentes Conditions Générales de Vente (CGV) régissent la vente de séances de yoga (individuelles, collectives, en ligne, en présentiel ou en entreprise) et des formules associées proposées par YogaOps.
 
-2. Prestations proposees
-Les prestations sont decrites sur le site (format, duree, tarifs). YogaOps se reserve le droit d adapter le contenu pedagogique des seances selon le niveau et l etat de forme des participantes.
+2. Prestations proposées
+Les prestations sont décrites sur le site (format, durée, tarifs). YogaOps se réserve le droit d'adapter le contenu pédagogique des séances selon le niveau et l'état de forme des participantes.
 
-3. Reservation
-La reservation d une seance est effectuee via le site et vaut acceptation pleine et entiere des presentes CGV.
+3. Réservation
+La réservation d'une séance est effectuée via le site et vaut acceptation pleine et entière des présentes CGV.
 
 4. Tarifs et paiement
-Les prix sont indiques en euros. Le paiement peut etre realise selon les moyens proposes sur le site (paiement en ligne ou sur place selon le cas).
+Les prix sont indiques en euros. Le paiement peut être réalisé selon les moyens proposes sur le site (paiement en ligne ou sur place selon le cas).
 
 5. Annulation et report
-Toute demande d annulation ou de report doit etre transmise des que possible.
-Sauf mention contraire dans une offre specifique:
-- annulation plus de 24h avant: report possible selon disponibilites;
-- annulation moins de 24h avant ou absence: seance due.
-En cas d annulation par YogaOps, une nouvelle date est proposee ou un remboursement est effectue selon la situation.
+Toute demande d'annulation ou de report doit être transmise dès que possible.
+Sauf mention contraire dans une offre spécifique:
+- annulation plus de 24h avant: report possible selon disponibilités;
+- annulation moins de 24h avant ou absence: séance due.
+En cas d'annulation par YogaOps, une nouvelle date est proposée ou un remboursement est effectue selon la situation.
 
 6. Conditions de participation
-Chaque participante confirme etre apte a la pratique d une activite physique douce.
-En cas de pathologie, grossesse, blessure ou doute, il est recommande de demander l avis d un professionnel de sante avant la seance.
+Chaque participante confirme être apte à la pratique d'une activité physique douce.
+En cas de pathologie, grossesse, blessure ou doute, il est recommande de demander l'avis d'un professionnel de santé avant la séance.
 
-7. Responsabilite
-YogaOps met en oeuvre tous les moyens raisonnables pour assurer des seances de qualite et securisees.
-La responsabilite de YogaOps ne saurait etre engagee en cas de mauvaise execution liee a une information incomplete ou inexacte fournie par la cliente, ou a un cas de force majeure.
+7. Responsabilité
+YogaOps met en œuvre tous les moyens raisonnables pour assurer des séances de qualité et sécurisées.
+La responsabilité de YogaOps ne saurait être engagée en cas de mauvaise exécution liée a une information incomplète ou inexacte fournie par la cliente, ou a un cas de force majeure.
 
-8. Propriete intellectuelle
-Les contenus, supports, textes, visuels et methodes proposes restent la propriete de YogaOps, sauf mention contraire.
+8. Propriété intellectuelle
+Les contenus, supports, textes, visuels et méthodes proposes restent la propriété de YogaOps, sauf mention contraire.
 
-9. Donnees personnelles
-Les donnees collectees via le site sont utilisees pour la gestion des reservations, la relation client et le suivi administratif.
+9. Données personnelles
+Les données collectées via le site sont utilisées pour la gestion des réservations, la relation client et le suivi administratif.
 
-10. Mediation de la consommation
-Conformement aux articles L.612-1 et suivants du Code de la consommation, la cliente peut recourir gratuitement a un mediateur de la consommation en vue de la resolution amiable d un litige.
-Nom et coordonnees du mediateur: a completer.
+10. Médiation de la consommation
+Conformément aux articles L.612-1 et suivants du Code de la consommation, la cliente peut recourir gratuitement a un médiateur de la consommation en vue de la résolution amiable d'un litige.
+Nom et coordonnées du médiateur: à compléter.
 
 11. Droit applicable
-Les presentes CGV sont soumises au droit francais.
+Les présentes CGV sont soumises au droit français.
 
 12. Informations micro-entreprise
 Statut: micro-entreprise.
 TVA non applicable, article 293 B du CGI (si franchise en base applicable).`;
 
-const CGU_TEMPLATE = `CGU - Conditions Generales d Utilisation
+const CGU_TEMPLATE = `CGU - Conditions Générales d'Utilisation
 
 1. Objet
-Les presentes CGU encadrent l acces et l utilisation du site YogaOps.
+Les présentes CGU encadrent l'accès et l'utilisation du site YogaOps.
 
 2. Acceptation
-En naviguant sur le site, l utilisatrice reconnait avoir pris connaissance des CGU et les accepter sans reserve.
+En naviguant sur le site, l'utilisatrice reconnaît avoir pris connaissance des CGU et les accepter sans réserve.
 
-3. Acces au site
+3. Accès au site
 Le site est accessible 24h/24, 7j/7, sauf interruption pour maintenance, mise a jour ou cas de force majeure.
 
 4. Utilisation du site
-L utilisatrice s engage a:
+L'utilisatrice s'engage a:
 - fournir des informations exactes lors des formulaires;
 - ne pas porter atteinte au bon fonctionnement du site;
-- ne pas tenter d acceder de maniere non autorisee aux donnees ou systemes.
+- ne pas tenter d'accéder de manière non autorisée aux données ou systèmes.
 
-5. Contenus et propriete intellectuelle
-L ensemble des contenus du site (marque, textes, photos, graphismes, logos) est protege.
-Toute reproduction, representation ou diffusion sans autorisation prealable est interdite.
+5. Contenus et propriété intellectuelle
+L'ensemble des contenus du site (marque, textes, photos, graphismes, logos) est protégé.
+Toute reproduction, représentation ou diffusion sans autorisation préalable est interdite.
 
 6. Liens externes
-Le site peut contenir des liens vers des sites tiers. YogaOps n est pas responsable du contenu de ces sites externes.
+Le site peut contenir des liens vers des sites tiers. YogaOps n'est pas responsable du contenu de ces sites externes.
 
-7. Responsabilite
-YogaOps met en oeuvre des moyens raisonnables pour fournir des informations fiables et actualisees, sans garantir l absence totale d erreurs ou d interruptions.
+7. Responsabilité
+YogaOps met en œuvre des moyens raisonnables pour fournir des informations fiables et actualisées, sans garantir l'absence totale d'erreurs ou d'interruptions.
 
-8. Donnees personnelles
-L utilisation du site peut entrainer la collecte de donnees personnelles strictement necessaires au traitement des reservations et demandes de contact.
+8. Données personnelles
+L'utilisation du site peut entraîner la collecte de données personnelles strictement nécessaires au traitement des réservations et demandes de contact.
 
 9. Modification des CGU
-YogaOps peut modifier les presentes CGU a tout moment. La version en vigueur est celle publiee sur le site.
+YogaOps peut modifier les présentes CGU à tout moment. La version en vigueur est celle publiée sur le site.
 
 10. Droit applicable
-Les presentes CGU sont soumises au droit francais.`;
+Les présentes CGU sont soumises au droit français.`;
 
-const LEGAL_NOTICE_TEMPLATE = `Mentions legales (Micro-entreprise)
+const LEGAL_NOTICE_TEMPLATE = `Mentions légales (Micro-entreprise)
 
-1. Editeur du site
+1. Éditeur du site
 Nom commercial: YogaOps
 Responsable de publication: la professeure exploitante du service
 Email de contact: contact@yogaops.fr
-Telephone: +33 6 00 00 00 00
+Téléphone: +33 6 00 00 00 00
 Statut juridique: micro-entreprise
-Nom / Prenom de l exploitante: a completer
-Adresse de domiciliation: a completer
-SIREN: a completer
-RCS/RM: a completer si applicable
+Nom / Prénom de l'exploitante: à compléter
+Adresse de domiciliation: à compléter
+SIREN: à compléter
+RCS/RM: à compléter si applicable
 TVA: TVA non applicable, article 293 B du CGI (si franchise en base)
 
-2. Hebergement
-Hebergeur: a completer avec les informations de votre hebergeur (raison sociale, adresse, contact).
+2. Hébergement
+Hébergeur: à compléter avec les informations de votre hébergeur (raison sociale, adresse, contact).
 
-3. Activite
-Le site propose des services de reservation de seances de yoga (en ligne, presentiel et interventions en entreprise).
+3. Activité
+Le site propose des services de réservation de séances de yoga (en ligne, présentiel et interventions en entreprise).
 
-4. Propriete intellectuelle
-Les contenus du site sont proteges par le droit de la propriete intellectuelle.
-Toute reproduction, adaptation ou publication, totale ou partielle, sans autorisation ecrite est interdite.
+4. Propriété intellectuelle
+Les contenus du site sont protégés par le droit de la propriété intellectuelle.
+Toute reproduction, adaptation ou publication, totale ou partielle, sans autorisation écrite est interdite.
 
-5. Donnees personnelles
-Les informations collectees via les formulaires sont utilisees pour gerer les reservations, repondre aux demandes et assurer le suivi client.
-Les donnees sont conservees uniquement pendant la duree necessaire a ces finalites, sauf obligation legale contraire.
+5. Données personnelles
+Les informations collectées via les formulaires sont utilisées pour gérer les réservations, répondre aux demandes et assurer le suivi client.
+Les données sont conservées uniquement pendant la durée nécessaire à ces finalités, sauf obligation légale contraire.
 
-6. Cookies et mesures d audience
-Le site peut utiliser des cookies techniques necessaires a son fonctionnement.
-En cas d ajout de cookies de mesure d audience ou marketing, un bandeau de consentement doit etre mis en place.
+6. Cookies et mesures d'audience
+Le site peut utiliser des cookies techniques nécessaires a son fonctionnement.
+En cas d'ajout de cookies de mesure d'audience ou marketing, un bandeau de consentement doit être mis en place.
 
-7. Mediation de la consommation
-Conformement au Code de la consommation, vous pouvez recourir gratuitement a un mediateur de la consommation en cas de litige.
-Nom et coordonnees du mediateur: a completer.
+7. Médiation de la consommation
+Conformément au Code de la consommation, vous pouvez recourir gratuitement a un médiateur de la consommation en cas de litige.
+Nom et coordonnées du médiateur: à compléter.
 
 8. Contact
-Pour toute question juridique ou relative a vos donnees, vous pouvez contacter YogaOps via l email indique ci-dessus.`;
+Pour toute question juridique ou relative à vos données, vous pouvez contacter YogaOps via l'email indique ci-dessus.`;
 
 export type WorkshopItem = {
   title: string;
@@ -202,9 +203,6 @@ export type LandingContent = {
   reserverTechWomenWeekdays: string[];
   reserverIndividualWeekdays: string[];
   reserverTechWomenMatch: string;
-  reserverAteliersTitle: string;
-  reserverAteliersParagraphs: string[];
-  reserverAteliersCtaLabel: string;
   teacherBioTitle: string;
   teacherBioText: string;
   teacherPhotoUrl: string;
@@ -256,17 +254,17 @@ export const defaultWorkshopItems: WorkshopItem[] = [
   {
     title: 'Atelier "Reprise / Transition"',
     description:
-      "Pense pour les periodes de reprise (post-maternite, changement d entreprise, de poste, nouvelle organisation) : retrouver un rythme corporel stable dans une periode de changement.",
+      "Pensé pour les périodes de reprise (post-maternité, changement d'entreprise, de poste, nouvelle organisation) : retrouver un rythme corporel stable dans une période de changement.",
   },
   {
     title: 'Atelier "Pic de charge"',
     description:
-      "Pour les periodes de forte intensite (sprint, cloture, pic recrutement IT, deadline) : des outils rapides a mobiliser quand le temps manque.",
+      "Pour les périodes de forte intensité (sprint, clôture, pic recrutement IT, deadline) : des outils rapides à mobiliser quand le temps manque.",
   },
   {
-    title: 'Atelier "Sommeil et recuperation"',
+    title: 'Atelier "Sommeil et récupération"',
     description:
-      "Un temps plus long et plus calme (relachement guide) pour travailler sur la qualite de la recuperation.",
+      "Un temps plus long et plus calme (relâchement guide) pour travailler sur la qualité de la récupération.",
   },
 ];
 
@@ -311,9 +309,9 @@ export const defaultLandingContent: LandingContent = {
     "Des séances de mouvement, de respiration et de relâchement, pour souffler sans quitter votre poste. Pas de posture parfaite à atteindre. Pas de discours à suivre. Juste une vraie pause, opérationnelle.",
   whyTitle: "Un espace pour ralentir",
   whyParagraphs: [
-    "Entre ecrans, reunions et responsabilites, le rythme du quotidien laisse peu de place pour souffler.",
-    "YogaOps est un espace pour revenir a l essentiel : respirer, relacher, se recentrer.",
-    "Des seances courtes, accessibles et sans performance, concues pour s integrer naturellement dans vos journees.",
+    "Entre écrans, réunions et responsabilités, le rythme du quotidien laisse peu de place pour souffler.",
+    "YogaOps est un espace pour revenir à l'essentiel : respirer, relâcher, se recentrer.",
+    "Des séances courtes, accessibles et sans performance, conçues pour s'intégrer naturellement dans vos journées.",
   ],
   formatTitle: "Des séances adaptées à votre rythme",
   formatText: "Et à votre emploi du temps.",
@@ -324,10 +322,10 @@ export const defaultLandingContent: LandingContent = {
     "Yoga en entreprise sur demande",
   ],
   techWomenLabel: "Femmes de la tech",
-  techWomenTitle: "Une attention particuliere aux femmes de la tech",
+  techWomenTitle: "Une attention particulière aux femmes de la tech",
   techWomenParagraphs: [
-    "Dev, PM, data, RH tech, freelances… Le quotidien de la tech ajoute souvent une couche : environnements majoritairement masculins, charge mentale liee a la disponibilite permanente, sentiment de devoir constamment prouver sa legitimite.",
-    "YogaOps propose un creneau et un espace penses specifiquement pour les femmes de la tech — un moment ou souffler ne demande aucune justification.",
+    "Dev, PM, data, RH tech, freelances… Le quotidien de la tech ajoute souvent une couche : environnements majoritairement masculins, charge mentale liée à la disponibilité permanente, sentiment de devoir constamment prouver sa légitimité.",
+    "YogaOps propose un créneau et un espace pensés spécifiquement pour les femmes de la tech — un moment où souffler ne demande aucune justification.",
   ],
   techWomenCtaLabel: "Rejoindre la session Femmes Tech",
   offerCollectiveLabel: "Séances collectives — en ligne",
@@ -368,53 +366,53 @@ export const defaultLandingContent: LandingContent = {
   fatigueMessage:
     "bouger en douceur",
   enterpriseMessage:
-    "deconnecter des ecrans",
+    "déconnecter des écrans",
   outdoorMessage:
-    "retrouver du calme et de la clarte mentale",
+    "retrouver du calme et de la clarté mentale",
   firstSessionOffer: "Votre première vraie pause offerte\nSans engagement",
-  socialProofTitle: "Experiences vecues",
+  socialProofTitle: "Expériences vécues",
   socialProofItems: [
-    "Super cours ! Basma explique tres bien, c est facile a suivre et tres relaxant. Je recommande. – Julia",
-    "Chaque seance est adaptee a mes besoins. Un vrai moment pour moi. – Maha",
-    "Je pratique entre midi et deux depuis plusieurs mois. Une vraie parenthese de calme dans mes journees. – AB",
+    "Super cours ! Basma explique très bien, c'est facile à suivre et très relaxant. Je recommande. – Julia",
+    "Chaque séance est adaptée à mes besoins. Un vrai moment pour moi. – Maha",
+    "Je pratique entre midi et deux depuis plusieurs mois. Une vraie parenthèse de calme dans mes journées. – AB",
   ],
   chairYogaTitle: "Yoga en entreprise",
   chairYogaText:
-    "Offrez a vos equipes un moment pour souffler, bouger et se recentrer sans quitter leur poste de travail.",
+    "Offrez à vos équipes un moment pour souffler, bouger et se recentrer sans quitter leur poste de travail.",
   chairYogaItems: [
-    "Reduire le stress et la charge mentale",
-    "Retrouver du focus et de la clarte mentale",
-    "Ameliorer la concentration au quotidien",
+    "Réduire le stress et la charge mentale",
+    "Retrouver du focus et de la clarté mentale",
+    "Améliorer la concentration au quotidien",
     "Format flexible : en ligne ou sur site",
   ],
   chairYogaImageUrl:
     "https://images.pexels.com/photos/7173032/pexels-photo-7173032.jpeg?auto=compress&cs=tinysrgb&w=1200",
   entreprisesHeroTitle:
-    "Offrez a vos equipes une vraie pause, sans qu elles quittent leur poste",
+    "Offrez à vos équipes une vraie pause, sans qu'elles quittent leur poste",
   entreprisesHeroText:
-    "Les journees en entreprise tech et digitale sont denses : sprints, deadlines, reunions a la chaine. YogaOps propose des seances de mouvement et de respiration directement integrees a la journee de travail — en ligne ou sur site.",
-  entreprisesWhyTitle: "Pourquoi le proposer a vos equipes",
+    "Les journées en entreprise tech et digitale sont denses : sprints, deadlines, réunions à la chaîne. YogaOps propose des séances de mouvement et de respiration directement intégrées à la journée de travail — en ligne ou sur site.",
+  entreprisesWhyTitle: "Pourquoi le proposer à vos équipes",
   entreprisesWhyItems: [
-    "Prevenir les tensions liees a la sedentarite et au travail d ecran prolonge",
-    "Offrir une vraie coupure au milieu d une journee chargee, sans organisation complexe",
-    "Renforcer la marque employeur et l attention portee au bien-etre au travail",
-    "Un format particulierement pertinent pour les equipes avec une forte proportion de femmes dans la tech",
+    "Prévenir les tensions liées à la sédentarité et au travail d'écran prolonge",
+    "Offrir une vraie coupure au milieu d'une journée chargée, sans organisation complexe",
+    "Renforcer la marque employeur et l'attention portée au bien-être au travail",
+    "Un format particulièrement pertinent pour les équipes avec une forte proportion de femmes dans la tech",
   ],
   entreprisesHowTitle: "Comment ca fonctionne",
   entreprisesHowItems: [
-    "Seances ponctuelles ou programme sur plusieurs semaines",
-    "Format 30 a 45 minutes, en ligne ou sur site",
-    "Adapte au niveau et au rythme de vos equipes, aucune experience requise",
+    "Séances ponctuelles ou programme sur plusieurs semaines",
+    "Format 30 à 45 minutes, en ligne ou sur site",
+    "Adapte au niveau et au rythme de vos équipes, aucune expérience requise",
   ],
-  entreprisesCtaLabel: "Demander une pause sur mesure pour mon equipe",
-  ateliersPageTitle: "Des temps forts autour de ce qui pese le plus dans votre quotidien",
+  entreprisesCtaLabel: "Demander une pause sur mesure pour mon équipe",
+  ateliersPageTitle: "Des temps forts autour de ce qui pèse le plus dans votre quotidien",
   ateliersPageIntro:
-    "Au-dela des seances regulieres, les ateliers YogaOps prennent le temps d aller plus loin sur une thematique precise.",
+    "Au-delà des séances régulières, les ateliers YogaOps prennent le temps d'aller plus loin sur une thématique précise.",
   ateliersWorkshops: serializeWorkshopItems(defaultWorkshopItems),
   ateliersAnnounceText:
-    "Les prochains ateliers, dates et lieux, seront annonces tres prochainement. Envie d etre prevenue en priorite ?",
-  ateliersSignupTitle: "Etre informee des prochaines dates",
-  ateliersSignupButtonLabel: "Etre informee des prochaines dates",
+    "Les prochains ateliers, dates et lieux, seront annonces très prochainement. Envie d'être prévenue en priorité ?",
+  ateliersSignupTitle: "Être informée des prochaines dates",
+  ateliersSignupButtonLabel: "Être informée des prochaines dates",
   ateliersBlogTitle: "Le blog YogaOps",
   ateliersBlogIntro: "Mini articles simples et utiles pour le quotidien.",
   homepageSectionOrder: [...DEFAULT_HOMEPAGE_SECTION_ORDER],
@@ -422,30 +420,24 @@ export const defaultLandingContent: LandingContent = {
   reserverTechWomenWeekdays: [...DEFAULT_RESERVER_WEEKDAYS.techWomen],
   reserverIndividualWeekdays: [...DEFAULT_RESERVER_WEEKDAYS.individual],
   reserverTechWomenMatch: "femmes tech",
-  reserverAteliersTitle: "Ateliers",
-  reserverAteliersParagraphs: [
-    "Au-delà des séances régulières, les ateliers YogaOps prennent le temps d'aller plus loin sur une thématique précise : reprise, pic de charge, sommeil et récupération.",
-    "Dates et lieux annoncés prochainement — inscrivez-vous pour être prévenue en priorité.",
-  ],
-  reserverAteliersCtaLabel: "Découvrir les ateliers",
   teacherPhotoUrl:
     "https://images.pexels.com/photos/3822863/pexels-photo-3822863.jpeg?auto=compress&cs=tinysrgb&w=800",
-  teacherBioTitle: "Une pratique ancree dans la vraie vie",
+  teacherBioTitle: "Une pratique ancrée dans la vraie vie",
   teacherBioText:
-    "Je suis Basma. Recruteuse IT freelance. Certifiee en Hatha, Vinyasa et Nidra. Formee au mouvement, a la respiration et au relachement.\n\nJ ai passe plusieurs annees dans le recrutement tech. Les ecrans. Les reunions, les entretiens qui s enchainent. Une charge mentale qui ne s arrete jamais vraiment.\n\nLe mouvement et la respiration m ont appris a prendre soin de moi. Entre deux appels, dans des journees qui ne laissaient aucune place pour souffler.\n\nEn en parlant autour de moi, j ai compris que je n etais pas la seule. Beaucoup de femmes du digital et de la tech vivent le meme rythme, sans espace pour le relacher.\n\nYogaOps est ne de ce constat.",
-  practicalInfoTitle: "Ce que ces seances vous apportent",
+    "Je suis Basma. Recruteuse IT freelance. Certifiée en Hatha, Vinyasa et Nidra. Formée au mouvement, à la respiration et au relâchement.\n\nJ'ai passé plusieurs années dans le recrutement tech. Les écrans. Les réunions, les entretiens qui s'enchaînent. Une charge mentale qui ne s'arrête jamais vraiment.\n\nLe mouvement et la respiration m'ont appris à prendre soin de moi. Entre deux appels, dans des journées qui ne laissaient aucune place pour souffler.\n\nEn en parlant autour de moi, j'ai compris que je n'étais pas la seule. Beaucoup de femmes du digital et de la tech vivent le même rythme, sans espace pour le relâcher.\n\nYogaOps est né de ce constat.",
+  practicalInfoTitle: "Ce que ces séances vous apportent",
   practicalInfoItems: [
     "Apaisement du stress et de la charge mentale",
-    "Detente profonde du corps",
-    "Amelioration de la posture au quotidien",
-    "Souplesse et tonicite en douceur",
-    "Clarte mentale et energie renouvelee",
+    "Détente profonde du corps",
+    "Amélioration de la posture au quotidien",
+    "Souplesse et tonicité en douceur",
+    "Clarté mentale et énergie renouvelée",
   ],
-  finalCtaTitle: "Prete a faire une vraie pause ?",
-  finalCtaText: "Premiere seance offerte",
-  finalCtaButtonLabel: "Reserver ma pause decouverte",
-  footerAddress: "Adresse: 12 rue du Bien-Etre, 75000 Paris",
-  footerPhone: "Telephone: +33 6 00 00 00 00",
+  finalCtaTitle: "Prête à faire une vraie pause ?",
+  finalCtaText: "Première séance offerte",
+  finalCtaButtonLabel: "Réserver ma pause découverte",
+  footerAddress: "Adresse: 12 rue du Bien-Être, 75000 Paris",
+  footerPhone: "Téléphone: +33 6 00 00 00 00",
   footerEmail: "Email: contact@yogaops.fr",
   facebookUrl: "https://www.facebook.com/",
   instagramUrl: "https://www.instagram.com/",
@@ -595,10 +587,8 @@ async function ensureLandingContentTableInner() {
     "reserverTechWomenWeekdays",
     "reserverIndividualWeekdays",
     "reserverTechWomenMatch",
-    "reserverAteliersTitle",
-    "reserverAteliersParagraphs",
-    "reserverAteliersCtaLabel",
     "heroCopyVersion",
+    "spellingVersion",
   ];
 
   for (const column of requiredColumns) {
@@ -765,9 +755,6 @@ type LandingRow = {
   reserverTechWomenWeekdays: string;
   reserverIndividualWeekdays: string;
   reserverTechWomenMatch: string;
-  reserverAteliersTitle: string;
-  reserverAteliersParagraphs: string;
-  reserverAteliersCtaLabel: string;
   teacherBioTitle: string;
   teacherBioText: string;
   teacherPhotoUrl: string;
@@ -1002,8 +989,6 @@ export async function upgradeExpandedSectionsIfEmpty() {
     ["ateliersBlogIntro", defaultLandingContent.ateliersBlogIntro],
     ["homepageSectionOrder", defaultLandingContent.homepageSectionOrder.join("\n")],
     ["reserverTechWomenMatch", defaultLandingContent.reserverTechWomenMatch],
-    ["reserverAteliersTitle", defaultLandingContent.reserverAteliersTitle],
-    ["reserverAteliersCtaLabel", defaultLandingContent.reserverAteliersCtaLabel],
     ["techWomenOfferImageUrl", defaultLandingContent.techWomenOfferImageUrl],
   ];
 
@@ -1019,7 +1004,6 @@ export async function upgradeExpandedSectionsIfEmpty() {
     ["entreprisesWhyItems", defaultLandingContent.entreprisesWhyItems],
     ["entreprisesHowItems", defaultLandingContent.entreprisesHowItems],
     ["homepageSectionOrder", defaultLandingContent.homepageSectionOrder],
-    ["reserverAteliersParagraphs", defaultLandingContent.reserverAteliersParagraphs],
   ];
 
   for (const [column, value] of arrayColumns) {
@@ -1092,6 +1076,44 @@ export async function upgradeHeroCopyOnce() {
     HERO_COPY_VERSION,
   );
 }
+
+const SPELLING_VERSION = "2026-12-orthographe";
+
+/**
+ * Corrige une seule fois les accents des textes déjà enregistrés en base
+ * (les anciens textes par défaut étaient écrits sans accents).
+ */
+export async function upgradeStoredSpellingOnce() {
+  await ensureLandingContentTable();
+
+  const rows = (await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(
+    "SELECT * FROM LandingContent WHERE id = 1 LIMIT 1",
+  )) as Array<Record<string, unknown>>;
+  const row = rows?.[0];
+  if (!row || row.spellingVersion === SPELLING_VERSION) return;
+
+  const updates: Array<{ column: string; value: string }> = [];
+  for (const [column, value] of Object.entries(row)) {
+    if (!/^[A-Za-z0-9_]+$/.test(column)) continue;
+    if (["id", "spellingVersion", "heroCopyVersion"].includes(column)) continue;
+    if (typeof value !== "string" || !/\s/.test(value)) continue;
+    if (/^\s*(https?:|data:|\/)/.test(value)) continue;
+    const fixed = fixFrenchAccents(value);
+    if (fixed !== value) updates.push({ column, value: fixed });
+  }
+
+  for (const { column, value } of updates) {
+    await prisma.$executeRawUnsafe(
+      `UPDATE LandingContent SET ${column} = ? WHERE id = 1`,
+      value,
+    );
+  }
+  await prisma.$executeRawUnsafe(
+    "UPDATE LandingContent SET spellingVersion = ? WHERE id = 1",
+    SPELLING_VERSION,
+  );
+}
+
 export async function getLandingContent(): Promise<LandingContent> {
   await seedLandingContentIfMissing();
   await upgradeLegalTemplatesIfNeeded();
@@ -1101,6 +1123,7 @@ export async function getLandingContent(): Promise<LandingContent> {
   await upgradeOfferMarketingCopyIfLegacy();
   await upgradeExpandedSectionsIfEmpty();
   await upgradeHeroCopyOnce();
+  await upgradeStoredSpellingOnce();
   const rows = (await prisma.$queryRawUnsafe<LandingRow[]>(
     "SELECT * FROM LandingContent WHERE id = 1 LIMIT 1",
   )) as LandingRow[];
@@ -1214,14 +1237,6 @@ export async function getLandingContent(): Promise<LandingContent> {
     ),
     reserverTechWomenMatch:
       row.reserverTechWomenMatch || defaultLandingContent.reserverTechWomenMatch,
-    reserverAteliersTitle:
-      row.reserverAteliersTitle || defaultLandingContent.reserverAteliersTitle,
-    reserverAteliersParagraphs: parseItems(
-      row.reserverAteliersParagraphs,
-      defaultLandingContent.reserverAteliersParagraphs,
-    ),
-    reserverAteliersCtaLabel:
-      row.reserverAteliersCtaLabel || defaultLandingContent.reserverAteliersCtaLabel,
     teacherBioTitle: row.teacherBioTitle || defaultLandingContent.teacherBioTitle,
     teacherBioText: row.teacherBioText || defaultLandingContent.teacherBioText,
     teacherPhotoUrl: row.teacherPhotoUrl || "",
@@ -1309,9 +1324,6 @@ export async function updateLandingContentInDb(content: LandingContent) {
          reserverTechWomenWeekdays = ?,
          reserverIndividualWeekdays = ?,
          reserverTechWomenMatch = ?,
-         reserverAteliersTitle = ?,
-         reserverAteliersParagraphs = ?,
-         reserverAteliersCtaLabel = ?,
          teacherBioTitle = ?,
          teacherBioText = ?,
          teacherPhotoUrl = ?,
@@ -1393,9 +1405,6 @@ export async function updateLandingContentInDb(content: LandingContent) {
     content.reserverTechWomenWeekdays.join("\n"),
     content.reserverIndividualWeekdays.join("\n"),
     content.reserverTechWomenMatch,
-    content.reserverAteliersTitle,
-    content.reserverAteliersParagraphs.join("\n"),
-    content.reserverAteliersCtaLabel,
     content.teacherBioTitle,
     content.teacherBioText,
     content.teacherPhotoUrl,

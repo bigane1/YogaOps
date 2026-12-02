@@ -73,7 +73,7 @@ export function BlogPostForm({ mode, post }: BlogPostFormProps) {
       setDialog({
         type: "error",
         message:
-          "L envoi de la photo est encore en cours. Attendez « Photo prete », puis enregistrez.",
+          "L'envoi de la photo est encore en cours. Attendez « Photo prête », puis enregistrez.",
       });
       return;
     }
@@ -98,8 +98,8 @@ export function BlogPostForm({ mode, post }: BlogPostFormProps) {
         setDialog({
           type: "success",
           message: isEdit
-            ? "L article a été mis à jour. Les images sont visibles sur le blog."
-            : "L article a été créé. Les images sont visibles sur le blog.",
+            ? "L'article a été mis à jour. Les images sont visibles sur le blog."
+            : "L'article a été créé. Les images sont visibles sur le blog.",
         });
       } else {
         setDialog({ type: "error", message: result.error });
@@ -121,7 +121,7 @@ export function BlogPostForm({ mode, post }: BlogPostFormProps) {
       const result = await deleteBlogPost(post.id);
       if (result.ok) {
         router.refresh();
-        setDialog({ type: "success", message: "L article a été supprimé." });
+        setDialog({ type: "success", message: "L'article a été supprimé." });
       } else {
         setDialog({ type: "error", message: result.error });
       }
@@ -160,19 +160,19 @@ export function BlogPostForm({ mode, post }: BlogPostFormProps) {
           name="content"
           required
           rows={isEdit ? 4 : 5}
-          placeholder="Contenu de l article"
+          placeholder="Contenu de l'article"
           defaultValue={isEdit ? post.content : undefined}
           className={isEdit ? fieldSm : fieldMd}
         />
 
         <div className="rounded-lg border border-[var(--border-soft)] bg-[var(--beige)]/40 p-3">
-          <p className="mb-3 text-xs font-medium text-[var(--brand)]">Photos de l article</p>
+          <p className="mb-3 text-xs font-medium text-[var(--brand)]">Photos de l&apos;article</p>
           <div className="grid gap-4">
             <ImageUpload
               key={isEdit ? `cover-${post.id}-${post.coverImage}` : "cover-new"}
               name="coverImage"
               label="Image de couverture"
-              homepageHint="Grande photo en haut de l article et sur la liste du blog"
+              homepageHint="Grande photo en haut de l'article et sur la liste du blog"
               currentUrl={isEdit ? post.coverImage ?? "" : ""}
               className={isEdit ? fieldSm : fieldMd}
             />
@@ -181,7 +181,7 @@ export function BlogPostForm({ mode, post }: BlogPostFormProps) {
               key={isEdit ? `inline-${post.id}` : "inline-new"}
               name="_contentImageHelper"
               label="Image dans le texte (optionnel)"
-              homepageHint="Apres upload, l URL est ajoutee dans le contenu — puis enregistrez l article"
+              homepageHint="Après upload, l'URL est ajoutée dans le contenu — puis enregistrez l'article"
               className={isEdit ? fieldSm : fieldMd}
               onUploaded={appendImageToContent}
             />
@@ -207,8 +207,8 @@ export function BlogPostForm({ mode, post }: BlogPostFormProps) {
             {uploadsPending
               ? "Envoi photo en cours…"
               : isEdit
-                ? "Enregistrer l article"
-                : "Ajouter l article"}
+                ? "Enregistrer l'article"
+                : "Ajouter l'article"}
           </button>
           {isEdit ? (
             <button
@@ -250,7 +250,7 @@ export function BlogPostForm({ mode, post }: BlogPostFormProps) {
           onClose={() => setDialog(null)}
           loading={loading}
         >
-          <p>Cette action est definitive.</p>
+          <p>Cette action est définitive.</p>
         </AdminDialog>
       )}
 

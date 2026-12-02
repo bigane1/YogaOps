@@ -28,7 +28,7 @@ export default async function AdminPage() {
   return (
     <AdminPageFrame
       title="Backoffice prof"
-      intro="Les pages du site se modifient une par une. L onglet Admin garde la gestion des cours, cartes et reservations."
+      intro="Les pages du site se modifient une par une. L'onglet Admin garde la gestion des cours, cartes et réservations."
     >
       <section className="brand-card mt-6 rounded-xl p-6">
         <h2 className="text-xl font-medium" style={{ color: "var(--brand)" }}>
@@ -40,11 +40,11 @@ export default async function AdminPage() {
             <p className="mt-1 text-2xl font-semibold">{coursesCount}</p>
           </div>
           <div className="rounded-lg border border-[var(--border-soft)] bg-white p-4">
-            <p className="text-xs opacity-70">Creneaux (7 jours)</p>
+            <p className="text-xs opacity-70">Créneaux (7 jours)</p>
             <p className="mt-1 text-2xl font-semibold">{slotsCount}</p>
           </div>
           <div className="rounded-lg border border-[var(--border-soft)] bg-white p-4">
-            <p className="text-xs opacity-70">Reservations en attente</p>
+            <p className="text-xs opacity-70">Réservations en attente</p>
             <p className="mt-1 text-2xl font-semibold">{bookingsPendingCount}</p>
           </div>
           <div className="rounded-lg border border-[var(--border-soft)] bg-white p-4">

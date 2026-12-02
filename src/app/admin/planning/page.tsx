@@ -272,7 +272,7 @@ export default async function AdminPlanningPage({ searchParams }: Props) {
 
                           {cancelledCount > 0 ? (
                             <details className="rounded-md border border-[var(--border-soft)] bg-[#f8f8fb] p-2">
-                              <summary className="cursor-pointer text-xs opacity-80">Annulees ({cancelledCount})</summary>
+                              <summary className="cursor-pointer text-xs opacity-80">Annulées ({cancelledCount})</summary>
                               <div className="mt-2 space-y-1">
                                 {cancelledBookings.map((booking) => (
                                   <div key={booking.id} className="flex items-center justify-between text-[11px]">

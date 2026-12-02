@@ -21,7 +21,7 @@ export async function SiteFooter() {
           </div>
           <div className="flex flex-wrap gap-4">
             <Link href="/mentions-legales" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              Mentions legales
+              Mentions légales
             </Link>
             <Link href="/cgv" className="text-[var(--muted)] hover:text-[var(--foreground)]">
               CGV

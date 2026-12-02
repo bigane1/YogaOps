@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Format non autorise. Utilisez JPEG, PNG, WebP ou GIF. Les photos iPhone (HEIC) doivent etre exportees en JPG.",
+            "Format non autorisé. Utilisez JPEG, PNG, WebP ou GIF. Les photos iPhone (HEIC) doivent être exportées en JPG.",
         },
         { status: 400 },
       );
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Configurez un store Blob Vercel (BLOB_READ_WRITE_TOKEN) ou deployez sur un VPS avec stockage local.",
+            "Configurez un store Blob Vercel (BLOB_READ_WRITE_TOKEN) ou déployez sur un VPS avec stockage local.",
         },
         { status: 503 },
       );
@@ -103,13 +103,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Le serveur ne peut pas ecrire les fichiers. Verifiez les droits sur public/uploads (chmod 755).",
+            "Le serveur ne peut pas écrire les fichiers. Vérifiez les droits sur public/uploads (chmod 755).",
         },
         { status: 500 },
       );
     }
     return NextResponse.json(
-      { error: "Erreur serveur lors de l'upload. Reessayez avec un JPG de moins de 5 Mo." },
+      { error: "Erreur serveur lors de l'upload. Réessayez avec un JPG de moins de 5 Mo." },
       { status: 500 },
     );
   }

@@ -29,7 +29,7 @@ export async function AdminPageFrame({
             Backoffice prof
           </h1>
           <p className="mt-2 opacity-90">
-            Entrez le code admin pour gerer cours, cartes, planning et clients.
+            Entrez le code admin pour gérer cours, cartes, planning et clients.
           </p>
           <form action={adminLogin} className="brand-card mt-6 rounded-xl p-6">
             <input

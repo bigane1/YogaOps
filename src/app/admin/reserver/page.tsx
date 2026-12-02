@@ -13,7 +13,7 @@ export default async function AdminReserverPage() {
   return (
     <AdminPageFrame
       title="Réserver une séance"
-      intro="Bloc Ateliers et jours affichés dans le calendrier de réservation."
+      intro="Jours affichés dans le calendrier de réservation."
     >
       {landing ? (
         <section className="brand-card mt-8 rounded-xl p-6">

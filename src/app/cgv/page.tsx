@@ -17,7 +17,7 @@ export default async function CgvPage() {
       <main className="mx-auto w-full max-w-4xl px-6 py-10">
         <section className="brand-card rounded-xl p-6">
           <h1 className="text-3xl font-semibold" style={{ color: "var(--brand)" }}>
-            Conditions Generales de Vente
+            Conditions Générales de Vente
           </h1>
           <p className="mt-4 whitespace-pre-line text-sm opacity-90">{landing.cgvContent}</p>
         </section>

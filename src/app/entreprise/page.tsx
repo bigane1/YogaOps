@@ -6,13 +6,13 @@ import { SiteNav } from "@/components/site-nav";
 import { getLandingContent, withImageCacheBust } from "@/lib/landing-content";
 
 export const metadata: Metadata = {
-  title: "Yoga en entreprise pour equipes tech | YogaOps",
+  title: "Yoga en entreprise pour équipes tech | YogaOps",
   description:
-    "Des seances pensees pour les equipes du digital et de la tech afin de reduire la charge mentale et ramener du calme.",
+    "Des séances pensées pour les équipes du digital et de la tech afin de réduire la charge mentale et ramener du calme.",
   openGraph: {
-    title: "Yoga en entreprise pour equipes tech | YogaOps",
+    title: "Yoga en entreprise pour équipes tech | YogaOps",
     description:
-      "Reduire le stress, retrouver du focus et renforcer la cohesion d equipe.",
+      "Réduire le stress, retrouver du focus et renforcer la cohésion d'équipe.",
     type: "website",
     url: "/entreprise",
   },
@@ -57,7 +57,7 @@ export default async function EntreprisesPage() {
               <img
                 key={enterpriseImageSrc}
                 src={enterpriseImageSrc}
-                alt="Yoga en entreprise pour equipes tech"
+                alt="Yoga en entreprise pour équipes tech"
                 className="h-full w-full object-cover"
                 loading="lazy"
               />

@@ -45,7 +45,7 @@ export function ReserverSubscriptionUnlock({
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder={"Meme e-mail que pour l'achat"}
+            placeholder={"Même e-mail que pour l'achat"}
             className="brand-field min-w-0 flex-1 px-3 py-2 text-sm"
             autoComplete="email"
           />

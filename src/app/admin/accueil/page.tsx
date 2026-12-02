@@ -13,7 +13,7 @@ export default async function AdminAccueilPage() {
   return (
     <AdminPageFrame
       title="Accueil"
-      intro="Textes, photos et contact de la page d accueil."
+      intro="Textes, photos et contact de la page d'accueil."
     >
       {landing ? (
         <section className="brand-card mt-8 rounded-xl p-6">

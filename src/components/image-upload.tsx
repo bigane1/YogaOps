@@ -82,14 +82,14 @@ export function ImageUpload({
         setError(
           res.status === 503
             ? "Upload non configure sur le serveur. Sur OVH : stockage local (public/uploads), pas Vercel Blob."
-            : `Erreur serveur (${res.status}). Reessayez ou utilisez un JPG de moins de 5 Mo.`,
+            : `Erreur serveur (${res.status}). Réessayez ou utilisez un JPG de moins de 5 Mo.`,
         );
         clearLocalPreview();
         return;
       }
 
       if (!res.ok || !json.url) {
-        setError(json.error ?? `Erreur lors de l upload (${res.status})`);
+        setError(json.error ?? `Erreur lors de l'upload (${res.status})`);
         clearLocalPreview();
         return;
       }
@@ -99,7 +99,7 @@ export function ImageUpload({
       onUploaded?.(json.url);
       setUploaded(true);
     } catch {
-      setError("Connexion interrompue pendant l upload. Verifiez le reseau et reessayez.");
+      setError("Connexion interrompue pendant l'upload. Vérifiez le réseau et réessayez.");
       clearLocalPreview();
     } finally {
       setUploading(false);
@@ -157,12 +157,12 @@ export function ImageUpload({
           <p className="text-xs opacity-50">JPEG, PNG, WebP — max 5 Mo</p>
           {uploading && (
             <p className="text-xs font-medium text-amber-800">
-              Attendez la fin de l envoi avant « Enregistrer ce bloc ».
+              Attendez la fin de l&apos;envoi avant « Enregistrer ce bloc ».
             </p>
           )}
           {uploaded && !uploading && storedUrl ? (
             <p className="text-xs font-medium text-[var(--brand)]">
-              Photo prete — cliquez « Enregistrer ce bloc » pour sauvegarder.
+              Photo prête — cliquez « Enregistrer ce bloc » pour sauvegarder.
             </p>
           ) : null}
           {error && <p className="text-xs text-red-400">{error}</p>}

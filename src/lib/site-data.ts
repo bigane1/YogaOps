@@ -39,14 +39,14 @@ export const studio = {
 export const courses: Course[] = [
   {
     id: "c1",
-    title: "Seance individuelle",
+    title: "Séance individuelle",
     type: "individuel",
     durationMin: 60,
     priceEur: 30,
     capacity: 1,
     locationType: "en_ligne",
     description:
-      "Accompagnement personnalise pour progresser a votre rythme.",
+      "Accompagnement personnalise pour progresser à votre rythme.",
   },
   {
     id: "c2",
@@ -56,7 +56,7 @@ export const courses: Course[] = [
     priceEur: 15,
     capacity: 12,
     locationType: "en_ligne",
-    description: "Cours de groupe accessible a tous les niveaux.",
+    description: "Cours de groupe accessible à tous les niveaux.",
   },
   {
     id: "c3",
@@ -66,7 +66,7 @@ export const courses: Course[] = [
     priceEur: 15,
     capacity: 10,
     locationType: "presentiel",
-    description: "Cours en presentiel avec ambiance studio.",
+    description: "Cours en présentiel avec ambiance studio.",
   },
 ];
 
@@ -74,7 +74,7 @@ export const packages: PackagePlan[] = [
   {
     id: "p1",
     name: "Nidra",
-    description: "Abonnement bien-etre pour installer une pratique reguliere.",
+    description: "Abonnement bien-être pour installer une pratique régulière.",
     priceEur: 79,
     sessionCount: 6,
     validityDays: 30,

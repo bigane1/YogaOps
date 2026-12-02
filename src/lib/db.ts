@@ -137,8 +137,8 @@ export async function ensureSeedData() {
   if (existing === 0) {
     const individual = await prisma.course.create({
       data: {
-        title: "Seance individuelle",
-        description: "Accompagnement personnalise en ligne ou en presentiel.",
+        title: "Séance individuelle",
+        description: "Accompagnement personnalisé en ligne ou en présentiel.",
         type: CourseType.individuel,
         location: LocationType.en_ligne,
         durationMin: 60,
@@ -162,7 +162,7 @@ export async function ensureSeedData() {
     await prisma.course.create({
       data: {
         title: "Cours collectif studio",
-        description: "Cours en presentiel au studio.",
+        description: "Cours en présentiel au studio.",
         type: CourseType.collectif,
         location: LocationType.presentiel,
         durationMin: 60,
@@ -174,7 +174,7 @@ export async function ensureSeedData() {
     await prisma.packagePlan.create({
       data: {
         name: "Nidra",
-        description: "Plan legacy (non propose aux clientes).",
+        description: "Plan legacy (non proposé aux clientes).",
         priceEur: 79,
         sessionCount: 6,
         validityDays: 30,

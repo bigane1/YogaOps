@@ -2,7 +2,7 @@ import { BookingStatus } from "@/generated/prisma/enums";
 import type { TransactionClient } from "@/generated/prisma/internal/prismaNamespace";
 import { createZoomMeeting } from "@/lib/zoom";
 
-const FALLBACK_ZOOM = "Lien Zoom a renseigner dans le backoffice.";
+const FALLBACK_ZOOM = "Lien Zoom à renseigner dans le backoffice.";
 
 /**
  * Un seul lien Zoom partagé par créneau : slot.zoomLink, ou copie d'une résa déjà confirmée,

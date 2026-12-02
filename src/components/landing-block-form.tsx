@@ -43,7 +43,7 @@ export function LandingBlockForm({ blockId, title, children, className }: Landin
       setDialog({
         type: "error",
         message:
-          "L envoi de la photo est encore en cours. Attendez que le bouton affiche « Choisir depuis l ordi » et le message « Photo prete », puis enregistrez le bloc.",
+          "L'envoi de la photo est encore en cours. Attendez que le bouton affiche « Choisir depuis l'ordi » et le message « Photo prête », puis enregistrez le bloc.",
       });
       return;
     }

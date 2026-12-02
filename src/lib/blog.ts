@@ -66,8 +66,8 @@ export async function seedBlogIfMissing() {
      VALUES (?, ?, ?, ?, '', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
     title,
     toSlug(title),
-    "Une routine simple pour relacher les tensions du dos et respirer mieux au bureau.",
-    "Le yoga sur chaise est ideal pour les femmes actives et les equipes en entreprise. En quelques minutes, vous pouvez relacher la nuque, detendre les epaules et calmer le mental. Cette pratique aide a reduire la pression au travail et a prevenir les douleurs liees a la posture.",
+    "Une routine simple pour relâcher les tensions du dos et respirer mieux au bureau.",
+    "Le yoga sur chaise est idéal pour les femmes actives et les équipes en entreprise. En quelques minutes, vous pouvez relâcher la nuque, détendre les épaules et calmer le mental. Cette pratique aide à réduire la pression au travail et a prévenir les douleurs liées à la posture.",
   );
 
   await seedSouplesseArticleIfMissing();
@@ -83,42 +83,42 @@ export async function seedSouplesseArticleIfMissing() {
   )) as { count: number }[];
   if (Number(existing?.[0]?.count ?? 0) > 0) return;
 
-  const title = '"Je ne suis pas souple, je ne suis pas sportive" — pourquoi ce n est pas un probleme';
+  const title = '"Je ne suis pas souple, je ne suis pas sportive" — pourquoi ce n\'est pas un problème';
   const excerpt =
-    "Ce n est pas un probleme. Ce n est meme pas un point de depart pertinent pour une seance YogaOps.";
-  const content = `C'est la phrase que j'entends le plus souvent avant une premiere seance. Presque toujours dite comme une excuse, avant meme d'avoir commence.
+    "Ce n'est pas un problème. Ce n'est même pas un point de départ pertinent pour une séance YogaOps.";
+  const content = `C'est la phrase que j'entends le plus souvent avant une première séance. Presque toujours dite comme une excuse, avant même d'avoir commencé.
 
-Alors autant le dire clairement des le depart : ce n'est pas un probleme. Ce n'est meme pas un point de depart pertinent.
+Alors autant le dire clairement dès le départ : ce n'est pas un problème. Ce n'est même pas un point de départ pertinent.
 
-## Ce que les seances YogaOps ne sont pas
+## Ce que les séances YogaOps ne sont pas
 
-Il n'y a pas de posture a reussir. Pas de niveau a atteindre. Pas de comparaison, meme silencieuse, avec la personne a cote de vous a l'ecran.
+Il n'y a pas de posture a réussir. Pas de niveau a atteindre. Pas de comparaison, même silencieuse, avec la personne a cote de vous à l'écran.
 
-Une seance YogaOps, c'est un moment de mouvement, de respiration et de relachement, pense pour un corps qui a passe la matinee assis devant un ecran.
+Une séance YogaOps, c'est un moment de mouvement, de respiration et de relâchement, pense pour un corps qui a passe la matinée assis devant un écran.
 
 Vous n'avez rien a prouver. Il n'y a d'ailleurs personne a qui le prouver.
 
-## D'ou vient cette idee recue
+## D'ou vient cette idée reçue
 
-La confusion vient souvent d'images : des postures spectaculaires, des corps tres souples, des comptes Instagram ou tout semble fluide et facile. Ca n'a rien a voir avec ce qui se passe reellement pendant 40 minutes a la mi-journee.
+La confusion vient souvent d'images : des postures spectaculaires, des corps très souples, des comptes Instagram ou tout semble fluide et facile. Ca n'a rien a voir avec ce qui se passe réellement pendant 40 minutes à la mi-journée.
 
-Ce qu'on travaille, ce n'est pas l'amplitude d'un mouvement. C'est la capacite a ralentir, a desserrer une machoire, a faire descendre des epaules qui vivent remontees depuis le matin. Ca ne demande aucune souplesse. Ca demande juste de se rendre disponible quelques minutes.
+Ce qu'on travaille, ce n'est pas l'amplitude d'un mouvement. C'est la capacité a ralentir, a desserrer une mâchoire, à faire descendre des épaules qui vivent remontées depuis le matin. Ca ne demande aucune souplesse. Ca demande juste de se rendre disponible quelques minutes.
 
 ## Ce qui compte vraiment
 
-Chaque mouvement propose a une version accessible, quel que soit votre point de depart. Une hanche raide, un dos qui a mal, une nuque bloquee par des heures de visio : ce sont exactement les corps pour lesquels ces seances sont pensees, pas une exception a accommoder.
+Chaque mouvement propose a une version accessible, quel que soit votre point de départ. Une hanche raide, un dos qui a mal, une nuque bloquée par des heures de visio : ce sont exactement les corps pour lesquels ces séances sont pensées, pas une exception a accommoder.
 
-La seule chose qui compte, c'est d'arriver. Le reste s'ajuste avec vous, a votre rythme, seance apres seance.
+La seule chose qui compte, c'est d'arriver. Le reste s'ajuste avec vous, à votre rythme, séance après séance.
 
 ## Pour qui c'est fait
 
-Pour les femmes qui n'ont jamais pratique. Pour celles qui ont essaye une fois, il y a longtemps, et qui n'ont pas aime se sentir en decalage. Pour celles qui pensent, sincerement, que "ce n'est pas pour elles".
+Pour les femmes qui n'ont jamais pratique. Pour celles qui ont essaye une fois, il y a longtemps, et qui n'ont pas aime se sentir en décalage. Pour celles qui pensent, sincèrement, que "ce n'est pas pour elles".
 
-Ce sont precisement les personnes pour qui YogaOps a ete pense.
+Ce sont précisément les personnes pour qui YogaOps a été pense.
 
 ---
 
-*Envie de le verifier par vous-meme ? Votre premiere seance est offerte.*`;
+*Envie de le vérifier par vous-même ? Votre première séance est offerte.*`;
 
   await prisma.$executeRawUnsafe(
     `INSERT INTO BlogPost (title, slug, excerpt, content, coverImage, isPublished, createdAt, updatedAt)

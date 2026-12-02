@@ -49,7 +49,7 @@ export async function sendBookingConfirmationEmail(
   const text = [
     `Bonjour ${input.customerName},`,
     "",
-    "Votre reservation YogaOps est confirmee.",
+    "Votre réservation YogaOps est confirmée.",
     `Cours: ${input.courseTitle}`,
     `Date: ${dateLabel}`,
     `Tarif: ${input.priceEur} EUR`,
@@ -59,7 +59,7 @@ export async function sendBookingConfirmationEmail(
       ? `Lien Zoom: ${input.zoomLink}`
       : "Lien Zoom: vous le recevrez prochainement.",
     "",
-    "Merci et a bientot,",
+    "Merci et a bientôt,",
     "YogaOps",
   ].join("\n");
 
@@ -67,9 +67,94 @@ export async function sendBookingConfirmationEmail(
     from,
     to: input.customerEmail,
     cc: adminEmail || undefined,
-    subject: "YogaOps - Confirmation de reservation",
+    subject: "YogaOps - Confirmation de réservation",
     text,
   });
+}
+
+export type BookingCancellationMailInput = {
+  bookingId: string;
+  customerName: string;
+  customerEmail: string;
+  courseTitle: string;
+  startsAt: Date;
+  /** Qui a annulé : la cliente depuis son compte, ou la professeure depuis le backoffice. */
+  cancelledBy: "client" | "admin";
+};
+
+/**
+ * Prévient la cliente ET la professeure qu'une réservation confirmée a été annulée.
+ * Ne lève jamais d'erreur : un problème d'envoi ne doit pas bloquer l'annulation.
+ */
+export async function sendBookingCancellationEmails(
+  input: BookingCancellationMailInput,
+): Promise<void> {
+  try {
+    const transporter = getTransporter();
+    if (!transporter) return;
+
+    const from = process.env.SMTP_FROM ?? process.env.SMTP_USER;
+    const adminEmail = process.env.ADMIN_EMAIL ?? process.env.SMTP_USER;
+
+    const dateLabel = input.startsAt.toLocaleString("fr-FR", {
+      dateStyle: "full",
+      timeStyle: "short",
+      timeZone: "Europe/Paris",
+    });
+
+    const clientText = [
+      `Bonjour ${input.customerName},`,
+      "",
+      input.cancelledBy === "client"
+        ? "Votre réservation YogaOps a bien été annulée."
+        : "Votre réservation YogaOps a été annulée par YogaOps.",
+      `Cours : ${input.courseTitle}`,
+      `Date : ${dateLabel}`,
+      `Référence : ${input.bookingId}`,
+      "",
+      "Le créneau est libéré. Vous pouvez réserver une autre séance à tout moment sur le site.",
+      "",
+      "À bientôt,",
+      "YogaOps",
+    ].join("\n");
+
+    // Chaque envoi est isolé : si l'adresse de la cliente est refusée, la prof est quand même prévenue.
+    try {
+      await transporter.sendMail({
+        from,
+        to: input.customerEmail,
+        subject: "YogaOps - Annulation de réservation",
+        text: clientText,
+      });
+    } catch (error) {
+      console.error("Mail d'annulation à la cliente impossible :", error);
+    }
+
+    if (!adminEmail) return;
+
+    const adminText = [
+      input.cancelledBy === "client"
+        ? "Une cliente a annulé sa réservation."
+        : "Une réservation a été annulée depuis le backoffice.",
+      "",
+      `Cliente : ${input.customerName} (${input.customerEmail})`,
+      `Cours : ${input.courseTitle}`,
+      `Date : ${dateLabel}`,
+      `Référence : ${input.bookingId}`,
+      "",
+      "Le créneau a été libéré.",
+    ].join("\n");
+
+    await transporter.sendMail({
+      from,
+      to: adminEmail,
+      replyTo: input.customerEmail,
+      subject: `YogaOps - Annulation : ${input.customerName} (${input.courseTitle})`,
+      text: adminText,
+    });
+  } catch (error) {
+    console.error("Envoi du mail d'annulation impossible :", error);
+  }
 }
 
 type SubscriptionActivationMailInput = {

@@ -56,7 +56,7 @@ export default async function BlogPage() {
                     href={`/blog/${post.slug}`}
                     className="brand-btn-secondary brand-btn-sm mt-4 inline-flex rounded-lg px-3 py-1.5"
                   >
-                    Lire l article
+                    Lire l&apos;article
                   </Link>
                 </div>
               </article>

@@ -82,7 +82,7 @@ export function AdminSubnav() {
               type="submit"
               className="brand-btn-secondary shrink-0 whitespace-nowrap rounded-md px-3 py-2 text-sm"
             >
-              Deconnexion
+              Déconnexion
             </button>
           </form>
         </NavLinks>

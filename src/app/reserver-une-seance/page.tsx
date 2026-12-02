@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SiteNav } from "@/components/site-nav";
-import { OfferCard, SectionLabel } from "@/components/site-ui";
+import { OfferCard } from "@/components/site-ui";
 import { ReserverQueryLink } from "@/components/reserver-query-link";
 import { reserveSlot } from "@/app/actions";
 import { MemberCreditStatus } from "@/generated/prisma/enums";
@@ -41,9 +41,9 @@ type Props = {
 };
 
 export const metadata: Metadata = {
-  title: "Reserver un cours de yoga | YogaOps",
+  title: "Réserver un cours de yoga | YogaOps",
   description:
-    "Consultez les prochains creneaux et reservez votre seance de yoga en ligne ou en presentiel.",
+    "Consultez les prochains créneaux et réservez votre séance de yoga en ligne ou en présentiel.",
 };
 
 export default async function ReserverPage({ searchParams }: Props) {
@@ -580,8 +580,9 @@ export default async function ReserverPage({ searchParams }: Props) {
                         ) : null}
 
                         <div className="mt-4">
-                          <ReserverQueryLink
-                            href={`/reserver-une-seance?date=${selectedDateKey}&type=${bookingGroup}&slotId=${slot.id}#creneaux`}
+                          {/* Défilement automatique vers le bloc « Finaliser la réservation ». */}
+                          <Link
+                            href={`/reserver-une-seance?date=${selectedDateKey}&type=${bookingGroup}&slotId=${slot.id}#finaliser-reservation`}
                             className={`brand-btn-sm inline-flex w-full items-center justify-center rounded-lg px-4 py-3 text-sm font-medium md:w-auto md:py-2 ${
                               isSelected ? "brand-btn" : "brand-btn-secondary"
                             }`}
@@ -589,7 +590,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                             {isSelected
                               ? "Créneau sélectionné — continuer"
                               : "Choisir ce créneau"}
-                          </ReserverQueryLink>
+                          </Link>
                         </div>
                       </article>
                     );
@@ -597,9 +598,12 @@ export default async function ReserverPage({ searchParams }: Props) {
                 </div>
 
                 {selectedSlotForForm && selectedSlotForForm.available > 0 ? (
-                  <section className="mt-6 brand-card rounded-xl p-4 md:p-6">
+                  <section
+                    id="finaliser-reservation"
+                    className="mt-6 scroll-mt-24 brand-card rounded-xl p-4 md:p-6"
+                  >
                     <h3 className="text-xl font-medium" style={{ color: "var(--brand)" }}>
-                      Finaliser la reservation
+                      Finaliser la réservation
                     </h3>
                     <p className="mt-1 text-sm opacity-80">
                       {selectedSlotForForm.course.title} •{" "}
@@ -753,25 +757,6 @@ export default async function ReserverPage({ searchParams }: Props) {
             )}
           </section>
         ) : null}
-
-        <section
-          id="ateliers"
-          className="brand-card mt-12 scroll-mt-24 rounded-2xl p-6 md:p-8"
-        >
-          <SectionLabel>Ateliers</SectionLabel>
-          <h2 className="section-title mt-3">{landing.reserverAteliersTitle}</h2>
-          <div className="mt-4 space-y-3 text-[var(--muted)] leading-relaxed">
-            {landing.reserverAteliersParagraphs.map((paragraph) => (
-              <p key={paragraph.slice(0, 48)}>{paragraph}</p>
-            ))}
-          </div>
-          <Link
-            href="/ateliers"
-            className="brand-btn mt-6 inline-flex rounded-lg px-5 py-2.5"
-          >
-            {landing.reserverAteliersCtaLabel}
-          </Link>
-        </section>
       </main>
     </div>
   );

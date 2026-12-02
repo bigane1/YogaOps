@@ -37,7 +37,7 @@ export default async function ConfirmationPage({ searchParams }: Props) {
       <SiteNav />
       <main className="mx-auto w-full max-w-3xl px-6 py-10">
         <h1 className="text-3xl font-semibold tracking-tight" style={{ color: "var(--brand)" }}>
-          Confirmation de reservation
+          Confirmation de réservation
         </h1>
 
         {params.cancelled ? (
@@ -48,7 +48,7 @@ export default async function ConfirmationPage({ searchParams }: Props) {
 
         {!booking ? (
           <p className="brand-card mt-4 rounded-xl p-4">
-            Reservation introuvable. Retournez a la page de reservation.
+            Réservation introuvable. Retournez à la page de réservation.
           </p>
         ) : (
           <section className="brand-card mt-6 rounded-xl p-6">
@@ -109,7 +109,7 @@ export default async function ConfirmationPage({ searchParams }: Props) {
             href="/reserver-une-seance"
             className="brand-btn-secondary brand-btn-sm inline-block rounded-lg px-4 py-2"
           >
-            Retour aux creneaux
+            Retour aux créneaux
           </Link>
         </div>
       </main>
