@@ -8,6 +8,7 @@ import { adminLogin } from "@/app/actions";
 import {
   createCreditPack,
   deleteCreditPack,
+  purgeCreditPack,
   updateCreditPack,
 } from "@/app/member-actions";
 import { eligibilityLabel } from "@/lib/credits";
@@ -44,6 +45,7 @@ export default async function AdminCartesPage() {
 
   const packs = await prisma.creditPack.findMany({
     where: { isSystem: false },
+    include: { _count: { select: { memberCards: true } } },
     orderBy: [{ creditCount: "asc" }, { priceEur: "asc" }],
   });
 
@@ -195,6 +197,31 @@ export default async function AdminCartesPage() {
                       Supprimer
                     </button>
                   </AdminForm>
+                  {pack._count.memberCards > 0 ? (
+                    <div className="mt-3 rounded-lg border border-red-200 bg-red-50/60 p-3 text-sm">
+                      <p className="text-red-900">
+                        Cette carte a été achetée {pack._count.memberCards} fois.
+                        {pack.isActive
+                          ? " Pour la supprimer définitivement (cartes de test), décochez d'abord « Active » et enregistrez."
+                          : " Elle n'est plus en vente. Suppression définitive possible (cartes de test)."}
+                      </p>
+                      {!pack.isActive ? (
+                        <AdminForm
+                          action={purgeCreditPack}
+                          confirmMessage={`Supprimer DÉFINITIVEMENT « ${pack.name} » avec ses ${pack._count.memberCards} achat(s) (crédits et historique associés) ? Les comptes et les autres cartes ne sont pas touchés. Cette action est irréversible.`}
+                          className="mt-2"
+                        >
+                          <input type="hidden" name="id" value={pack.id} />
+                          <button
+                            type="submit"
+                            className="rounded border border-red-400 bg-red-100 px-3 py-1 text-sm font-medium text-red-900 hover:bg-red-200"
+                          >
+                            Supprimer définitivement avec les achats de test
+                          </button>
+                        </AdminForm>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ul>

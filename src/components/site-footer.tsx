@@ -1,12 +1,9 @@
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { stripContactLabel } from "@/lib/contact-links";
 import { getLandingContent } from "@/lib/landing-content";
 
 export async function SiteFooter() {
   const landing = await getLandingContent();
-  // Lien « Admin » visible uniquement une fois connectée au backoffice (même cookie que les pages /admin).
-  const isAdminLogged = (await cookies()).get("yogaops_admin")?.value === "1";
 
   return (
     <footer className="mt-auto border-t border-[var(--border-soft)] bg-[var(--beige)]">
@@ -42,11 +39,6 @@ export async function SiteFooter() {
             <Link href="/contact" className="text-[var(--muted)] hover:text-[var(--foreground)]">
               Contact
             </Link>
-            {isAdminLogged ? (
-              <Link href="/admin" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-                Admin
-              </Link>
-            ) : null}
           </div>
         </div>
         <div className="flex items-center justify-center gap-3 border-t border-[var(--border-soft)] pt-6">

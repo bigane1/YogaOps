@@ -234,7 +234,7 @@ export async function deleteCreditPack(formData: FormData): Promise<AdminResult>
     const purchasedCount = await prisma.memberCreditCard.count({ where: { packId: id } });
     if (purchasedCount > 0) {
       return adminError(
-        `Suppression impossible : cette carte a déjà été achetée (${purchasedCount} fois). Décochez « Active » puis enregistrez pour ne plus la proposer à la vente.`,
+        `Suppression impossible : cette carte a déjà été achetée (${purchasedCount} fois). Décochez « Active » puis enregistrez pour ne plus la proposer à la vente. S'il s'agit d'une carte de test, utilisez ensuite « Supprimer définitivement avec les achats de test ».`,
       );
     }
     await prisma.creditPack.deleteMany({ where: { id } });
@@ -245,6 +245,64 @@ export async function deleteCreditPack(formData: FormData): Promise<AdminResult>
 
   revalidateMemberPaths();
   return adminOk("Carte supprimée.");
+}
+/**
+ * Suppression définitive d'une carte INACTIVE déjà achetée (cas des cartes de test) :
+ * la carte, ses achats, les crédits associés et les preuves de consentement de ces achats.
+ * Rien d'autre n'est touché : les comptes, les autres cartes et les réservations restent intacts
+ * (une réservation payée avec un de ces crédits est conservée, simplement détachée de la carte).
+ */
+export async function purgeCreditPack(formData: FormData): Promise<AdminResult> {
+  if (!(await requireAdminPin())) return adminError("Session expirée. Reconnectez-vous au backoffice.");
+  const id = toText(formData.get("id"));
+  if (!id) return adminError("Carte introuvable.");
+
+  try {
+    const pack = await prisma.creditPack.findUnique({ where: { id } });
+    if (!pack || pack.isSystem) return adminError("Carte introuvable.");
+    if (pack.isActive) {
+      return adminError("Désactivez d'abord la carte (décochez « Active » puis enregistrez), puis supprimez-la.");
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      const cards = await tx.memberCreditCard.findMany({
+        where: { packId: id },
+        select: { id: true },
+      });
+      const cardIds = cards.map((card) => card.id);
+
+      let detachedBookings = 0;
+      if (cardIds.length > 0) {
+        // Réservations payées avec ces crédits : conservées, détachées de la carte supprimée.
+        const detached = await tx.booking.updateMany({
+          where: { memberCreditCardId: { in: cardIds } },
+          data: { memberCreditCardId: null },
+        });
+        detachedBookings = detached.count;
+        await tx.booking.updateMany({
+          where: { compensationCardId: { in: cardIds } },
+          data: { compensationCardId: null },
+        });
+        await tx.memberCreditCard.deleteMany({ where: { id: { in: cardIds }, packId: id } });
+      }
+      // Preuves de consentement liées uniquement à l'achat de CETTE carte.
+      await tx.consentRecord.deleteMany({ where: { subject: "credit_pack", subjectId: id } });
+      await tx.creditPack.delete({ where: { id } });
+      return { purchases: cardIds.length, detachedBookings };
+    });
+
+    revalidateMemberPaths();
+    return adminOk(
+      `Carte supprimée définitivement (${result.purchases} achat${result.purchases > 1 ? "s" : ""} supprimé${result.purchases > 1 ? "s" : ""}` +
+        (result.detachedBookings > 0
+          ? `, ${result.detachedBookings} réservation${result.detachedBookings > 1 ? "s" : ""} conservée${result.detachedBookings > 1 ? "s" : ""}`
+          : "") +
+        ").",
+    );
+  } catch (error) {
+    console.error("[purgeCreditPack]", error);
+    return adminError("La carte n'a pas pu être supprimée. Rien n'a été modifié.");
+  }
 }
 /** Vérifie les cases à cocher d'un achat de carte et conserve la preuve d'acceptation. */
 async function requirePackConsents(
