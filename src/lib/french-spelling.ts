@@ -241,7 +241,7 @@ const ELISION_PATTERN = /(?<![\p{L}\p{N}_'’-])(qu|jusqu|lorsqu|puisqu|[dljmnst
 /** Corrige les accents et les apostrophes manquantes d'un texte français. */
 export function fixFrenchAccents(input: string): string {
   // Les « \n » littéraux (code source) ne doivent pas être pris pour la lettre « n ».
-  const text = input.replace(/\\n/g, "\u0001");
+  const text = fixGluedWords(input).replace(/\\n/g, "\u0001");
   return text
     .replace(WORD_PATTERN, (match) => matchCase(match, WORD_FIXES[match.toLowerCase()]))
     .replace(ELISION_PATTERN, (_match, letters: string) => `${letters}'`)
@@ -261,4 +261,34 @@ export function fixFrenchAccents(input: string): string {
       (_m, a: string, next: string) => `${a === "A" ? "À" : "à"} ${next}`,
     )
     .replace(/\u0001/g, "\\n");
+}
+
+/** Mots français qui se terminent légitimement par « à » (ne jamais les séparer). */
+const WORDS_ENDING_IN_A_GRAVE = new Set(["déjà", "voilà", "delà", "deçà", "holà", "celà", "là", "çà"]);
+
+const GLUED_UNIT = "mois|jours?|s[ée]ances?|semaines?|heures?|minutes?|ans?|ann[ée]es?|cr[ée]dits?";
+
+/**
+ * Sépare les mots collés à la préposition « à » : « moisà partir » → « mois à partir »,
+ * « jouràl'achat » → « jour à l'achat ». Les mots qui finissent légitimement par « à »
+ * (déjà, voilà…) ne sont pas touchés.
+ */
+export function fixGluedWords(input: string): string {
+  return (
+    input
+      // unité + « à » + article élidé/contracté collé : « jouràl » → « jour à l »
+      .replace(
+        new RegExp(`(?<![\\p{L}\\p{N}_])(${GLUED_UNIT})([àÀ])(l['’]|la(?![\\p{L}])|le(?![\\p{L}])|les(?![\\p{L}])|l(?![\\p{L}]))`, "giu"),
+        (_m, unit: string, a: string, next: string) => `${unit} ${a} ${next}`,
+      )
+      // unité + « à » suivie d'un espace, d'une ponctuation ou de la fin du texte : « moisà partir »
+      .replace(
+        new RegExp(`(?<![\\p{L}\\p{N}_])(${GLUED_UNIT})([àÀ])(?![\\p{L}])`, "giu"),
+        (_m, unit: string, a: string) => `${unit} ${a}`,
+      )
+      // autre mot en minuscules collé à « à » et suivi d'un espace : « carteà partir »
+      .replace(/(?<![\p{L}\p{N}_-])(\p{Ll}{3,})à(?=\s)/gu, (match, word: string) =>
+        WORDS_ENDING_IN_A_GRAVE.has(`${word}à`.toLowerCase()) ? match : `${word} à`,
+      )
+  );
 }

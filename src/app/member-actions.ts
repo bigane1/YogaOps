@@ -9,6 +9,7 @@ import { eligibilityLabel, packValidityLabel } from "@/lib/credits";
 import { WITHDRAWAL_DAYS } from "@/lib/booking-policy";
 import { cancelBookingWithPolicy } from "@/lib/booking-cancellation";
 import { adminError, adminOk, type AdminResult } from "@/lib/admin-result";
+import { fixGluedWords } from "@/lib/french-spelling";
 import { getCurrentCgvVersion, isChecked, recordConsent } from "@/lib/legal-consent";
 import { activateCreditPackFromStripe } from "@/lib/credit-purchase";
 import { sendRefundEmail } from "@/lib/mail";
@@ -165,14 +166,14 @@ export async function createCreditPack(formData: FormData): Promise<AdminResult>
   if (!(await requireAdminPin())) return adminError("Session expirée. Reconnectez-vous au backoffice.");
 
   const eligibility = parseEligibility(formData.get("eligibility"));
-  const name = toText(formData.get("name"));
+  const name = fixGluedWords(toText(formData.get("name")));
   if (!name) return adminError("Le nom de la carte est obligatoire.");
 
   try {
     await prisma.creditPack.create({
       data: {
         name,
-        description: toText(formData.get("description")),
+        description: fixGluedWords(toText(formData.get("description"))),
         creditCount: Math.max(1, Number(formData.get("creditCount") ?? 5)),
         priceEur: Math.max(1, Number(formData.get("priceEur") ?? 50)),
         validityDays: Math.max(1, Number(formData.get("validityDays") ?? 365)),
@@ -196,7 +197,7 @@ export async function updateCreditPack(formData: FormData): Promise<AdminResult>
   if (!id) return adminError("Carte introuvable.");
 
   const eligibility = parseEligibility(formData.get("eligibility"));
-  const name = toText(formData.get("name"));
+  const name = fixGluedWords(toText(formData.get("name")));
   if (!name) return adminError("Le nom de la carte est obligatoire.");
 
   try {
@@ -204,7 +205,7 @@ export async function updateCreditPack(formData: FormData): Promise<AdminResult>
       where: { id },
       data: {
         name,
-        description: toText(formData.get("description")),
+        description: fixGluedWords(toText(formData.get("description"))),
         creditCount: Math.max(1, Number(formData.get("creditCount") ?? 1)),
         priceEur: Math.max(1, Number(formData.get("priceEur") ?? 1)),
         validityDays: Math.max(1, Number(formData.get("validityDays") ?? 365)),

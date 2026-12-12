@@ -6,6 +6,7 @@ import {
   getLandingContent,
   seedLandingContentIfMissing,
 } from "@/lib/landing-content";
+import { fixGluedWords } from "@/lib/french-spelling";
 import { prisma } from "@/lib/prisma";
 import { matchCourseBookingGroup } from "@/lib/reserver-config";
 import {
@@ -199,8 +200,82 @@ const TARIF_CREDIT_PACKS = [
   },
 ] as const;
 
-const DATA_FIXES_VERSION = "2026-12-friday-course";
+const DATA_FIXES_VERSION = "2026-12-cards-glued-words";
 
+/** Désactive (sans supprimer) les cartes de 3 séances en doublon ; garde une seule carte en vente. */
+async function deactivateDuplicateThreeSessionPacks() {
+  const active = await prisma.creditPack.findMany({
+    where: { isSystem: false, isActive: true, creditCount: 3 },
+    orderBy: { createdAt: "asc" },
+  });
+  if (active.length <= 1) return;
+
+  const isReference = (pack: (typeof active)[number]) =>
+    pack.eligibility === CreditEligibility.individuel &&
+    pack.priceEur === 90 &&
+    (pack.validityMonths === 3 || (pack.validityMonths === 0 && pack.validityDays === 90));
+  // Le doublon est celui dont le nom contient « (valable 3 mois) » : on ne le garde jamais en priorité.
+  const isLabelledDuplicate = (pack: (typeof active)[number]) => /valable/i.test(pack.name);
+  const keep =
+    active.find((pack) => isReference(pack) && !isLabelledDuplicate(pack)) ??
+    active.find((pack) => !isLabelledDuplicate(pack)) ??
+    active.find(isReference) ??
+    active[0];
+
+  const duplicateIds = active.filter((pack) => pack.id !== keep.id).map((pack) => pack.id);
+  if (duplicateIds.length === 0) return;
+  await prisma.creditPack.updateMany({
+    where: { id: { in: duplicateIds } },
+    data: { isActive: false },
+  });
+  console.info(
+    `[data-fix] ${duplicateIds.length} carte(s) de 3 séances en doublon désactivée(s) ; conservée : « ${keep.name} »`,
+  );
+}
+
+/** Colonnes texte (libres) dans lesquelles on corrige les mots collés à « à ». */
+const GLUED_WORD_TARGETS: Array<{ table: string; idColumn: string; columns: string[] }> = [
+  { table: "CreditPack", idColumn: "id", columns: ["name", "description"] },
+  { table: "Course", idColumn: "id", columns: ["title", "description", "benefits"] },
+  { table: "PackagePlan", idColumn: "id", columns: ["name", "description"] },
+  { table: "BlogPost", idColumn: "id", columns: ["title", "excerpt", "content"] },
+];
+
+async function fixGluedWordsInStoredTexts() {
+  const targets = [...GLUED_WORD_TARGETS];
+  // LandingContent : toutes les colonnes texte (hors liens et images).
+  const landingRows = (await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(
+    "SELECT * FROM LandingContent WHERE id = 1 LIMIT 1",
+  )) as Array<Record<string, unknown>>;
+  const landingColumns = Object.entries(landingRows?.[0] ?? {})
+    .filter(([column, value]) => /^[A-Za-z0-9_]+$/.test(column) && column !== "id" && typeof value === "string")
+    .map(([column]) => column);
+  targets.push({ table: "LandingContent", idColumn: "id", columns: landingColumns });
+
+  for (const { table, idColumn, columns } of targets) {
+    for (const column of columns) {
+      let rows: Array<{ id: unknown; value: unknown }> = [];
+      try {
+        rows = (await prisma.$queryRawUnsafe<Array<{ id: unknown; value: unknown }>>(
+          `SELECT ${idColumn} AS id, ${column} AS value FROM ${table}`,
+        )) as Array<{ id: unknown; value: unknown }>;
+      } catch {
+        continue; // table ou colonne absente (ex. blog pas encore créé)
+      }
+      for (const row of rows) {
+        if (typeof row.value !== "string") continue;
+        const fixed = fixGluedWords(row.value);
+        if (fixed === row.value) continue;
+        await prisma.$executeRawUnsafe(
+          `UPDATE ${table} SET ${column} = ? WHERE ${idColumn} = ?`,
+          fixed,
+          row.id,
+        );
+        console.info(`[data-fix] mots collés corrigés : ${table}.${column} (id ${String(row.id)})`);
+      }
+    }
+  }
+}
 /**
  * Corrections de données exécutées une seule fois (marqueur en base) :
  * 1. suppression du doublon « Yoga Femmes Tech » (créé automatiquement par l'ancien code) ;
@@ -292,6 +367,13 @@ async function runOneTimeDataFixes() {
     }
   }
 
+  // 4. Cartes de 3 séances individuelles en doublon : on ne garde en vente que la carte de référence
+  //    (individuel, 90 €, 3 mois). Les doublons sont désactivés, jamais supprimés : l'historique des
+  //    achats et les crédits des comptes concernés restent intacts.
+  await deactivateDuplicateThreeSessionPacks();
+
+  // 5. Mots collés à « à » (« moisà » → « mois à », etc.) dans les textes déjà enregistrés.
+  await fixGluedWordsInStoredTexts();
   await prisma.$executeRawUnsafe(
     "UPDATE LandingContent SET dataFixesVersion = ? WHERE id = 1",
     DATA_FIXES_VERSION,
