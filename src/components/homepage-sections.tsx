@@ -244,12 +244,33 @@ export function HomepageSection({
               <SectionLabel>Témoignages</SectionLabel>
               <h2 className="section-title mt-3">{landing.socialProofTitle}</h2>
             </div>
-            <ScrollStagger className="mt-10 grid gap-5 md:grid-cols-3" staggerMs={100}>
-              {landing.socialProofItems.map((item) => (
-                <blockquote key={item} className="quote-block text-sm leading-relaxed">
-                  &ldquo;{item}&rdquo;
-                </blockquote>
-              ))}
+            {/*
+              Grille sur 6 colonnes (desktop) / 4 (tablette) / 1 (mobile) : chaque bloc occupe 2 colonnes,
+              donc 3 par ligne sur desktop, 2 sur tablette, 1 sur mobile. Les blocs de la dernière ligne
+              sont décalés pour rester centrés (5 témoignages = 3 + 2 centrés). Hauteur de ligne unique.
+            */}
+            <ScrollStagger
+              className="mt-10 grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-4 lg:grid-cols-6"
+              staggerMs={100}
+            >
+              {landing.socialProofItems.map((item, index, all) => {
+                const count = all.length;
+                const tabletStart = count % 2 === 1 && index === count - 1 ? "sm:col-start-2" : "";
+                const rest = count % 3;
+                let desktopStart = "";
+                if (rest === 2 && index === count - 2) desktopStart = "lg:col-start-2";
+                else if (rest === 2 && index === count - 1) desktopStart = "lg:col-start-4";
+                else if (rest === 1 && index === count - 1) desktopStart = "lg:col-start-3";
+                else if (tabletStart) desktopStart = "lg:col-start-auto";
+                return (
+                  <blockquote
+                    key={item}
+                    className={`quote-block text-sm leading-relaxed sm:col-span-2 ${tabletStart} ${desktopStart}`.trim()}
+                  >
+                    &ldquo;{item}&rdquo;
+                  </blockquote>
+                );
+              })}
             </ScrollStagger>
           </ScrollReveal>
         </section>

@@ -1,8 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, type MouseEvent } from "react";
+import { useLenis } from "lenis/react";
 import { BrandLogo } from "@/components/brand-logo";
+
+const HOME_PATH = "/accueil";
+/** Posé au clic sur le logo depuis une autre page : l'accueil s'ouvre alors tout en haut. */
+const SCROLL_TOP_FLAG = "yogaops-home-scroll-top";
 
 type NavLink = {
   href: string;
@@ -22,6 +28,51 @@ const links: NavLink[] = [
 
 export function SiteNav() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const lenis = useLenis();
+
+  // Arrivée sur l'accueil via le logo depuis une autre page : on force le haut de page.
+  useEffect(() => {
+    if (pathname !== HOME_PATH) return;
+    let flagged = false;
+    try {
+      flagged = window.sessionStorage.getItem(SCROLL_TOP_FLAG) === "1";
+    } catch {
+      /* stockage indisponible : on ignore */
+    }
+    if (!flagged) return;
+    try {
+      window.sessionStorage.removeItem(SCROLL_TOP_FLAG);
+    } catch {
+      /* ignore */
+    }
+    if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+    window.scrollTo(0, 0);
+  }, [pathname, lenis]);
+
+  const onLogoClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    setOpen(false);
+    // Clic « spécial » (nouvel onglet, etc.) : on laisse le navigateur faire.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    if (pathname === HOME_PATH) {
+      // Déjà sur l'accueil : remontée fluide en haut, sans recharger la page.
+      event.preventDefault();
+      if (window.location.hash) {
+        window.history.replaceState(null, "", HOME_PATH);
+      }
+      if (lenis) {
+        lenis.scrollTo(0, { force: true });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
+    try {
+      window.sessionStorage.setItem(SCROLL_TOP_FLAG, "1");
+    } catch {
+      /* ignore */
+    }
+  };
 
   useEffect(() => {
     const onResize = () => {
@@ -47,9 +98,9 @@ export function SiteNav() {
         aria-label="Navigation principale"
       >
         <Link
-          href="/accueil"
+          href={HOME_PATH}
           className="flex items-center gap-2 font-display text-lg font-medium tracking-tight text-[var(--foreground)] md:text-xl"
-          onClick={() => setOpen(false)}
+          onClick={onLogoClick}
         >
           <BrandLogo size={30} className="shrink-0" />
           YogaOps
