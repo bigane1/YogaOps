@@ -46,7 +46,10 @@ export default async function AdminCartesPage({ searchParams }: Props) {
     );
   }
 
-  const packs = await prisma.creditPack.findMany({ orderBy: { createdAt: "desc" } });
+  const packs = await prisma.creditPack.findMany({
+    where: { isSystem: false },
+    orderBy: [{ creditCount: "asc" }, { priceEur: "asc" }],
+  });
 
   return (
     <div className="page-shell">
@@ -56,8 +59,8 @@ export default async function AdminCartesPage({ searchParams }: Props) {
           Cartes de crédits
         </h1>
         <p className="mt-2 text-sm text-[var(--muted)]">
-          Créez les offres (ex. 5 crédits, 60 crédits). Validité par défaut : 1 an. Chaque
-          réservation = 1 crédit.
+          Créez les offres (ex. 4 séances, 8 séances). La validité part de la date d&apos;achat :
+          indiquez-la en mois (prioritaire) ou, à défaut, en jours. Chaque réservation = 1 crédit.
         </p>
         <AdminSubnav />
 
@@ -91,18 +94,29 @@ export default async function AdminCartesPage({ searchParams }: Props) {
               className={field}
             />
             <input
+              name="validityMonths"
+              type="number"
+              min={0}
+              defaultValue={3}
+              placeholder="Validité (mois, 0 = utiliser les jours)"
+              title="Validité en mois (0 = utiliser les jours)"
+              className={field}
+            />
+            <input
               name="validityDays"
               type="number"
               min={1}
-              defaultValue={365}
+              defaultValue={90}
               required
               placeholder="Validité (jours)"
+              title="Validité en jours (utilisée si les mois sont à 0)"
               className={field}
             />
             <select name="eligibility" className={field} defaultValue="both">
               <option value="both">Individuel et collectif</option>
               <option value="collectif">Collectif seulement</option>
               <option value="individuel">Individuel seulement</option>
+              <option value="decouverte">Séance découverte</option>
             </select>
             <button type="submit" className="brand-btn brand-btn-sm w-fit rounded-lg px-4 py-2 sm:col-span-2">
               Créer la carte
@@ -150,15 +164,25 @@ export default async function AdminCartesPage({ searchParams }: Props) {
                       className={field}
                     />
                     <input
+                      name="validityMonths"
+                      type="number"
+                      min={0}
+                      defaultValue={pack.validityMonths}
+                      title="Validité en mois (0 = utiliser les jours)"
+                      className={field}
+                    />
+                    <input
                       name="validityDays"
                       type="number"
                       defaultValue={pack.validityDays}
+                      title="Validité en jours (utilisée si les mois sont à 0)"
                       className={field}
                     />
                     <select name="eligibility" defaultValue={pack.eligibility} className={field}>
                       <option value="both">Individuel et collectif</option>
                       <option value="collectif">Collectif seulement</option>
                       <option value="individuel">Individuel seulement</option>
+                      <option value="decouverte">Séance découverte</option>
                     </select>
                     <label className="flex items-center gap-2 text-sm">
                       <input type="hidden" name="isActive" value="0" />

@@ -6,6 +6,7 @@ import { SiteNav } from "@/components/site-nav";
 import { splitBioParagraphs } from "@/components/site-ui";
 import { ensureSeedData } from "@/lib/db";
 import { ACCUEIL_SECTION_ORDER } from "@/lib/homepage-sections-config";
+import { getOffers } from "@/lib/offers";
 import {
   getLandingContent,
   resolveHeroBannerImageUrl,
@@ -42,6 +43,7 @@ export default async function AccueilPage() {
     ),
     bioParagraphs: splitBioParagraphs(landing.teacherBioText),
     contactEmail: landing.footerEmail.replace(/^Email:\s*/i, ""),
+    offers: await getOffers(landing),
   };
 
   return (

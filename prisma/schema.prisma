@@ -45,6 +45,7 @@ enum CreditEligibility {
   individuel
   collectif
   both
+  decouverte
 }
 
 enum MemberCreditStatus {
@@ -64,6 +65,7 @@ model Member {
   profileComplete Boolean         @default(false)
   creditCards  MemberCreditCard[]
   bookings     Booking[]
+  consents     ConsentRecord[]
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
 }
@@ -77,6 +79,10 @@ model CreditPack {
   validityDays  Int               @default(365)
   eligibility   CreditEligibility @default(both)
   isActive      Boolean           @default(true)
+  // Validité en mois calendaires à partir de l'achat (0 = utiliser validityDays)
+  validityMonths Int              @default(0)
+  // Carte technique créée automatiquement (crédit d'annulation) : jamais vendue ni listée
+  isSystem      Boolean           @default(false)
   memberCards   MemberCreditCard[]
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
@@ -94,6 +100,11 @@ model MemberCreditCard {
   purchasedAt     DateTime           @default(now())
   expiresAt       DateTime
   stripeSessionId String?            @unique
+  // purchase = achat d'une carte ; cancellation = crédit créé suite à une annulation
+  source          String             @default("purchase")
+  expiryReminderSentAt DateTime?
+  refundedAt      DateTime?
+  refundedAmountEur Float?
   bookings        Booking[]
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
@@ -112,6 +123,8 @@ model Course {
   capacity             Int
   isActive             Boolean       @default(true)
   isWorkshop           Boolean       @default(false)
+  // Séance découverte (première séance individuelle) : crédits « découverte » uniquement
+  isDiscovery          Boolean       @default(false)
   acceptsUnitPayment   Boolean       @default(true)
   acceptsCreditPayment Boolean       @default(true)
   slots                TimeSlot[]
@@ -150,6 +163,17 @@ model Booking {
   member             Member?           @relation(fields: [memberId], references: [id], onDelete: SetNull)
   memberCreditCardId String?
   memberCreditCard   MemberCreditCard? @relation(fields: [memberCreditCardId], references: [id], onDelete: SetNull)
+  // Paiement Stripe de la séance (séance à l'unité)
+  stripeSessionId       String?
+  stripePaymentIntentId String?
+  amountPaidEur         Float?
+  // Annulation / remboursement
+  cancelledAt           DateTime?
+  cancelledBy           String?
+  cancellationOutcome   String?
+  compensationCardId    String?
+  refundedAt            DateTime?
+  refundedAmountEur     Float?
   createdAt          DateTime          @default(now())
 }
 
@@ -210,4 +234,30 @@ model SubscriptionWeek {
   updatedAt         DateTime          @updatedAt
 
   @@unique([subscriptionId, weekStart])
+}
+
+// Preuve d'acceptation des CGV / de la renonciation au délai de rétractation
+model ConsentRecord {
+  id          String   @id @default(cuid())
+  memberId    String?
+  member      Member?  @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  memberEmail String
+  // cgv | withdrawal_waiver
+  kind        String
+  // booking | credit_pack
+  subject     String
+  subjectId   String?
+  // Empreinte du texte des CGV affiché au moment de l'acceptation (voir LegalDocumentVersion)
+  cgvVersion  String
+  // Libellé exact de la case cochée
+  textShown   String
+  acceptedAt  DateTime @default(now())
+}
+
+// Copie du texte des documents légaux, indexée par empreinte (preuve de la version acceptée)
+model LegalDocumentVersion {
+  id        String   @id
+  kind      String
+  content   String
+  createdAt DateTime @default(now())
 }

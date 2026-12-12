@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/cgv`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${baseUrl}/cgu`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${baseUrl}/mentions-legales`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${baseUrl}/politique-de-confidentialite`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   const posts = await listPublishedBlogPosts();

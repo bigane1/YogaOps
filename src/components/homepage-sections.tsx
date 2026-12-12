@@ -6,6 +6,7 @@ import { ScrollReveal } from "@/components/scroll-reveal";
 import { ScrollStagger } from "@/components/scroll-stagger";
 import type { HomepageSectionId } from "@/lib/homepage-sections-config";
 import type { LandingContent } from "@/lib/landing-content";
+import type { Offers } from "@/lib/offers";
 
 export type HomepageSectionsProps = {
   landing: LandingContent;
@@ -16,6 +17,8 @@ export type HomepageSectionsProps = {
   individualOfferSrc: string;
   bioParagraphs: string[];
   contactEmail: string;
+  /** Les trois cours proposés (source unique, voir src/lib/offers.ts). */
+  offers?: Offers;
 };
 
 export function HomepageSection({
@@ -34,6 +37,7 @@ export function HomepageSection({
     individualOfferSrc,
     bioParagraphs,
     contactEmail,
+    offers,
   } = props;
 
   switch (id) {
@@ -107,6 +111,7 @@ export function HomepageSection({
       );
 
     case "offres":
+      if (!offers) return null;
       return (
         <section id="offres" className="section-block">
           <ScrollReveal className="mx-auto w-full max-w-7xl px-5 md:px-8">
@@ -117,32 +122,34 @@ export function HomepageSection({
               ) : null}
             </div>
             <ScrollStagger className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" staggerMs={120}>
+              {/* Même source que la page Réserver : voir src/lib/offers.ts */}
               <OfferCard
-                label={landing.offerCollectiveLabel}
-                title={landing.offerCollectiveTitle}
-                description={landing.offerCollectiveDescription}
+                label={offers.collective.label}
+                title={offers.collective.title}
+                description={offers.collective.description}
                 imageUrl={collectiveOfferSrc}
                 imageAlt="Séances collectives de yoga en ligne"
-                meta={landing.offerCollectiveMeta}
-                href="/reserver-une-seance?type=collective#creneaux"
+                meta={offers.collective.meta}
+                href={offers.collective.href}
               />
               <OfferCard
-                label={landing.offerTechLabel}
-                title={landing.offerTechTitle}
-                description={landing.offerTechDescription}
+                label={offers.techWomen.label}
+                title={offers.techWomen.title}
+                description={offers.techWomen.description}
                 imageUrl={techWomenOfferSrc}
                 imageAlt="Séance Femmes Tech en ligne"
-                meta={landing.offerTechMeta}
-                href="/reserver-une-seance?type=techWomen#creneaux"
+                meta={offers.techWomen.meta}
+                href={offers.techWomen.href}
               />
               <OfferCard
-                label={landing.offerIndividualLabel}
-                title={landing.offerIndividualTitle}
-                description={landing.offerIndividualDescription}
+                label={offers.individual.label}
+                title={offers.individual.title}
+                description={offers.individual.description}
                 imageUrl={individualOfferSrc}
                 imageAlt="Accompagnement individuel en yoga"
-                meta={landing.offerIndividualMeta}
-                href="/reserver-une-seance?type=individual#creneaux"
+                meta={offers.individual.meta}
+                href={offers.individual.href}
+                external={offers.individual.external}
               />
             </ScrollStagger>
           </ScrollReveal>

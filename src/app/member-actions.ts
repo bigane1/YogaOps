@@ -5,14 +5,20 @@ import { revalidatePath } from "next/cache";
 import { CreditEligibility, MemberCreditStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 import { getStripeClient } from "@/lib/stripe";
-import { addValidityDays } from "@/lib/credits";
-import { sendBookingCancellationEmails, type BookingCancellationMailInput } from "@/lib/mail";
+import { eligibilityLabel, packValidityLabel } from "@/lib/credits";
+import { WITHDRAWAL_DAYS } from "@/lib/booking-policy";
+import { cancelBookingWithPolicy } from "@/lib/booking-cancellation";
+import { getCurrentCgvVersion, isChecked, recordConsent } from "@/lib/legal-consent";
+import { activateCreditPackFromStripe } from "@/lib/credit-purchase";
+import { sendRefundEmail } from "@/lib/mail";
+import { paymentIntentIdOf } from "@/lib/payments";
 import {
   clearMemberSession,
   createMemberSession,
   getCurrentMember,
   hashPassword,
   isMemberProfileComplete,
+  memberDisplayName,
   verifyPassword,
 } from "@/lib/member-auth";
 
@@ -89,7 +95,11 @@ export async function logoutMember() {
   redirect("/accueil");
 }
 
-/** Annulation membre : libère le créneau, ne rembourse pas le crédit. */
+/**
+ * Annulation par la cliente, dans les délais (24 h collectif / 48 h individuel).
+ * Séance payée avec un crédit → crédit recrédité sur la carte ; séance payée à l'unité →
+ * aucun remboursement Stripe, un crédit du même type est créé (voir booking-policy.ts).
+ */
 export async function cancelMemberBooking(formData: FormData) {
   const member = await getCurrentMember();
   if (!member) redirect("/compte/connexion?next=/compte");
@@ -97,52 +107,18 @@ export async function cancelMemberBooking(formData: FormData) {
   const bookingId = toText(formData.get("bookingId"));
   if (!bookingId) redirect("/compte");
 
-  let cancelledMail = null as BookingCancellationMailInput | null;
-
-  await prisma.$transaction(async (tx) => {
-    const booking = await tx.booking.findFirst({
-      where: {
-        id: bookingId,
-        memberId: member.id,
-        status: { in: ["pending", "confirmed"] },
-      },
-      include: { slot: { include: { course: true } } },
-    });
-    if (!booking) return;
-    if (booking.slot.startsAt < new Date()) return;
-
-    // Seules les réservations confirmées ont donné lieu à un mail de confirmation.
-    if (booking.status === "confirmed") {
-      cancelledMail = {
-        bookingId: booking.id,
-        customerName: booking.customerName,
-        customerEmail: booking.customerEmail,
-        courseTitle: booking.slot.course.title,
-        startsAt: booking.slot.startsAt,
-        cancelledBy: "client",
-      };
-    }
-
-    await tx.booking.update({
-      where: { id: booking.id },
-      data: { status: "cancelled" },
-    });
-    await tx.timeSlot.update({
-      where: { id: booking.slotId },
-      data: {
-        available: booking.slot.available + 1,
-        booked: Math.max(booking.slot.booked - 1, 0),
-      },
-    });
-    // Pas de remboursement de crédit (règle métier).
+  const result = await cancelBookingWithPolicy({
+    bookingId,
+    actor: "client",
+    memberId: member.id,
   });
 
-  if (cancelledMail) {
-    await sendBookingCancellationEmails(cancelledMail);
-  }
-
   revalidateMemberPaths();
-  redirect("/compte?cancelled=1");
+  if (!result.ok) {
+    redirect(`/compte?cancel_error=${result.reason}`);
+  }
+  const outcome = result.credit?.kind ?? "none";
+  redirect(`/compte?cancelled=${outcome}`);
 }
 
 export async function completeMemberProfile(formData: FormData) {
@@ -172,16 +148,22 @@ async function requireAdminPin(): Promise<boolean> {
   return (await cookies()).get("yogaops_admin")?.value === "1";
 }
 
+function parseEligibility(value: FormDataEntryValue | null): CreditEligibility {
+  const raw = toText(value);
+  if (raw === "individuel") return CreditEligibility.individuel;
+  if (raw === "collectif") return CreditEligibility.collectif;
+  if (raw === "decouverte") return CreditEligibility.decouverte;
+  return CreditEligibility.both;
+}
+
+function parseValidityMonths(value: FormDataEntryValue | null): number {
+  return Math.max(0, Math.floor(Number(value ?? 0)) || 0);
+}
+
 export async function createCreditPack(formData: FormData) {
   if (!(await requireAdminPin())) return;
 
-  const eligibilityRaw = toText(formData.get("eligibility"));
-  const eligibility =
-    eligibilityRaw === "individuel"
-      ? CreditEligibility.individuel
-      : eligibilityRaw === "collectif"
-        ? CreditEligibility.collectif
-        : CreditEligibility.both;
+  const eligibility = parseEligibility(formData.get("eligibility"));
 
   await prisma.creditPack.create({
     data: {
@@ -190,6 +172,7 @@ export async function createCreditPack(formData: FormData) {
       creditCount: Math.max(1, Number(formData.get("creditCount") ?? 5)),
       priceEur: Math.max(1, Number(formData.get("priceEur") ?? 50)),
       validityDays: Math.max(1, Number(formData.get("validityDays") ?? 365)),
+      validityMonths: parseValidityMonths(formData.get("validityMonths")),
       eligibility,
       isActive: true,
     },
@@ -204,13 +187,7 @@ export async function updateCreditPack(formData: FormData) {
   const id = toText(formData.get("id"));
   if (!id) return;
 
-  const eligibilityRaw = toText(formData.get("eligibility"));
-  const eligibility =
-    eligibilityRaw === "individuel"
-      ? CreditEligibility.individuel
-      : eligibilityRaw === "collectif"
-        ? CreditEligibility.collectif
-        : CreditEligibility.both;
+  const eligibility = parseEligibility(formData.get("eligibility"));
 
   await prisma.creditPack.update({
     where: { id },
@@ -220,6 +197,7 @@ export async function updateCreditPack(formData: FormData) {
       creditCount: Math.max(1, Number(formData.get("creditCount") ?? 1)),
       priceEur: Math.max(1, Number(formData.get("priceEur") ?? 1)),
       validityDays: Math.max(1, Number(formData.get("validityDays") ?? 365)),
+      validityMonths: parseValidityMonths(formData.get("validityMonths")),
       eligibility,
       isActive: formData.getAll("isActive").includes("1"),
     },
@@ -246,6 +224,27 @@ export async function deleteCreditPack(formData: FormData) {
   redirect("/admin/cartes?deleted=1");
 }
 
+/** Vérifie les cases à cocher d'un achat de carte et conserve la preuve d'acceptation. */
+async function requirePackConsents(
+  formData: FormData,
+  member: { id: string; email: string },
+  packId: string,
+) {
+  if (!isChecked(formData.get("acceptCgv")) || !isChecked(formData.get("acceptWithdrawalWaiver"))) {
+    redirect("/compte/cartes?error=consent");
+  }
+  const cgv = await getCurrentCgvVersion();
+  const base = {
+    memberId: member.id,
+    memberEmail: member.email,
+    subject: "credit_pack" as const,
+    subjectId: packId,
+    cgv,
+  };
+  await recordConsent(prisma, { ...base, kind: "cgv" });
+  await recordConsent(prisma, { ...base, kind: "withdrawal_waiver" });
+}
+
 export async function buyCreditPack(formData: FormData) {
   const member = await getCurrentMember();
   if (!member) {
@@ -257,9 +256,11 @@ export async function buyCreditPack(formData: FormData) {
 
   const packId = toText(formData.get("packId"));
   const pack = await prisma.creditPack.findFirst({
-    where: { id: packId, isActive: true },
+    where: { id: packId, isActive: true, isSystem: false },
   });
   if (!pack) redirect("/compte/cartes?error=pack");
+
+  await requirePackConsents(formData, member, pack.id);
 
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -275,11 +276,13 @@ export async function buyCreditPack(formData: FormData) {
             unit_amount: pack.priceEur * 100,
             product_data: {
               name: pack.name,
-              description: `${pack.creditCount} crédit${pack.creditCount > 1 ? "s" : ""} — validité ${pack.validityDays} jours`,
+              description: `${pack.creditCount} crédit${pack.creditCount > 1 ? "s" : ""} — valable ${packValidityLabel(pack)} à partir de l'achat`,
             },
           },
         },
       ],
+      // Reçu envoyé par Stripe à la cliente (en plus de notre e-mail de confirmation).
+      payment_intent_data: { receipt_email: member.email },
       metadata: {
         type: "credit_pack",
         packId: pack.id,
@@ -326,54 +329,115 @@ export async function grantCreditPackLocalDev(formData: FormData) {
 
   const packId = toText(formData.get("packId"));
   const pack = await prisma.creditPack.findFirst({
-    where: { id: packId, isActive: true },
+    where: { id: packId, isActive: true, isSystem: false },
   });
   if (!pack) redirect("/compte/cartes?error=pack");
 
+  await requirePackConsents(formData, member, pack.id);
+
   const now = new Date();
-  await prisma.memberCreditCard.create({
-    data: {
-      memberId: member.id,
-      packId: pack.id,
-      remainingCredits: pack.creditCount,
-      totalCredits: pack.creditCount,
-      status: MemberCreditStatus.active,
-      purchasedAt: now,
-      expiresAt: addValidityDays(now, pack.validityDays),
-      stripeSessionId: `local_dev_${member.id}_${pack.id}_${now.getTime()}`,
-    },
+  await activateCreditPackFromStripe({
+    packId: pack.id,
+    memberId: member.id,
+    stripeSessionId: `local_dev_${member.id}_${pack.id}_${now.getTime()}`,
   });
 
   revalidateMemberPaths();
   redirect("/compte/cartes?success=1");
 }
 
-/** Called from Stripe webhook when a credit pack is paid. */
-export async function activateCreditPackFromStripe(args: {
-  packId: string;
-  memberId: string;
-  stripeSessionId: string;
-}) {
-  const existing = await prisma.memberCreditCard.findUnique({
-    where: { stripeSessionId: args.stripeSessionId },
+/** Montant du remboursement d'une carte, en euros (arrondi au centime). */
+function roundCents(amount: number): number {
+  return Math.round(amount * 100) / 100;
+}
+
+/**
+ * Remboursement Stripe d'un achat de carte (admin), intégral et sans retenue de frais.
+ * - « withdrawal » : rétractation dans les 14 jours = prix de la carte moins les crédits déjà
+ *   utilisés, au prorata (prix ÷ nombre de crédits × crédits utilisés) ;
+ * - « full » : erreur de paiement ou paiement en double = remboursement total.
+ */
+export async function refundCreditCardPurchase(formData: FormData) {
+  if (!(await requireAdminPin())) return;
+  const cardId = toText(formData.get("cardId"));
+  const mode = toText(formData.get("mode")) === "full" ? "full" : "withdrawal";
+  if (!cardId) return;
+
+  const done = (code: string): never => {
+    revalidateMemberPaths();
+    redirect(`/admin/clients?refund=${code}`);
+  };
+
+  const card = await prisma.memberCreditCard.findUnique({
+    where: { id: cardId },
+    include: { pack: true, member: true },
   });
-  if (existing) return existing;
+  if (!card) return done("not_found");
+  if (card.refundedAt) return done("already_refunded");
+  if (!card.stripeSessionId || card.stripeSessionId.startsWith("local_dev_")) {
+    return done("no_payment");
+  }
 
-  const pack = await prisma.creditPack.findUnique({ where: { id: args.packId } });
-  const member = await prisma.member.findUnique({ where: { id: args.memberId } });
-  if (!pack || !member) return null;
+  const price = card.pack.priceEur;
+  const used = Math.max(card.totalCredits - card.remainingCredits, 0);
+  let amount = price;
 
-  const now = new Date();
-  return prisma.memberCreditCard.create({
+  if (mode === "withdrawal") {
+    const limit = new Date(card.purchasedAt);
+    limit.setDate(limit.getDate() + WITHDRAWAL_DAYS);
+    if (new Date() > limit) return done("withdrawal_expired");
+    amount = roundCents(price - (price / card.totalCredits) * used);
+  }
+  if (amount <= 0) return done("nothing_to_refund");
+
+  try {
+    const stripe = getStripeClient();
+    const session = await stripe.checkout.sessions.retrieve(card.stripeSessionId);
+    const paymentIntent = paymentIntentIdOf(session);
+    if (!paymentIntent) return done("no_payment");
+
+    await stripe.refunds.create({
+      payment_intent: paymentIntent,
+      amount: Math.round(amount * 100),
+      metadata: { cardId: card.id, mode },
+    });
+  } catch (error) {
+    if (isRedirectErrorLike(error)) throw error;
+    console.error("[refundCreditCardPurchase]", error);
+    return done("stripe_error");
+  }
+
+  await prisma.memberCreditCard.update({
+    where: { id: card.id },
     data: {
-      memberId: member.id,
-      packId: pack.id,
-      remainingCredits: pack.creditCount,
-      totalCredits: pack.creditCount,
-      status: MemberCreditStatus.active,
-      purchasedAt: now,
-      expiresAt: addValidityDays(now, pack.validityDays),
-      stripeSessionId: args.stripeSessionId,
+      remainingCredits: 0,
+      status: MemberCreditStatus.expired,
+      refundedAt: new Date(),
+      refundedAmountEur: amount,
     },
   });
+
+  await sendRefundEmail({
+    customerName: memberDisplayName(card.member),
+    customerEmail: card.member.email,
+    label: `${card.pack.name} (${eligibilityLabel(card.pack.eligibility).toLowerCase()})`,
+    amountEur: amount,
+    reason:
+      mode === "withdrawal"
+        ? used > 0
+          ? `Rétractation dans les ${WITHDRAWAL_DAYS} jours : le prix de la carte est remboursé, moins les ${used} crédit${used > 1 ? "s" : ""} déjà utilisé${used > 1 ? "s" : ""} (au prorata).`
+          : `Rétractation dans les ${WITHDRAWAL_DAYS} jours : la carte est remboursée en totalité.`
+        : "Remboursement intégral (erreur de paiement ou paiement en double).",
+  });
+
+  return done(mode === "withdrawal" ? "withdrawal_ok" : "full_ok");
+}
+
+function isRedirectErrorLike(error: unknown): boolean {
+  return (
+    !!error &&
+    typeof error === "object" &&
+    "digest" in error &&
+    String((error as { digest?: string }).digest).startsWith("NEXT_REDIRECT")
+  );
 }

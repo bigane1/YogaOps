@@ -8,12 +8,19 @@ import { MemberSubnav } from "@/components/member-subnav";
 import { cancelMemberBooking, logoutMember } from "@/app/member-actions";
 import { getCurrentMember, memberDisplayName } from "@/lib/member-auth";
 import { formatDateFR, formatTimeFR, toSiteDateKey } from "@/lib/db";
+import {
+  cancelDeadline,
+  cancelWindowHours,
+  cancellationBlockedMessage,
+  isCancellationAllowed,
+} from "@/lib/booking-policy";
 import { siteDayEndUtc, siteDayStartUtc } from "@/lib/site-timezone";
 import { prisma } from "@/lib/prisma";
 
 type Props = {
   searchParams: Promise<{
     cancelled?: string;
+    cancel_error?: string;
     month?: string;
     from?: string;
     to?: string;
@@ -129,8 +136,26 @@ export default async function ComptePage({ searchParams }: Props) {
         </form>
 
         {params.cancelled ? (
-          <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-            Réservation annulée. Le créneau est libéré. Le crédit n&apos;est pas remboursé.
+          <p
+            role="status"
+            className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+          >
+            {params.cancelled === "none"
+              ? "Réservation annulée. Le créneau est libéré."
+              : "Votre séance a été recréditée. Vous pouvez la réserver sur un autre cours."}
+          </p>
+        ) : null}
+
+        {params.cancel_error ? (
+          <p
+            role="alert"
+            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+          >
+            {params.cancel_error === "too_late"
+              ? "Annulation impossible : le délai d’annulation est dépassé."
+              : params.cancel_error === "past"
+                ? "Ce cours est déjà passé."
+                : "Réservation introuvable."}
           </p>
         ) : null}
 
@@ -169,10 +194,10 @@ export default async function ComptePage({ searchParams }: Props) {
                 >
                   <span>
                     <strong>{card.pack.name}</strong> — {card.remainingCredits}/
-                    {card.totalCredits} crédits
+                    {card.totalCredits} crédit{card.totalCredits > 1 ? "s" : ""}
                   </span>
                   <span className="text-[var(--muted)]">
-                    expire le{" "}
+                    {card.source === "cancellation" ? "à utiliser avant le" : "expire le"}{" "}
                     {card.expiresAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
                   </span>
                 </li>
@@ -316,7 +341,7 @@ function BookingRow({
     paymentMethod: string;
     slot: {
       startsAt: Date;
-      course: { title: string };
+      course: { title: string; type: string };
     };
   };
   now: Date;
@@ -353,15 +378,42 @@ function BookingRow({
         </p>
       </div>
       {showCancel ? (
-        <form action={cancelMemberBooking} className="shrink-0">
-          <input type="hidden" name="bookingId" value={b.id} />
-          <button
-            type="submit"
-            className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 hover:bg-red-100"
-          >
-            Annuler
-          </button>
-        </form>
+        isCancellationAllowed(b.slot.startsAt, b.slot.course, now) ? (
+          <form action={cancelMemberBooking} className="shrink-0">
+            <input type="hidden" name="bookingId" value={b.id} />
+            <button
+              type="submit"
+              className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 hover:bg-red-100"
+            >
+              Annuler
+            </button>
+            <p className="mt-1 max-w-48 text-xs text-[var(--muted)]">
+              Annulation possible jusqu&apos;au{" "}
+              {cancelDeadline(b.slot.startsAt, b.slot.course).toLocaleString("fr-FR", {
+                timeZone: "Europe/Paris",
+                day: "2-digit",
+                month: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}{" "}
+              ({cancelWindowHours(b.slot.course)} h avant le cours).
+            </p>
+          </form>
+        ) : (
+          <div className="shrink-0">
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="cursor-not-allowed rounded-lg border border-[var(--border-soft)] bg-[var(--beige)] px-3 py-2 text-sm text-[var(--muted)] opacity-70"
+            >
+              Annuler
+            </button>
+            <p className="mt-1 max-w-48 text-xs text-[var(--muted)]">
+              {cancellationBlockedMessage(b.slot.course)}
+            </p>
+          </div>
+        )
       ) : null}
     </li>
   );

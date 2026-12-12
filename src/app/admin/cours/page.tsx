@@ -12,8 +12,23 @@ import { prisma } from "@/lib/prisma";
 const fieldMd = "brand-field rounded-md px-3 py-2 text-sm";
 const fieldSm = "brand-field rounded px-2 py-1 text-sm";
 
-export default async function AdminCoursPage() {
+const COURSE_ERRORS: Record<string, string> = {
+  title: "Le titre du cours est obligatoire.",
+  values: "La durée et les places doivent être d’au moins 1, et le prix ne peut pas être négatif.",
+  update: "La modification n’a pas pu être enregistrée. Réessayez.",
+};
+
+export default async function AdminCoursPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await ensureSeedData();
+  const params = await searchParams;
+  const one = (key: string) => (typeof params[key] === "string" ? (params[key] as string) : "");
+  const savedId = one("saved");
+  const errorCode = one("error");
+  const errorCourseId = one("course");
   const isLogged = (await cookies()).get("yogaops_admin")?.value === "1";
   if (!isLogged) {
     return (
@@ -38,6 +53,27 @@ export default async function AdminCoursPage() {
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <h1 className="text-3xl font-semibold tracking-tight" style={{ color: "var(--brand)" }}>Cours & créneaux</h1>
         <AdminSubnav />
+
+        {one("created") ? (
+          <p role="status" className="brand-badge-ok mt-4 rounded-lg px-3 py-2 text-sm">
+            Cours créé.
+          </p>
+        ) : null}
+        {one("deleted") ? (
+          <p role="status" className="brand-badge-ok mt-4 rounded-lg px-3 py-2 text-sm">
+            Cours supprimé.
+          </p>
+        ) : null}
+        {one("archived") ? (
+          <p role="status" className="brand-badge-ok mt-4 rounded-lg px-3 py-2 text-sm">
+            Cours retiré du site (des réservations existent : l’historique est conservé).
+          </p>
+        ) : null}
+        {errorCode === "delete" ? (
+          <p role="alert" className="brand-alert mt-4 rounded-lg p-3 text-sm">
+            Le cours n’a pas pu être supprimé. Réessayez.
+          </p>
+        ) : null}
 
         <section className="brand-card mt-6 rounded-xl p-6">
           <h2 className="text-xl font-medium" style={{ color: "var(--brand)" }}>Ajouter un cours ou atelier</h2>
@@ -66,6 +102,11 @@ export default async function AdminCoursPage() {
               <input type="hidden" name="isWorkshop" value="0" />
               <input type="checkbox" name="isWorkshop" value="1" className="size-4 accent-[var(--brand)]" />
               C&apos;est un atelier thématique (événement ponctuel)
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="hidden" name="isDiscovery" value="0" />
+              <input type="checkbox" name="isDiscovery" value="1" className="size-4 accent-[var(--brand)]" />
+              C&apos;est une séance découverte (crédit découverte utilisable une seule fois)
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input type="hidden" name="acceptsUnitPayment" value="0" />
@@ -99,7 +140,17 @@ export default async function AdminCoursPage() {
           <h2 className="text-xl font-medium" style={{ color: "var(--brand)" }}>Liste des cours</h2>
           <ul className="mt-3 space-y-3 text-sm">
             {courses.map((course) => (
-              <li key={course.id} className="brand-list-item p-3">
+              <li key={course.id} id={`course-${course.id}`} className="brand-list-item scroll-mt-24 p-3">
+                {savedId === course.id ? (
+                  <p role="status" className="brand-badge-ok mb-2 rounded-lg px-3 py-2 text-sm">
+                    Modification enregistrée
+                  </p>
+                ) : null}
+                {errorCourseId === course.id && COURSE_ERRORS[errorCode] ? (
+                  <p role="alert" className="brand-alert mb-2 rounded-lg p-3 text-sm">
+                    {COURSE_ERRORS[errorCode]}
+                  </p>
+                ) : null}
                 {course.isWorkshop && (
                   <span className="mb-2 inline-block rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-800">
                     Atelier
@@ -137,6 +188,11 @@ export default async function AdminCoursPage() {
                     <input type="hidden" name="isWorkshop" value="0" />
                     <input type="checkbox" name="isWorkshop" value="1" defaultChecked={course.isWorkshop} className="size-3 accent-[var(--brand)]" />
                     Atelier
+                  </label>
+                  <label className="flex items-center gap-1 text-xs">
+                    <input type="hidden" name="isDiscovery" value="0" />
+                    <input type="checkbox" name="isDiscovery" value="1" defaultChecked={course.isDiscovery} className="size-3 accent-[var(--brand)]" />
+                    Séance découverte
                   </label>
                   <label className="flex items-center gap-1 text-xs sm:col-span-2">
                     <input type="hidden" name="acceptsUnitPayment" value="0" />

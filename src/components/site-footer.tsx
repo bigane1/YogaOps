@@ -29,17 +29,20 @@ export async function SiteFooter() {
             <Link href="/cgu" className="text-[var(--muted)] hover:text-[var(--foreground)]">
               CGU
             </Link>
+            <Link
+              href="/politique-de-confidentialite"
+              className="text-[var(--muted)] hover:text-[var(--foreground)]"
+            >
+              Politique de confidentialité
+            </Link>
             <Link href="/tarifs" className="text-[var(--muted)] hover:text-[var(--foreground)]">
               Tarifs
             </Link>
             <Link href="/compte/cartes" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              Cartes crédits
+              Cartes de crédits
             </Link>
             <Link href="/compte" className="text-[var(--muted)] hover:text-[var(--foreground)]">
               Mon compte
-            </Link>
-            <Link href="/admin" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              Admin
             </Link>
           </div>
         </div>

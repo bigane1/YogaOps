@@ -11,19 +11,21 @@ import {
   updateBlogPostInDb,
 } from "@/lib/blog";
 import { packMatchesCourseType } from "@/lib/credits";
+import { cancelBookingWithPolicy } from "@/lib/booking-cancellation";
+import { getCurrentCgvVersion, isChecked, recordConsent } from "@/lib/legal-consent";
 import {
   sendBookingCancellationEmails,
   sendBookingConfirmationEmail,
   sendContactEmail,
+  sendRefundEmail,
   sendSubscriptionActivationEmail,
-  type BookingCancellationMailInput,
 } from "@/lib/mail";
 import { defaultLandingContent, getLandingContent, isCustomUploadedImage, isStockPlaceholderImage, updateLandingContentInDb, type LandingContent } from "@/lib/landing-content";
 import { resolveHomepageSectionOrder } from "@/lib/homepage-sections-config";
 import { getCurrentMember, isMemberProfileComplete, memberDisplayName } from "@/lib/member-auth";
+import { getOffers } from "@/lib/offers";
 import { isReserverSlotCourse } from "@/lib/reserver-config";
 import { prisma } from "@/lib/prisma";
-import { startOfWeekMonday } from "@/lib/db";
 import { parseSiteDateTimeLocal, toSiteDateTimeLocalInputValue } from "@/lib/site-timezone";
 import { getBaseUrl, getStripeClient } from "@/lib/stripe";
 import { resolveOrCreateSharedZoomLink } from "@/lib/booking-zoom";
@@ -207,6 +209,17 @@ export async function reserveSlot(formData: FormData) {
 
   if (!slotId) return;
 
+  // Case CGV obligatoire (en plus de l'attribut `required` côté navigateur).
+  if (!isChecked(formData.get("acceptCgv"))) {
+    const returnTo = String(formData.get("returnTo") ?? "");
+    const base = returnTo.startsWith("/reserver-une-seance?")
+      ? returnTo
+      : "/reserver-une-seance?";
+    const sep = base.endsWith("?") ? "" : "&";
+    redirect(`${base}${sep}error=cgv_required#finaliser-reservation`);
+  }
+  const cgvVersion = await getCurrentCgvVersion();
+
   const paymentMethod =
     paymentMethodInput === "credit_pack"
       ? PaymentMethod.credit_pack
@@ -275,7 +288,7 @@ export async function reserveSlot(formData: FormData) {
       if (!card) {
         throw new Error("Carte de crédits invalide ou expirée.");
       }
-      if (!packMatchesCourseType(card.pack.eligibility, slot.course.type)) {
+      if (!packMatchesCourseType(card.pack.eligibility, slot.course.type, slot.course.isDiscovery)) {
         throw new Error("Cette carte n'est pas valable pour ce type de cours.");
       }
 
@@ -310,6 +323,14 @@ export async function reserveSlot(formData: FormData) {
             : BookingStatus.pending,
       },
       include: { slot: { include: { course: true } } },
+    });
+    await recordConsent(tx, {
+      memberId: member.id,
+      memberEmail: customerEmail,
+      kind: "cgv",
+      subject: "booking",
+      subjectId: created.id,
+      cgv: cgvVersion,
     });
     return { booking: created };
   });
@@ -360,6 +381,7 @@ export async function reserveSlot(formData: FormData) {
         customerEmail,
         customerName,
         courseTitle: booking.slot.course.title,
+        courseType: booking.slot.course.type,
         startsAt: booking.slot.startsAt,
         zoomLink,
         priceEur: 0,
@@ -394,7 +416,9 @@ export async function reserveSlot(formData: FormData) {
             },
           },
         ],
-        metadata: { bookingId: booking.id, slotId },
+        // Reçu envoyé par Stripe à la cliente (en plus de notre e-mail de confirmation + reçu).
+        payment_intent_data: { receipt_email: customerEmail },
+        metadata: { bookingId: booking.id, slotId, memberId: member.id },
       });
 
       if (!session.url) {
@@ -548,6 +572,7 @@ export async function createCourse(formData: FormData) {
   const durationMin = toNumber(formData.get("durationMin"), 60);
   const capacity = toNumber(formData.get("capacity"), type === "individuel" ? 1 : 10);
   const isWorkshop = formData.getAll("isWorkshop").includes("1");
+  const isDiscovery = formData.getAll("isDiscovery").includes("1");
   const acceptsUnitPayment = formData.getAll("acceptsUnitPayment").includes("1");
   const acceptsCreditPayment = formData.getAll("acceptsCreditPayment").includes("1");
 
@@ -563,14 +588,15 @@ export async function createCourse(formData: FormData) {
       durationMin,
       capacity,
       isWorkshop,
+      isDiscovery,
       acceptsUnitPayment,
       acceptsCreditPayment,
     },
   });
 
   revalidatePublicAndAdmin();
+  redirect("/admin/cours?created=1");
 }
-
 export async function createPackage(formData: FormData) {
   if (!(await isAdmin())) return;
 
@@ -783,28 +809,134 @@ export async function updateCourse(formData: FormData) {
   const type = String(formData.get("type") ?? "collectif");
   const location = String(formData.get("location") ?? "en_ligne");
   const isWorkshop = formData.getAll("isWorkshop").includes("1");
+  const isDiscovery = formData.getAll("isDiscovery").includes("1");
   const acceptsUnitPayment = formData.getAll("acceptsUnitPayment").includes("1");
   const acceptsCreditPayment = formData.getAll("acceptsCreditPayment").includes("1");
 
-  await prisma.course.update({
-    where: { id },
-    data: {
-      title: String(formData.get("title") ?? "").trim(),
-      description: String(formData.get("description") ?? "").trim(),
-      benefits: String(formData.get("benefits") ?? "").trim(),
-      coverImage: String(formData.get("coverImage") ?? "").trim(),
-      type: type === "individuel" ? CourseType.individuel : CourseType.collectif,
-      location: location === "presentiel" ? LocationType.presentiel : LocationType.en_ligne,
-      durationMin: toNumber(formData.get("durationMin"), 60),
-      priceEur: toNumber(formData.get("priceEur"), 15),
-      capacity: toNumber(formData.get("capacity"), 10),
-      isWorkshop,
-      acceptsUnitPayment,
-      acceptsCreditPayment,
-    },
-  });
+  const title = String(formData.get("title") ?? "").trim();
+  const durationMin = toNumber(formData.get("durationMin"), 60);
+  const priceEur = toNumber(formData.get("priceEur"), 15);
+  const capacity = toNumber(formData.get("capacity"), 10);
+
+  // Retour clair à la prof : message de confirmation ou d'erreur sur la page Cours.
+  if (!title) redirect(`/admin/cours?error=title&course=${id}#course-${id}`);
+  if (durationMin < 1 || priceEur < 0 || capacity < 1) {
+    redirect(`/admin/cours?error=values&course=${id}#course-${id}`);
+  }
+
+  try {
+    await prisma.course.update({
+      where: { id },
+      data: {
+        title,
+        description: String(formData.get("description") ?? "").trim(),
+        benefits: String(formData.get("benefits") ?? "").trim(),
+        coverImage: String(formData.get("coverImage") ?? "").trim(),
+        type: type === "individuel" ? CourseType.individuel : CourseType.collectif,
+        location: location === "presentiel" ? LocationType.presentiel : LocationType.en_ligne,
+        durationMin,
+        priceEur,
+        capacity,
+        isWorkshop,
+        isDiscovery,
+        acceptsUnitPayment,
+        acceptsCreditPayment,
+      },
+    });
+  } catch (error) {
+    console.error("[updateCourse]", error);
+    redirect(`/admin/cours?error=update&course=${id}#course-${id}`);
+  }
 
   revalidatePublicAndAdmin();
+  redirect(`/admin/cours?saved=${id}#course-${id}`);
+}
+
+/**
+ * Admin « Réserver une séance » : modifie l'un des trois cours proposés.
+ * Une seule saisie met à jour l'accueil, la page Réserver et la page Tarifs :
+ * - textes (public, titre de carte, description, horaires) → contenu du site ;
+ * - nom, durée, places, prix → cours réservable correspondant (créé s'il a disparu).
+ */
+export async function updateOffer(formData: FormData) {
+  if (!(await isAdmin())) redirect("/admin");
+
+  const group = String(formData.get("group") ?? "");
+  if (group !== "collective" && group !== "techWomen" && group !== "individual") {
+    redirect("/admin/reserver");
+  }
+  const back = (query: string) => redirect(`/admin/reserver?${query}#offer-${group}`);
+
+  const courseTitle = String(formData.get("courseTitle") ?? "").trim();
+  const durationMin = toNumber(formData.get("durationMin"), 0);
+  const capacity = toNumber(formData.get("capacity"), 0);
+  const priceEur = toNumber(formData.get("priceEur"), -1);
+  const label = String(formData.get("label") ?? "").trim();
+  const cardTitle = String(formData.get("cardTitle") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  const schedule = String(formData.get("schedule") ?? "").trim();
+
+  if (!courseTitle || !label || !cardTitle) back(`offer_error=missing&offer=${group}`);
+  if (durationMin < 1 || capacity < 1 || priceEur < 0) back(`offer_error=values&offer=${group}`);
+
+  let failure = "";
+  try {
+    const landing = await getLandingContent();
+    const keyword = landing.reserverTechWomenMatch.trim().toLowerCase();
+    const hasKeyword = keyword ? courseTitle.toLowerCase().includes(keyword) : false;
+    if (group === "techWomen" && keyword && !hasKeyword) failure = "keyword";
+    if (group === "collective" && hasKeyword) failure = "keyword_collective";
+    if (failure) throw new Error(failure);
+
+    const offers = await getOffers(landing);
+    const existing = offers[group].course;
+    const data = {
+      title: courseTitle,
+      description,
+      durationMin,
+      capacity,
+      priceEur,
+    };
+    if (existing) {
+      await prisma.course.update({ where: { id: existing.id }, data });
+    } else {
+      await prisma.course.create({
+        data: {
+          ...data,
+          type: group === "individual" ? CourseType.individuel : CourseType.collectif,
+          location: LocationType.en_ligne,
+        },
+      });
+    }
+
+    const next = { ...landing };
+    if (group === "collective") {
+      next.offerCollectiveLabel = label;
+      next.offerCollectiveTitle = cardTitle;
+      next.offerCollectiveDescription = description;
+      next.offerCollectiveSchedule = schedule;
+    } else if (group === "techWomen") {
+      next.offerTechLabel = label;
+      next.offerTechTitle = cardTitle;
+      next.offerTechDescription = description;
+      next.offerTechSchedule = schedule;
+    } else {
+      next.offerIndividualLabel = label;
+      next.offerIndividualTitle = cardTitle;
+      next.offerIndividualDescription = description;
+      next.offerIndividualSchedule = schedule;
+    }
+    await updateLandingContentInDb(next);
+  } catch (error) {
+    if (!failure) {
+      console.error("[updateOffer]", error);
+      failure = "save";
+    }
+  }
+  if (failure) back(`offer_error=${failure}&offer=${group}`);
+
+  revalidatePublicAndAdmin();
+  back(`offer_saved=${group}`);
 }
 
 export async function deleteCourse(formData: FormData) {
@@ -812,15 +944,32 @@ export async function deleteCourse(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!id) return;
 
-  const slotCount = await prisma.timeSlot.count({ where: { courseId: id } });
-  if (slotCount > 0) {
-    await prisma.course.update({ where: { id }, data: { isActive: false } });
-  } else {
-    await prisma.course.delete({ where: { id } });
-  }
-  revalidatePublicAndAdmin();
-}
+  let outcome: "deleted" | "archived";
+  try {
+    const [bookingCount, planCount] = await Promise.all([
+      prisma.booking.count({ where: { slot: { courseId: id } } }),
+      prisma.packagePlan.count({ where: { fixedCourseId: id } }),
+    ]);
 
+    if (bookingCount > 0 || planCount > 0) {
+      // Des réservations (ou un abonnement) existent : on garde l'historique et on retire le cours du site.
+      await prisma.course.update({ where: { id }, data: { isActive: false } });
+      outcome = "archived";
+    } else {
+      await prisma.$transaction(async (tx) => {
+        await tx.timeSlot.deleteMany({ where: { courseId: id } });
+        await tx.course.delete({ where: { id } });
+      });
+      outcome = "deleted";
+    }
+  } catch (error) {
+    console.error("[deleteCourse]", error);
+    redirect("/admin/cours?error=delete");
+  }
+
+  revalidatePublicAndAdmin();
+  redirect(`/admin/cours?${outcome}=1`);
+}
 export async function updatePackage(formData: FormData) {
   if (!(await isAdmin())) return;
   const id = String(formData.get("id") ?? "");
@@ -929,70 +1078,25 @@ export async function updateBookingStatus(formData: FormData) {
   const targetStatus = String(formData.get("targetStatus") ?? "");
   if (!bookingId || !targetStatus) return;
 
-  let cancelledMail = null as BookingCancellationMailInput | null;
+  // Annulation par YogaOps : la séance est recréditée automatiquement (crédit remis sur la carte,
+  // ou crédit créé pour une séance payée à l'unité) ; le remboursement se fait à part si aucun
+  // report ne convient (bouton « Rembourser »).
+  if (targetStatus === "cancelled") {
+    await cancelBookingWithPolicy({ bookingId, actor: "admin" });
+    revalidatePublicAndAdmin();
+    return;
+  }
 
-  await prisma.$transaction(async (tx) => {
-    const booking = await tx.booking.findUnique({
-      where: { id: bookingId },
-      include: { slot: { include: { course: true } } },
-    });
-    if (!booking) return;
+  if (targetStatus === "confirmed") {
+    let confirmedMail = null as Parameters<typeof sendBookingConfirmationEmail>[0] | null;
 
-    if (targetStatus === "cancelled" && booking.status !== "cancelled") {
-      // Seules les réservations confirmées ont donné lieu à un mail de confirmation.
-      if (booking.status === "confirmed") {
-        cancelledMail = {
-          bookingId: booking.id,
-          customerName: booking.customerName,
-          customerEmail: booking.customerEmail,
-          courseTitle: booking.slot.course.title,
-          startsAt: booking.slot.startsAt,
-          cancelledBy: "admin",
-        };
-      }
-      await tx.booking.update({
+    await prisma.$transaction(async (tx) => {
+      const booking = await tx.booking.findUnique({
         where: { id: bookingId },
-        data: { status: "cancelled" },
+        include: { slot: { include: { course: true } } },
       });
-      await tx.timeSlot.update({
-        where: { id: booking.slotId },
-        data: { available: booking.slot.available + 1, booked: Math.max(booking.slot.booked - 1, 0) },
-      });
+      if (!booking || booking.status === "confirmed") return;
 
-      if (
-        booking.paymentMethod === PaymentMethod.subscription &&
-        booking.subscriptionId
-      ) {
-        const weekStart = startOfWeekMonday(booking.slot.startsAt);
-        const weekRecord = await tx.subscriptionWeek.findUnique({
-          where: {
-            subscriptionId_weekStart: {
-              subscriptionId: booking.subscriptionId,
-              weekStart,
-            },
-          },
-        });
-
-        if (!weekRecord) {
-          await tx.subscriptionWeek.create({
-            data: {
-              subscriptionId: booking.subscriptionId,
-              weekStart,
-              remainingSessions: 1,
-            },
-          });
-        } else {
-          await tx.subscriptionWeek.update({
-            where: { id: weekRecord.id },
-            data: { remainingSessions: weekRecord.remainingSessions + 1 },
-          });
-        }
-      }
-
-      return;
-    }
-
-    if (targetStatus === "confirmed" && booking.status !== "confirmed") {
       const zoomLink = await resolveOrCreateSharedZoomLink(tx, {
         bookingId,
         slotId: booking.slotId,
@@ -1008,25 +1112,119 @@ export async function updateBookingStatus(formData: FormData) {
         data: { status: "confirmed", zoomLink: zoomLink ?? undefined },
       });
 
-      await sendBookingConfirmationEmail({
+      confirmedMail = {
         bookingId: booking.id,
         customerName: booking.customerName,
         customerEmail: booking.customerEmail,
         courseTitle: booking.slot.course.title,
+        courseType: booking.slot.course.type,
         startsAt: booking.slot.startsAt,
         zoomLink,
         priceEur: booking.slot.course.priceEur,
-      });
-    }
-  });
+      };
+    });
 
-  if (cancelledMail) {
-    await sendBookingCancellationEmails(cancelledMail);
+    if (confirmedMail) {
+      try {
+        await sendBookingConfirmationEmail(confirmedMail);
+      } catch {
+        // email optionnel
+      }
+    }
   }
 
   revalidatePublicAndAdmin();
 }
+/**
+ * Remboursement Stripe intégral d'une séance payée à l'unité (admin) :
+ * annulation par YogaOps sans report possible, erreur de paiement ou paiement en double.
+ * Annule la réservation si elle ne l'est pas déjà et retire le crédit éventuellement créé à l'annulation.
+ */
+export async function refundBookingPayment(formData: FormData) {
+  if (!(await isAdmin())) return;
+  const bookingId = String(formData.get("bookingId") ?? "");
+  if (!bookingId) return;
 
+  const done = (code: string): never => {
+    revalidatePublicAndAdmin();
+    redirect(`/admin/reservations?refund=${code}`);
+  };
+
+  const booking = await prisma.booking.findUnique({
+    where: { id: bookingId },
+    include: { slot: { include: { course: true } } },
+  });
+  if (!booking) return done("not_found");
+  if (booking.refundedAt) return done("already_refunded");
+  if (!booking.stripePaymentIntentId) return done("no_payment");
+
+  const compensation = booking.compensationCardId
+    ? await prisma.memberCreditCard.findUnique({ where: { id: booking.compensationCardId } })
+    : null;
+  if (compensation && compensation.remainingCredits < compensation.totalCredits) {
+    return done("credit_used");
+  }
+
+  const amount = booking.amountPaidEur ?? booking.slot.course.priceEur;
+  try {
+    await getStripeClient().refunds.create({
+      payment_intent: booking.stripePaymentIntentId,
+      amount: Math.round(amount * 100),
+      metadata: { bookingId: booking.id },
+    });
+  } catch (error) {
+    console.error("[refundBookingPayment]", error);
+    return done("stripe_error");
+  }
+
+  const now = new Date();
+  await prisma.$transaction(async (tx) => {
+    if (booking.status !== BookingStatus.cancelled) {
+      await tx.booking.update({
+        where: { id: booking.id },
+        data: {
+          status: BookingStatus.cancelled,
+          cancelledAt: now,
+          cancelledBy: "admin",
+          cancellationOutcome: "refunded",
+        },
+      });
+      await tx.timeSlot.update({
+        where: { id: booking.slotId },
+        data: {
+          available: booking.slot.available + 1,
+          booked: Math.max(booking.slot.booked - 1, 0),
+        },
+      });
+    } else {
+      await tx.booking.update({
+        where: { id: booking.id },
+        data: { cancellationOutcome: "refunded" },
+      });
+    }
+    if (compensation) {
+      await tx.memberCreditCard.update({
+        where: { id: compensation.id },
+        data: { remainingCredits: 0, status: MemberCreditStatus.expired },
+      });
+    }
+    await tx.booking.update({
+      where: { id: booking.id },
+      data: { refundedAt: now, refundedAmountEur: amount },
+    });
+  });
+
+  await sendRefundEmail({
+    customerName: booking.customerName,
+    customerEmail: booking.customerEmail,
+    label: booking.slot.course.title,
+    amountEur: amount,
+    reason:
+      "Votre séance a été remboursée en totalité. La réservation est annulée et aucun crédit ne vous est dû en plus.",
+  });
+
+  return done("ok");
+}
 export async function updateBookingZoomLink(formData: FormData) {
   if (!(await isAdmin())) return;
 
@@ -1119,22 +1317,7 @@ const LANDING_BLOCK_FIELDS: Record<string, readonly (keyof LandingContent)[]> = 
     "techWomenParagraphs",
     "techWomenCtaLabel",
   ],
-  offers: [
-    "formatTitle",
-    "formatText",
-    "offerCollectiveLabel",
-    "offerCollectiveTitle",
-    "offerCollectiveDescription",
-    "offerCollectiveMeta",
-    "offerTechLabel",
-    "offerTechTitle",
-    "offerTechDescription",
-    "offerTechMeta",
-    "offerIndividualLabel",
-    "offerIndividualTitle",
-    "offerIndividualDescription",
-    "offerIndividualMeta",
-  ],
+  offers: ["formatTitle", "formatText"],
   why: ["whyTitle", "whyParagraphs"],
   benefits: ["practicalInfoTitle", "practicalInfoItems"],
   testimonials: ["socialProofTitle", "socialProofItems"],
@@ -1172,10 +1355,11 @@ const LANDING_BLOCK_FIELDS: Record<string, readonly (keyof LandingContent)[]> = 
     "instagramUrl",
     "tiktokUrl",
     "linkedinUrl",
-    "cgvContent",
-    "cguContent",
-    "legalNoticeContent",
   ],
+  legalCgv: ["cgvContent"],
+  legalCgu: ["cguContent"],
+  legalMentions: ["legalNoticeContent"],
+  legalPrivacy: ["privacyContent"],
 };
 
 const LANDING_ARRAY_FIELDS = new Set<keyof LandingContent>([
@@ -1489,6 +1673,19 @@ export async function updateLandingContent(formData: FormData) {
     legalNoticeContent: toText(
       formData.get("legalNoticeContent"),
       defaultLandingContent.legalNoticeContent,
+    ),
+    privacyContent: toText(formData.get("privacyContent"), defaultLandingContent.privacyContent),
+    offerCollectiveSchedule: toText(
+      formData.get("offerCollectiveSchedule"),
+      defaultLandingContent.offerCollectiveSchedule,
+    ),
+    offerTechSchedule: toText(
+      formData.get("offerTechSchedule"),
+      defaultLandingContent.offerTechSchedule,
+    ),
+    offerIndividualSchedule: toText(
+      formData.get("offerIndividualSchedule"),
+      defaultLandingContent.offerIndividualSchedule,
     ),
   });
 

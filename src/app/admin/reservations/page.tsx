@@ -3,15 +3,34 @@ export const dynamic = "force-dynamic";
 import { SiteNav } from "@/components/site-nav";
 import { AdminSubnav } from "@/components/admin-subnav";
 import { cookies } from "next/headers";
-import { adminLogin, updateBookingStatus, updateBookingZoomLink } from "@/app/actions";
+import {
+  adminLogin,
+  refundBookingPayment,
+  updateBookingStatus,
+  updateBookingZoomLink,
+} from "@/app/actions";
+import { RefundNotice } from "@/components/refund-notice";
 import { ensureSeedData, formatDateFR } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
 import { bookingStatusLabelFr, paymentMethodLabelFr } from "@/lib/labels-fr";
 
 const fieldSm = "brand-field rounded px-2 py-1 text-sm";
 
-export default async function AdminReservationsPage() {
+const CANCELLATION_OUTCOME_LABELS: Record<string, string> = {
+  none: "aucun crédit à rendre",
+  recredited: "crédit remis sur la carte d’origine",
+  recredited_new_credit: "carte expirée : nouveau crédit créé",
+  unit_credit: "séance payée à l’unité : crédit créé",
+  refunded: "remboursée par Stripe",
+};
+
+export default async function AdminReservationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ refund?: string }>;
+}) {
   await ensureSeedData();
+  const params = await searchParams;
   const isLogged = (await cookies()).get("yogaops_admin")?.value === "1";
   if (!isLogged) {
     return (
@@ -40,6 +59,7 @@ export default async function AdminReservationsPage() {
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <h1 className="text-3xl font-semibold tracking-tight" style={{ color: "var(--brand)" }}>Réservations</h1>
         <AdminSubnav />
+        <RefundNotice code={params.refund} />
 
         <section className="brand-card mt-6 rounded-xl p-6">
           <ul className="space-y-3 text-sm">
@@ -74,7 +94,27 @@ export default async function AdminReservationsPage() {
                       <button type="submit" className="rounded border border-red-300 bg-red-50 px-3 py-1 text-sm text-red-800 hover:bg-red-100">Annuler</button>
                     </form>
                   ) : null}
+                  {booking.stripePaymentIntentId && !booking.refundedAt ? (
+                    <form action={refundBookingPayment}>
+                      <input type="hidden" name="bookingId" value={booking.id} />
+                      <button
+                        type="submit"
+                        className="rounded border border-[var(--border-soft)] bg-white px-3 py-1 text-sm hover:bg-[var(--beige)]"
+                      >
+                        Rembourser {booking.amountPaidEur ?? booking.slot.course.priceEur} € (Stripe)
+                      </button>
+                    </form>
+                  ) : null}
                 </div>
+                {booking.refundedAt ? (
+                  <p className="mt-2 text-xs text-[var(--muted)]">
+                    Remboursée ({booking.refundedAmountEur ?? ""} €) le {formatDateFR(booking.refundedAt)}
+                  </p>
+                ) : booking.cancellationOutcome ? (
+                  <p className="mt-2 text-xs text-[var(--muted)]">
+                    Annulation : {CANCELLATION_OUTCOME_LABELS[booking.cancellationOutcome] ?? booking.cancellationOutcome}
+                  </p>
+                ) : null}
               </li>
             ))}
           </ul>

@@ -17,8 +17,12 @@ import {
   toSiteDateKey,
 } from "@/lib/db";
 import { getLandingContent } from "@/lib/landing-content";
-import { buildTelUrl, buildWhatsAppUrl, formatPhoneDisplay } from "@/lib/contact-links";
+import { INDIVIDUAL_WHATSAPP_URL } from "@/lib/contact-links";
+import { CgvCheckbox } from "@/components/consent-checkboxes";
+import { TarifsContent } from "@/components/tarifs-content";
+import { cancelWindowHours } from "@/lib/booking-policy";
 import { packMatchesCourseType } from "@/lib/credits";
+import { formatPriceEur, getDiscoveryPriceEur, getOffers } from "@/lib/offers";
 import { getCurrentMember, isMemberProfileComplete, memberDisplayName } from "@/lib/member-auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
@@ -54,8 +58,9 @@ export default async function ReserverPage({ searchParams }: Props) {
   const todayStart = startOfSiteDay();
   const todayKey = toSiteDateKey(new Date());
   const typeParam = params.type ? String(params.type) : "";
-  const typeSelected =
-    typeParam === "collective" || typeParam === "techWomen" || typeParam === "individual";
+  // Cours individuel : plus de calendrier, la réservation se fait par WhatsApp.
+  if (typeParam === "individual") redirect(INDIVIDUAL_WHATSAPP_URL);
+  const typeSelected = typeParam === "collective" || typeParam === "techWomen";
   const bookingGroup = resolveReserverBookingGroup(typeParam || undefined);
   const enabledWeekdays = getReserverWeekdaysForGroup(bookingGroup, landing);
   const selectedDateKey = params.date ?? todayKey;
@@ -181,12 +186,15 @@ export default async function ReserverPage({ searchParams }: Props) {
       })
     : [];
 
-  const phoneDisplay = formatPhoneDisplay(landing.footerPhone);
-  const telHref = buildTelUrl(landing.footerPhone);
-  const whatsappHref = buildWhatsAppUrl(
-    landing.footerPhone,
-    "Bonjour Basma, je souhaite prendre rendez-vous pour une séance individuelle YogaOps.",
-  );
+  // Même source que l'accueil : voir src/lib/offers.ts.
+  const [offers, tarifPacks, discoveryPriceEur] = await Promise.all([
+    getOffers(landing),
+    prisma.creditPack.findMany({
+      where: { isActive: true, isSystem: false },
+      orderBy: [{ creditCount: "asc" }, { priceEur: "asc" }],
+    }),
+    getDiscoveryPriceEur(),
+  ]);
 
   return (
     <div className="page-shell">
@@ -249,6 +257,12 @@ export default async function ReserverPage({ searchParams }: Props) {
           </p>
         ) : null}
 
+        {errorParam === "cgv_required" ? (
+          <p id="reservation-message" className="brand-alert mt-6 scroll-mt-24 rounded-lg p-3 text-sm">
+            Pour réserver, vous devez accepter les CGV, y compris les conditions d&apos;annulation.
+          </p>
+        ) : null}
+
         {errorParam === "stripe_checkout" ? (
           <p className="brand-alert mt-6 rounded-lg p-3 text-sm">
             Le paiement en ligne n&apos;a pas pu être initialisé. Vérifiez Stripe puis réessayez.
@@ -273,92 +287,62 @@ export default async function ReserverPage({ searchParams }: Props) {
                 </Link>
               </div>
               <div className="mt-6 max-w-md">
-                {bookingGroup === "collective" ? (
-                  <OfferCard
-                    label={landing.offerCollectiveLabel}
-                    title={landing.offerCollectiveTitle}
-                    description={landing.offerCollectiveDescription}
-                    imageUrl={landing.collectiveOfferImageUrl}
-                    imageAlt="Cours de yoga collectif en ligne"
-                    meta={landing.offerCollectiveMeta}
-                    href="/reserver-une-seance?type=collective#creneaux"
-                    selected
-                  />
-                ) : null}
-                {bookingGroup === "techWomen" ? (
-                  <OfferCard
-                    label={landing.offerTechLabel}
-                    title={landing.offerTechTitle}
-                    description={landing.offerTechDescription}
-                    imageUrl={landing.techWomenOfferImageUrl}
-                    imageAlt="Séance Femmes Tech en ligne"
-                    meta={landing.offerTechMeta}
-                    href="/reserver-une-seance?type=techWomen#creneaux"
-                    selected
-                  />
-                ) : null}
-                {bookingGroup === "individual" ? (
-                  <OfferCard
-                    label={landing.offerIndividualLabel}
-                    title={landing.offerIndividualTitle}
-                    description={landing.offerIndividualDescription}
-                    imageUrl={landing.individualOfferImageUrl}
-                    imageAlt="Accompagnement individuel en yoga"
-                    meta={landing.offerIndividualMeta}
-                    href="/reserver-une-seance?type=individual#creneaux"
-                    selected
-                  />
-                ) : null}
+                <OfferCard
+                  label={offers[bookingGroup].label}
+                  title={offers[bookingGroup].title}
+                  description={offers[bookingGroup].description}
+                  imageUrl={
+                    bookingGroup === "techWomen"
+                      ? landing.techWomenOfferImageUrl
+                      : landing.collectiveOfferImageUrl
+                  }
+                  imageAlt={
+                    bookingGroup === "techWomen"
+                      ? "Séance Femmes Tech en ligne"
+                      : "Cours de yoga collectif en ligne"
+                  }
+                  meta={offers[bookingGroup].meta}
+                  href={offers[bookingGroup].href}
+                  selected
+                />
               </div>
             </>
           ) : (
             <>
-              <h2 className="font-display text-lg font-medium">Choisir une offre</h2>
+              <h2 className="font-display text-lg font-medium">Choisir un cours</h2>
               <p className="mt-1 text-sm text-[var(--muted)]">
-                Chaque type de cours a son parcours. Cliquez sur une offre pour voir les créneaux.
+                Cliquez sur un cours pour voir les créneaux.
               </p>
               <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 <OfferCard
-                  label={landing.offerCollectiveLabel}
-                  title={landing.offerCollectiveTitle}
-                  description={landing.offerCollectiveDescription}
+                  label={offers.collective.label}
+                  title={offers.collective.title}
+                  description={offers.collective.description}
                   imageUrl={landing.collectiveOfferImageUrl}
                   imageAlt="Cours de yoga collectif en ligne"
-                  meta={landing.offerCollectiveMeta}
-                  href="/reserver-une-seance?type=collective#creneaux"
+                  meta={offers.collective.meta}
+                  href={offers.collective.href}
                 />
                 <OfferCard
-                  label={landing.offerTechLabel}
-                  title={landing.offerTechTitle}
-                  description={landing.offerTechDescription}
+                  label={offers.techWomen.label}
+                  title={offers.techWomen.title}
+                  description={offers.techWomen.description}
                   imageUrl={landing.techWomenOfferImageUrl}
                   imageAlt="Séance Femmes Tech en ligne"
-                  meta={landing.offerTechMeta}
-                  href="/reserver-une-seance?type=techWomen#creneaux"
+                  meta={offers.techWomen.meta}
+                  href={offers.techWomen.href}
                 />
+                {/* Cours individuel : pas de calendrier, la réservation se fait sur WhatsApp. */}
                 <OfferCard
-                  label={landing.offerIndividualLabel}
-                  title={landing.offerIndividualTitle}
-                  description={landing.offerIndividualDescription}
+                  label={offers.individual.label}
+                  title={offers.individual.title}
+                  description={offers.individual.description}
                   imageUrl={landing.individualOfferImageUrl}
                   imageAlt="Accompagnement individuel en yoga"
-                  meta={landing.offerIndividualMeta}
-                  href="/reserver-une-seance?type=individual#creneaux"
+                  meta={offers.individual.meta}
+                  href={offers.individual.href}
+                  external={offers.individual.external}
                 />
-              </div>
-              <div className="mt-4 grid gap-3 text-sm text-[var(--muted)] md:grid-cols-2 lg:grid-cols-3">
-                <p>
-                  <strong className="text-[var(--foreground)]">Collectif :</strong> séance à
-                  l&apos;unité ou carte de crédits.
-                </p>
-                <p>
-                  <strong className="text-[var(--foreground)]">Femmes Tech :</strong> séance à
-                  l&apos;unité ou carte de crédits.
-                </p>
-                <p>
-                  <strong className="text-[var(--foreground)]">Individuel :</strong> séance à
-                  l&apos;unité, découverte ou carte de crédits.
-                </p>
               </div>
             </>
           )}
@@ -367,46 +351,15 @@ export default async function ReserverPage({ searchParams }: Props) {
         {typeSelected ? (
           <section id="creneaux" className="booking-panel mt-8 scroll-mt-24">
             <h2 className="font-display text-lg font-medium">
-              {bookingGroup === "individual"
-                ? "Prendre rendez-vous"
-                : `Créneaux — ${bookingGroupLabels[bookingGroup]}`}
+              {`Créneaux — ${bookingGroupLabels[bookingGroup]}`}
             </h2>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              {bookingGroup === "individual"
-                ? "Pas de créneau fixe : on convient ensemble d'un horaire adapté."
-                : bookingGroup === "techWomen"
-                  ? "Séances Femmes Tech : vendredis uniquement."
-                  : "Séances collectives : mardis uniquement."}
+              {bookingGroup === "techWomen"
+                ? "Séances Femmes Tech : vendredis uniquement."
+                : "Séances collectives : mardis uniquement."}
             </p>
 
-            {bookingGroup === "individual" ? (
-              <div className="brand-card mt-6 rounded-xl p-5">
-                <ul className="space-y-2 text-sm">
-                  <li>
-                    <strong>Séance à l&apos;unité :</strong> paiement CB
-                  </li>
-                  <li>
-                    <strong>Carte de crédits :</strong> 1 crédit = 1 séance
-                  </li>
-                  <li>
-                    <strong>Cours découverte :</strong> tarif défini par la professeure
-                  </li>
-                </ul>
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <a href={telHref} className="brand-btn inline-flex justify-center rounded-lg px-5 py-2.5">
-                    Appeler {phoneDisplay}
-                  </a>
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="brand-btn-secondary inline-flex justify-center rounded-lg px-5 py-2.5"
-                  >
-                    WhatsApp
-                  </a>
-                </div>
-              </div>
-            ) : (
+            {(
               <>
                 <div className="mt-6 flex flex-col gap-3">
                   <p className="text-xs font-medium uppercase tracking-wide opacity-70 md:text-sm md:normal-case md:tracking-normal">
@@ -726,13 +679,27 @@ export default async function ReserverPage({ searchParams }: Props) {
                                   Séance à l&apos;unité — {selectedSlotForForm.course.priceEur} €
                                   (carte bancaire)
                                 </span>
+                                <span className="ml-6 text-xs text-[var(--muted)]">
+                                  En cas d&apos;annulation dans les délais, votre séance est
+                                  recréditée sous forme de crédit (pas de remboursement en
+                                  argent).
+                                </span>
                               </label>
                             ) : null}
                           </fieldset>
-                          <p className="text-xs text-[var(--muted)]">
-                            Paiement CB uniquement. Annulation : créneau libéré, crédit non
-                            remboursé.
+                          <p className="text-sm">
+                            Prix de la séance :{" "}
+                            <strong>
+                              {formatPriceEur(selectedSlotForForm.course.priceEur)}
+                            </strong>
+                            . Annulation possible jusqu&apos;à{" "}
+                            <strong>
+                              {cancelWindowHours(selectedSlotForForm.course)} h
+                            </strong>{" "}
+                            avant le cours.
                           </p>
+                          <p className="text-xs text-[var(--muted)]">Paiement CB uniquement.</p>
+                          <CgvCheckbox disabled={!canBook} />
                           <button
                             type="submit"
                             disabled={!canBook}
@@ -757,6 +724,18 @@ export default async function ReserverPage({ searchParams }: Props) {
             )}
           </section>
         ) : null}
+
+        <section id="tarifs-modalites" className="brand-card mt-10 rounded-xl p-5 md:p-6">
+          <h2 className="font-display text-lg font-medium">Tarifs et modalités</h2>
+          <div className="mt-3">
+            <TarifsContent
+              offers={offers}
+              packs={tarifPacks}
+              discoveryPriceEur={discoveryPriceEur}
+              compact
+            />
+          </div>
+        </section>
       </main>
     </div>
   );

@@ -136,6 +136,29 @@ Nom et coordonnées du médiateur: à compléter.
 8. Contact
 Pour toute question juridique ou relative à vos données, vous pouvez contacter YogaOps via l'email indique ci-dessus.`;
 
+const PRIVACY_TEMPLATE = `Politique de confidentialité
+
+1. Responsable du traitement
+YogaOps, exploité en micro-entreprise. Contact : contact@yogaops.fr.
+
+2. Données collectées
+- Création de compte : nom, prénom, adresse e-mail, téléphone, mot de passe (conservé sous forme chiffrée).
+- Réservations et achats : séances réservées, cartes de crédits, historique des paiements, acceptation des CGV (date, heure et version).
+- Formulaires de contact et d'inscription aux ateliers : les informations que vous saisissez.
+Les paiements par carte bancaire sont traités par Stripe : YogaOps ne voit ni ne conserve votre numéro de carte.
+
+3. Finalités
+Gérer votre compte, vos réservations et vos crédits, vous envoyer les e-mails liés à vos séances (confirmation, annulation, reçu, rappel d'expiration), répondre à vos demandes et respecter nos obligations légales et comptables.
+
+4. Cookies
+Le site utilise uniquement des cookies strictement nécessaires à son fonctionnement (session de connexion à votre compte). Aucun cookie de mesure d'audience ni de publicité n'est déposé.
+
+5. Durée de conservation
+Vos données sont conservées pendant la durée de la relation commerciale, puis pendant les durées légales applicables (par exemple pour les pièces comptables).
+
+6. Vos droits
+Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, d'opposition, de limitation et de portabilité de vos données. Pour les exercer, écrivez à contact@yogaops.fr. Vous pouvez aussi adresser une réclamation à la CNIL (www.cnil.fr).`;
+
 export type WorkshopItem = {
   title: string;
   description: string;
@@ -221,6 +244,10 @@ export type LandingContent = {
   cgvContent: string;
   cguContent: string;
   legalNoticeContent: string;
+  privacyContent: string;
+  offerCollectiveSchedule: string;
+  offerTechSchedule: string;
+  offerIndividualSchedule: string;
   updatedAt?: string;
 };
 
@@ -449,6 +476,10 @@ export const defaultLandingContent: LandingContent = {
     CGU_TEMPLATE,
   legalNoticeContent:
     LEGAL_NOTICE_TEMPLATE,
+  privacyContent: PRIVACY_TEMPLATE,
+  offerCollectiveSchedule: "Mardi, 12h20 à 13h",
+  offerTechSchedule: "Vendredi, 12h20 à 13h",
+  offerIndividualSchedule: "Créneaux à fixer via WhatsApp",
   updatedAt: "",
 };
 
@@ -534,6 +565,11 @@ async function ensureLandingContentTableInner() {
     "cgvContent",
     "cguContent",
     "legalNoticeContent",
+    "privacyContent",
+    "offerCollectiveSchedule",
+    "offerTechSchedule",
+    "offerIndividualSchedule",
+    "dataFixesVersion",
     "heroImage1Url",
     "heroImage2Url",
     "collectiveOfferImageUrl",
@@ -773,6 +809,10 @@ type LandingRow = {
   cgvContent: string;
   cguContent: string;
   legalNoticeContent: string;
+  privacyContent: string;
+  offerCollectiveSchedule: string;
+  offerTechSchedule: string;
+  offerIndividualSchedule: string;
   updatedAt?: string;
 };
 
@@ -1255,6 +1295,12 @@ export async function getLandingContent(): Promise<LandingContent> {
     cgvContent: row.cgvContent || defaultLandingContent.cgvContent,
     cguContent: row.cguContent || defaultLandingContent.cguContent,
     legalNoticeContent: row.legalNoticeContent || defaultLandingContent.legalNoticeContent,
+    privacyContent: row.privacyContent || defaultLandingContent.privacyContent,
+    offerCollectiveSchedule:
+      row.offerCollectiveSchedule || defaultLandingContent.offerCollectiveSchedule,
+    offerTechSchedule: row.offerTechSchedule || defaultLandingContent.offerTechSchedule,
+    offerIndividualSchedule:
+      row.offerIndividualSchedule || defaultLandingContent.offerIndividualSchedule,
     updatedAt: row.updatedAt || "",
   };
 }
@@ -1342,6 +1388,10 @@ export async function updateLandingContentInDb(content: LandingContent) {
          cgvContent = ?,
          cguContent = ?,
          legalNoticeContent = ?,
+         privacyContent = ?,
+         offerCollectiveSchedule = ?,
+         offerTechSchedule = ?,
+         offerIndividualSchedule = ?,
          updatedAt = CURRENT_TIMESTAMP
      WHERE id = 1`,
     content.heroTitle,
@@ -1423,5 +1473,9 @@ export async function updateLandingContentInDb(content: LandingContent) {
     content.cgvContent,
     content.cguContent,
     content.legalNoticeContent,
+    content.privacyContent,
+    content.offerCollectiveSchedule,
+    content.offerTechSchedule,
+    content.offerIndividualSchedule,
   );
 }

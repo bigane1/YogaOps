@@ -20,6 +20,10 @@ export function buildWhatsAppUrl(rawPhone: string, message?: string): string {
   return `${base}?text=${encodeURIComponent(message)}`;
 }
 
+/** Réservation d'un cours individuel : WhatsApp de Basma (07 60 44 13 72). */
+export const INDIVIDUAL_WHATSAPP_URL =
+  "https://wa.me/33760441372?text=Bonjour%20Basma%2C%20je%20souhaite%20r%C3%A9server%20un%20cours%20individuel.";
+
 export function buildTelUrl(rawPhone: string): string {
   const digits = extractPhoneDigits(rawPhone);
   if (!digits) return "#";

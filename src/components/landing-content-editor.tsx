@@ -16,7 +16,13 @@ function BlockHeading({ children }: { children: React.ReactNode }) {
   );
 }
 
-export type ContentEditorPage = "accueil" | "a-propos" | "reserver" | "entreprise" | "ateliers";
+export type ContentEditorPage =
+  | "accueil"
+  | "a-propos"
+  | "reserver"
+  | "entreprise"
+  | "ateliers"
+  | "legal";
 
 type LandingContentEditorProps = {
   landing: LandingContent;
@@ -39,6 +45,7 @@ export function LandingContentEditor({ landing, page }: LandingContentEditorProp
       {page === "reserver" ? <ReserverBlocks landing={landing} /> : null}
       {page === "entreprise" ? <EntrepriseBlocks landing={landing} /> : null}
       {page === "ateliers" ? <AteliersBlocks landing={landing} /> : null}
+      {page === "legal" ? <LegalBlocks landing={landing} /> : null}
     </div>
   );
 }
@@ -152,60 +159,13 @@ function HomeSectionsBlocks({ landing }: { landing: LandingContent }) {
         <input name="formatTitle" defaultValue={landing.formatTitle} className={fieldMd} />
         <FieldLabel>Texte sous le titre (optionnel)</FieldLabel>
         <textarea name="formatText" defaultValue={landing.formatText} rows={2} className={fieldMd} />
-        <FieldLabel>Collectif — libelle carte</FieldLabel>
-        <input name="offerCollectiveLabel" defaultValue={landing.offerCollectiveLabel} className={fieldMd} />
-        <FieldLabel>Collectif — titre</FieldLabel>
-        <input name="offerCollectiveTitle" defaultValue={landing.offerCollectiveTitle} className={fieldMd} />
-        <FieldLabel>Collectif — description</FieldLabel>
-        <textarea
-          name="offerCollectiveDescription"
-          defaultValue={landing.offerCollectiveDescription}
-          rows={2}
-          className={fieldMd}
-        />
-        <FieldLabel>Collectif — infos (1 ligne = 1 pastille)</FieldLabel>
-        <textarea
-          name="offerCollectiveMeta"
-          defaultValue={landing.offerCollectiveMeta.join("\n")}
-          rows={4}
-          className={fieldMd}
-        />
-        <FieldLabel>Femmes Tech — libelle carte</FieldLabel>
-        <input name="offerTechLabel" defaultValue={landing.offerTechLabel} className={fieldMd} />
-        <FieldLabel>Femmes Tech — titre</FieldLabel>
-        <input name="offerTechTitle" defaultValue={landing.offerTechTitle} className={fieldMd} />
-        <FieldLabel>Femmes Tech — description</FieldLabel>
-        <textarea
-          name="offerTechDescription"
-          defaultValue={landing.offerTechDescription}
-          rows={2}
-          className={fieldMd}
-        />
-        <FieldLabel>Femmes Tech — infos (1 ligne = 1 pastille)</FieldLabel>
-        <textarea
-          name="offerTechMeta"
-          defaultValue={landing.offerTechMeta.join("\n")}
-          rows={4}
-          className={fieldMd}
-        />
-        <FieldLabel>Individuel — libelle carte</FieldLabel>
-        <input name="offerIndividualLabel" defaultValue={landing.offerIndividualLabel} className={fieldMd} />
-        <FieldLabel>Individuel — titre</FieldLabel>
-        <input name="offerIndividualTitle" defaultValue={landing.offerIndividualTitle} className={fieldMd} />
-        <FieldLabel>Individuel — description</FieldLabel>
-        <textarea
-          name="offerIndividualDescription"
-          defaultValue={landing.offerIndividualDescription}
-          rows={2}
-          className={fieldMd}
-        />
-        <FieldLabel>Individuel — infos (1 ligne = 1 pastille)</FieldLabel>
-        <textarea
-          name="offerIndividualMeta"
-          defaultValue={landing.offerIndividualMeta.join("\n")}
-          rows={3}
-          className={fieldMd}
-        />
+        <p className="text-sm text-[var(--muted)]">
+          Les trois cours (nom, public, horaires, durée, places, prix) se modifient dans{" "}
+          <a href="/admin/reserver" className="underline underline-offset-2">
+            Réserver une séance
+          </a>
+          . Ils sont repris ici automatiquement.
+        </p>
       </LandingBlockForm>
 
       <WhyBlock landing={landing} />
@@ -415,18 +375,64 @@ function FooterBlock({ landing }: { landing: LandingContent }) {
         <input name="tiktokUrl" defaultValue={landing.tiktokUrl} className={fieldMd} />
         <FieldLabel>URL LinkedIn</FieldLabel>
         <input name="linkedinUrl" defaultValue={landing.linkedinUrl} className={fieldMd} />
-        <FieldLabel>Contenu CGV</FieldLabel>
-        <textarea name="cgvContent" defaultValue={landing.cgvContent} rows={6} className={fieldMd} />
-        <FieldLabel>Contenu CGU</FieldLabel>
-        <textarea name="cguContent" defaultValue={landing.cguContent} rows={6} className={fieldMd} />
-        <FieldLabel>Mentions légales</FieldLabel>
-        <textarea
-          name="legalNoticeContent"
-          defaultValue={landing.legalNoticeContent}
-          rows={6}
-          className={fieldMd}
-        />
       </LandingBlockForm>
+  );
+}
+
+const LEGAL_TEXTS = [
+  {
+    blockId: "legalCgv",
+    title: "Conditions Générales de Vente (CGV)",
+    field: "cgvContent",
+    url: "/cgv",
+  },
+  {
+    blockId: "legalCgu",
+    title: "Conditions Générales d’Utilisation (CGU)",
+    field: "cguContent",
+    url: "/cgu",
+  },
+  {
+    blockId: "legalMentions",
+    title: "Mentions légales",
+    field: "legalNoticeContent",
+    url: "/mentions-legales",
+  },
+  {
+    blockId: "legalPrivacy",
+    title: "Politique de confidentialité",
+    field: "privacyContent",
+    url: "/politique-de-confidentialite",
+  },
+] as const;
+
+function LegalBlocks({ landing }: { landing: LandingContent }) {
+  return (
+    <>
+      {LEGAL_TEXTS.map((text) => (
+        <LandingBlockForm
+          key={text.blockId}
+          blockId={text.blockId}
+          title={text.title}
+          className="mt-8 grid gap-3"
+        >
+          <BlockHeading>{text.title}</BlockHeading>
+          <p className="text-sm text-[var(--muted)]">
+            Page publique :{" "}
+            <a href={text.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+              {text.url}
+            </a>
+            . Un retour à la ligne = un retour à la ligne sur la page.
+          </p>
+          <textarea
+            name={text.field}
+            defaultValue={landing[text.field]}
+            rows={18}
+            className={fieldMd}
+          />
+        </LandingBlockForm>
+      ))}
+    </>
   );
 }
 

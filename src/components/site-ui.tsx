@@ -30,6 +30,7 @@ export function OfferCard({
   imageUrl,
   imageAlt,
   selected = false,
+  external = false,
 }: {
   label: string;
   title: string;
@@ -44,6 +45,8 @@ export function OfferCard({
   imageUrl?: string;
   imageAlt?: string;
   selected?: boolean;
+  /** Lien externe (ex. WhatsApp) : ouvert dans un nouvel onglet. */
+  external?: boolean;
 }) {
   const btnClass =
     variant === "primary"
@@ -90,6 +93,18 @@ export function OfferCard({
   );
 
   if (!cta) {
+    if (external) {
+      return (
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer noopener"
+          className={`${shellClass} text-inherit no-underline`}
+        >
+          {inner}
+        </a>
+      );
+    }
     return (
       <Link href={href} className={`${shellClass} text-inherit no-underline`}>
         {inner}

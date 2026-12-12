@@ -5,7 +5,8 @@ import { MemberCreditStatus } from "@/generated/prisma/enums";
 import { SiteNav } from "@/components/site-nav";
 import { MemberSubnav } from "@/components/member-subnav";
 import { buyCreditPack, grantCreditPackLocalDev } from "@/app/member-actions";
-import { eligibilityLabel } from "@/lib/credits";
+import { CgvCheckbox, WithdrawalCheckbox } from "@/components/consent-checkboxes";
+import { eligibilityLabel, packValidityLabel } from "@/lib/credits";
 import { getCurrentMember } from "@/lib/member-auth";
 import { prisma } from "@/lib/prisma";
 import { fulfillPaidCheckoutSession } from "@/lib/stripe-fulfill";
@@ -33,7 +34,7 @@ export default async function CartesPage({ searchParams }: Props) {
 
   const [packs, myCards] = await Promise.all([
     prisma.creditPack.findMany({
-      where: { isActive: true },
+      where: { isActive: true, isSystem: false },
       orderBy: [{ creditCount: "asc" }, { priceEur: "asc" }],
     }),
     prisma.memberCreditCard.findMany({
@@ -52,7 +53,7 @@ export default async function CartesPage({ searchParams }: Props) {
       <main className="mx-auto w-full max-w-3xl px-5 py-10 md:px-8">
         <h1 className="font-display text-3xl font-medium tracking-tight">Mes cartes</h1>
         <p className="mt-2 text-[var(--muted)]">
-          1 crédit = 1 séance. Chaque carte est valable 1 an à l&apos;achat.
+          1 crédit = 1 séance. Chaque carte est valable à partir de sa date d&apos;achat, pour la durée indiquée.
         </p>
         <MemberSubnav />
 
@@ -85,6 +86,15 @@ export default async function CartesPage({ searchParams }: Props) {
             Impossible de démarrer le paiement. En local, utilisez « Obtenir sans paiement ».
           </p>
         ) : null}
+        {params.error === "consent" ? (
+          <p
+            role="alert"
+            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+          >
+            Pour acheter une carte, vous devez cocher les deux cases (CGV et utilisation immédiate des
+            crédits).
+          </p>
+        ) : null}
         {params.error === "pack" ? (
           <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
             Cette carte n&apos;est plus disponible.
@@ -107,23 +117,26 @@ export default async function CartesPage({ searchParams }: Props) {
                     {pack.creditCount} crédit{pack.creditCount > 1 ? "s" : ""} ·{" "}
                     {eligibilityLabel(pack.eligibility)}
                   </p>
+                  <p className="mt-1 text-sm text-[var(--muted)]">
+                    Valable {packValidityLabel(pack)} à partir de l&apos;achat
+                  </p>
                   {pack.description ? (
                     <p className="mt-2 text-sm text-[var(--muted)]">{pack.description}</p>
                   ) : null}
-                  <div className="mt-auto space-y-2 pt-4">
-                    {isLocal ? (
-                      <form action={grantCreditPackLocalDev}>
-                        <input type="hidden" name="packId" value={pack.id} />
+                  <div className="mt-auto pt-4">
+                    <form action={buyCreditPack} className="space-y-2">
+                      <input type="hidden" name="packId" value={pack.id} />
+                      <CgvCheckbox />
+                      <WithdrawalCheckbox />
+                      {isLocal ? (
                         <button
                           type="submit"
+                          formAction={grantCreditPackLocalDev}
                           className="brand-btn w-full rounded-lg px-4 py-2.5 text-sm"
                         >
                           Obtenir sans paiement (local)
                         </button>
-                      </form>
-                    ) : null}
-                    <form action={buyCreditPack}>
-                      <input type="hidden" name="packId" value={pack.id} />
+                      ) : null}
                       <button
                         type="submit"
                         className={`w-full rounded-lg px-4 py-2.5 text-sm ${
@@ -162,7 +175,9 @@ export default async function CartesPage({ searchParams }: Props) {
                     <div>
                       <p className="font-medium">{card.pack.name}</p>
                       <p className="text-[var(--muted)]">
-                        {card.remainingCredits}/{card.totalCredits} crédits · expire le{" "}
+                        {card.remainingCredits}/{card.totalCredits} crédit
+                        {card.totalCredits > 1 ? "s" : ""} ·{" "}
+                        {card.source === "cancellation" ? "à utiliser avant le" : "expire le"}{" "}
                         {card.expiresAt.toLocaleDateString("fr-FR", {
                           timeZone: "Europe/Paris",
                         })}

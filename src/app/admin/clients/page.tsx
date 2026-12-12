@@ -6,12 +6,19 @@ import { MemberCreditStatus } from "@/generated/prisma/enums";
 import { SiteNav } from "@/components/site-nav";
 import { AdminSubnav } from "@/components/admin-subnav";
 import { adminLogin } from "@/app/actions";
+import { refundCreditCardPurchase } from "@/app/member-actions";
+import { RefundNotice } from "@/components/refund-notice";
 import { memberDisplayName } from "@/lib/member-auth";
 import { prisma } from "@/lib/prisma";
 
 const field = "brand-field rounded-md px-3 py-2 text-sm";
 
-export default async function AdminClientsPage() {
+export default async function AdminClientsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ refund?: string }>;
+}) {
+  const params = await searchParams;
   const isLogged = (await cookies()).get("yogaops_admin")?.value === "1";
   if (!isLogged) {
     return (
@@ -47,6 +54,7 @@ export default async function AdminClientsPage() {
           status: MemberCreditStatus.active,
           remainingCredits: { gt: 0 },
           expiresAt: { gte: now },
+          refundedAt: null,
         },
         include: { pack: true },
       },
@@ -65,6 +73,7 @@ export default async function AdminClientsPage() {
           Membres inscrits, crédits restants et nombre de réservations.
         </p>
         <AdminSubnav />
+        <RefundNotice code={params.refund} />
 
         <section className="brand-card mt-8 overflow-x-auto rounded-xl p-4 md:p-6">
           {members.length === 0 ? (
@@ -102,6 +111,32 @@ export default async function AdminClientsPage() {
                             {m.creditCards.map((c) => (
                               <li key={c.id}>
                                 {c.pack.name}: {c.remainingCredits}
+                                {c.source === "purchase" &&
+                                c.stripeSessionId &&
+                                !c.stripeSessionId.startsWith("local_dev_") ? (
+                                  <span className="ml-2 inline-flex gap-1">
+                                    <form action={refundCreditCardPurchase} className="inline">
+                                      <input type="hidden" name="cardId" value={c.id} />
+                                      <input type="hidden" name="mode" value="withdrawal" />
+                                      <button
+                                        type="submit"
+                                        className="rounded border border-[var(--border-soft)] bg-white px-2 py-0.5 hover:bg-[var(--beige)]"
+                                      >
+                                        Rétractation (14 j)
+                                      </button>
+                                    </form>
+                                    <form action={refundCreditCardPurchase} className="inline">
+                                      <input type="hidden" name="cardId" value={c.id} />
+                                      <input type="hidden" name="mode" value="full" />
+                                      <button
+                                        type="submit"
+                                        className="rounded border border-red-300 bg-red-50 px-2 py-0.5 text-red-800 hover:bg-red-100"
+                                      >
+                                        Rembourser en totalité
+                                      </button>
+                                    </form>
+                                  </span>
+                                ) : null}
                               </li>
                             ))}
                           </ul>

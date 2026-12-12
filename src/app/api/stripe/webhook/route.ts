@@ -1,9 +1,9 @@
 import Stripe from "stripe";
 import { BookingStatus, PaymentMethod, SubscriptionStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
-import { resolveOrCreateSharedZoomLink } from "@/lib/booking-zoom";
 import { getStripeClient } from "@/lib/stripe";
-import { sendBookingConfirmationEmail } from "@/lib/mail";
+import { activateCreditPackFromStripe } from "@/lib/credit-purchase";
+import { finalizePaidBooking, paymentIntentIdOf } from "@/lib/payments";
 import { autoBookSubscriptionSlots, cancelFutureBookings } from "@/app/actions";
 
 function addMonths(date: Date, months: number): Date {
@@ -43,54 +43,18 @@ export async function POST(req: Request) {
     const memberId = session.metadata?.memberId;
 
     if (creditPackType === "credit_pack" && packId && memberId) {
-      const { activateCreditPackFromStripe } = await import("@/app/member-actions");
       await activateCreditPackFromStripe({
         packId,
         memberId,
         stripeSessionId: session.id,
+        payment: {
+          amountEur: typeof session.amount_total === "number" ? session.amount_total / 100 : null,
+          paymentIntentId: paymentIntentIdOf(session),
+        },
       });
     } else if (bookingId) {
-      // Paiement séance unique → confirmer la réservation
-      await prisma.$transaction(async (tx) => {
-        const booking = await tx.booking.findUnique({
-          where: { id: bookingId },
-          include: { slot: { include: { course: true } } },
-        });
-        if (!booking) return;
-        if (booking.status === BookingStatus.confirmed) return;
-
-        const zoomLink = await resolveOrCreateSharedZoomLink(tx, {
-          bookingId,
-          slotId: booking.slotId,
-          courseTitle: booking.slot.course.title,
-          slotStartsAt: booking.slot.startsAt,
-          durationMin: booking.slot.course.durationMin,
-          location: booking.slot.course.location,
-          bookingZoomLink: booking.zoomLink,
-        });
-
-        await tx.booking.update({
-          where: { id: bookingId },
-          data: { status: BookingStatus.confirmed, zoomLink: zoomLink ?? undefined },
-        });
-      });
-
-      const updatedBooking = await prisma.booking.findUnique({
-        where: { id: bookingId },
-        include: { slot: { include: { course: true } } },
-      });
-
-      if (updatedBooking) {
-        await sendBookingConfirmationEmail({
-          bookingId: updatedBooking.id,
-          customerName: updatedBooking.customerName,
-          customerEmail: updatedBooking.customerEmail,
-          courseTitle: updatedBooking.slot.course.title,
-          startsAt: updatedBooking.slot.startsAt,
-          zoomLink: updatedBooking.zoomLink,
-          priceEur: updatedBooking.slot.course.priceEur,
-        });
-      }
+      // Paiement séance unique → confirmer la réservation (mail de confirmation + reçu une seule fois)
+      await finalizePaidBooking(session);
     } else if (subscriptionId) {
       // Paiement unique abonnement → activer puis auto-réserver les créneaux fixes
       let alreadyActive = false;
