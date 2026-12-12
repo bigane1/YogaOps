@@ -8,6 +8,7 @@ import { getStripeClient } from "@/lib/stripe";
 import { eligibilityLabel, packValidityLabel } from "@/lib/credits";
 import { WITHDRAWAL_DAYS } from "@/lib/booking-policy";
 import { cancelBookingWithPolicy } from "@/lib/booking-cancellation";
+import { adminError, adminOk, type AdminResult } from "@/lib/admin-result";
 import { getCurrentCgvVersion, isChecked, recordConsent } from "@/lib/legal-consent";
 import { activateCreditPackFromStripe } from "@/lib/credit-purchase";
 import { sendRefundEmail } from "@/lib/mail";
@@ -160,70 +161,90 @@ function parseValidityMonths(value: FormDataEntryValue | null): number {
   return Math.max(0, Math.floor(Number(value ?? 0)) || 0);
 }
 
-export async function createCreditPack(formData: FormData) {
-  if (!(await requireAdminPin())) return;
+export async function createCreditPack(formData: FormData): Promise<AdminResult> {
+  if (!(await requireAdminPin())) return adminError("Session expirée. Reconnectez-vous au backoffice.");
 
   const eligibility = parseEligibility(formData.get("eligibility"));
+  const name = toText(formData.get("name"));
+  if (!name) return adminError("Le nom de la carte est obligatoire.");
 
-  await prisma.creditPack.create({
-    data: {
-      name: toText(formData.get("name")) || "Carte de crédits",
-      description: toText(formData.get("description")),
-      creditCount: Math.max(1, Number(formData.get("creditCount") ?? 5)),
-      priceEur: Math.max(1, Number(formData.get("priceEur") ?? 50)),
-      validityDays: Math.max(1, Number(formData.get("validityDays") ?? 365)),
-      validityMonths: parseValidityMonths(formData.get("validityMonths")),
-      eligibility,
-      isActive: true,
-    },
-  });
-
-  revalidateMemberPaths();
-  redirect("/admin/cartes");
-}
-
-export async function updateCreditPack(formData: FormData) {
-  if (!(await requireAdminPin())) return;
-  const id = toText(formData.get("id"));
-  if (!id) return;
-
-  const eligibility = parseEligibility(formData.get("eligibility"));
-
-  await prisma.creditPack.update({
-    where: { id },
-    data: {
-      name: toText(formData.get("name")),
-      description: toText(formData.get("description")),
-      creditCount: Math.max(1, Number(formData.get("creditCount") ?? 1)),
-      priceEur: Math.max(1, Number(formData.get("priceEur") ?? 1)),
-      validityDays: Math.max(1, Number(formData.get("validityDays") ?? 365)),
-      validityMonths: parseValidityMonths(formData.get("validityMonths")),
-      eligibility,
-      isActive: formData.getAll("isActive").includes("1"),
-    },
-  });
-
-  revalidateMemberPaths();
-  redirect("/admin/cartes");
-}
-
-export async function deleteCreditPack(formData: FormData) {
-  if (!(await requireAdminPin())) return;
-  const id = toText(formData.get("id"));
-  if (!id) return;
-
-  // Une carte déjà achetée par une cliente ne peut pas disparaître : on garde l'historique
-  // et on propose de la désactiver (elle n'est alors plus vendue).
-  const purchasedCount = await prisma.memberCreditCard.count({ where: { packId: id } });
-  if (purchasedCount > 0) {
-    redirect(`/admin/cartes?error=pack_in_use&count=${purchasedCount}`);
+  try {
+    await prisma.creditPack.create({
+      data: {
+        name,
+        description: toText(formData.get("description")),
+        creditCount: Math.max(1, Number(formData.get("creditCount") ?? 5)),
+        priceEur: Math.max(1, Number(formData.get("priceEur") ?? 50)),
+        validityDays: Math.max(1, Number(formData.get("validityDays") ?? 365)),
+        validityMonths: parseValidityMonths(formData.get("validityMonths")),
+        eligibility,
+        isActive: true,
+      },
+    });
+  } catch (error) {
+    console.error("[createCreditPack]", error);
+    return adminError("La carte n'a pas pu être créée. Vérifiez les valeurs et réessayez.");
   }
 
-  await prisma.creditPack.deleteMany({ where: { id } });
   revalidateMemberPaths();
-  redirect("/admin/cartes?deleted=1");
+  return adminOk("Carte créée.");
 }
 
+export async function updateCreditPack(formData: FormData): Promise<AdminResult> {
+  if (!(await requireAdminPin())) return adminError("Session expirée. Reconnectez-vous au backoffice.");
+  const id = toText(formData.get("id"));
+  if (!id) return adminError("Carte introuvable.");
+
+  const eligibility = parseEligibility(formData.get("eligibility"));
+  const name = toText(formData.get("name"));
+  if (!name) return adminError("Le nom de la carte est obligatoire.");
+
+  try {
+    await prisma.creditPack.update({
+      where: { id },
+      data: {
+        name,
+        description: toText(formData.get("description")),
+        creditCount: Math.max(1, Number(formData.get("creditCount") ?? 1)),
+        priceEur: Math.max(1, Number(formData.get("priceEur") ?? 1)),
+        validityDays: Math.max(1, Number(formData.get("validityDays") ?? 365)),
+        validityMonths: parseValidityMonths(formData.get("validityMonths")),
+        eligibility,
+        isActive: formData.getAll("isActive").includes("1"),
+      },
+    });
+  } catch (error) {
+    console.error("[updateCreditPack]", error);
+    return adminError("La modification n'a pas pu être enregistrée. Réessayez.");
+  }
+
+  revalidateMemberPaths();
+  return adminOk("Modification enregistrée.");
+}
+
+export async function deleteCreditPack(formData: FormData): Promise<AdminResult> {
+  if (!(await requireAdminPin())) return adminError("Session expirée. Reconnectez-vous au backoffice.");
+  const id = toText(formData.get("id"));
+  if (!id) return adminError("Carte introuvable.");
+
+  try {
+    // Une carte déjà achetée par une cliente ne peut pas disparaître : on garde l'historique
+    // et on propose de la désactiver (elle n'est alors plus vendue).
+    const purchasedCount = await prisma.memberCreditCard.count({ where: { packId: id } });
+    if (purchasedCount > 0) {
+      return adminError(
+        `Suppression impossible : cette carte a déjà été achetée (${purchasedCount} fois). Décochez « Active » puis enregistrez pour ne plus la proposer à la vente.`,
+      );
+    }
+    await prisma.creditPack.deleteMany({ where: { id } });
+  } catch (error) {
+    console.error("[deleteCreditPack]", error);
+    return adminError("La carte n'a pas pu être supprimée. Réessayez.");
+  }
+
+  revalidateMemberPaths();
+  return adminOk("Carte supprimée.");
+}
 /** Vérifie les cases à cocher d'un achat de carte et conserve la preuve d'acceptation. */
 async function requirePackConsents(
   formData: FormData,

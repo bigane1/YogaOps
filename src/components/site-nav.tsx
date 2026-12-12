@@ -13,7 +13,7 @@ type NavLink = {
 
 const links: NavLink[] = [
   { href: "/accueil", label: "Accueil" },
-  { href: "/reserver-une-seance", label: "Réserver une séance" },
+  { href: "/reserver-une-seance", label: "Réserver" },
   { href: "/entreprise", label: "Entreprise" },
   { href: "/ateliers", label: "Ateliers" },
   { href: "/blog", label: "Blog" },

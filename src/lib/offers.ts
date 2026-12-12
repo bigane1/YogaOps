@@ -9,7 +9,7 @@ import {
 } from "@/lib/reserver-config";
 
 /**
- * Les trois cours proposés (collectif du mardi, collectif du vendredi Femmes Tech, individuel).
+ * Les trois cours proposés (collectif du mardi, collectif du vendredi, individuel).
  * SOURCE UNIQUE pour l'accueil, la page Réserver et la page Tarifs :
  * - nom, public, horaires, description, image → contenu du site (admin « Réserver une séance ») ;
  * - durée, places, prix → cours correspondant (admin « Cours »), le même que celui réservé.

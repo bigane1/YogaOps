@@ -1,6 +1,11 @@
 import { CourseType, CreditEligibility, LocationType } from "@/generated/prisma/enums";
 import { seedBlogIfMissing } from "@/lib/blog";
-import { ensureLandingContentTable, getLandingContent, seedLandingContentIfMissing } from "@/lib/landing-content";
+import {
+  defaultLandingContent,
+  ensureLandingContentTable,
+  getLandingContent,
+  seedLandingContentIfMissing,
+} from "@/lib/landing-content";
 import { prisma } from "@/lib/prisma";
 import { matchCourseBookingGroup } from "@/lib/reserver-config";
 import {
@@ -83,7 +88,7 @@ async function createDefaultBookableCourses() {
   });
   const techWomen = await prisma.course.create({
     data: {
-      title: "Cours collectif du vendredi : Femmes Tech",
+      title: "Cours collectif du vendredi",
       description: landing.offerTechDescription,
       type: CourseType.collectif,
       location: LocationType.en_ligne,
@@ -194,7 +199,7 @@ const TARIF_CREDIT_PACKS = [
   },
 ] as const;
 
-const DATA_FIXES_VERSION = "2026-12-credit-policy";
+const DATA_FIXES_VERSION = "2026-12-friday-course";
 
 /**
  * Corrections de données exécutées une seule fois (marqueur en base) :
@@ -254,6 +259,37 @@ async function runOneTimeDataFixes() {
         isActive: true,
       })),
     });
+  }
+
+  // 3. Cours du vendredi : un seul cours, « Cours collectif du vendredi » (plus de « Femmes Tech »
+  //    comme cours à réserver). Le classement se fait sur « vendredi » dans le titre.
+  await prisma.$executeRawUnsafe(
+    "UPDATE LandingContent SET reserverTechWomenMatch = ? WHERE id = 1 AND lower(trim(reserverTechWomenMatch)) IN ('femmes tech', 'femmes-tech', 'yoga femmes tech', '')",
+    "vendredi",
+  );
+  await prisma.$executeRawUnsafe(
+    "UPDATE LandingContent SET techWomenCtaLabel = ? WHERE id = 1 AND techWomenCtaLabel LIKE 'Rejoindre la session%'",
+    defaultLandingContent.techWomenCtaLabel,
+  );
+  await prisma.$executeRawUnsafe(
+    "UPDATE LandingContent SET offerTechLabel = ? WHERE id = 1 AND offerTechLabel LIKE '%Femmes Tech%'",
+    defaultLandingContent.offerTechLabel,
+  );
+  // Coordonnées affichées sur Contact et dans le pied de page.
+  await prisma.$executeRawUnsafe(
+    "UPDATE LandingContent SET footerEmail = ?, footerPhone = ?, footerAddress = ? WHERE id = 1",
+    "basma@yogaops.fr",
+    "07 60 44 13 72",
+    "Carrières-sous-Poissy",
+  );
+  const fridayCourses = await prisma.course.findMany({
+    where: { title: { contains: "vendredi" }, isWorkshop: false },
+  });
+  for (const course of fridayCourses) {
+    const cleaned = course.title.replace(/\s*:\s*femmes tech\s*$/i, "").trim();
+    if (cleaned && cleaned !== course.title) {
+      await prisma.course.update({ where: { id: course.id }, data: { title: cleaned } });
+    }
   }
 
   await prisma.$executeRawUnsafe(

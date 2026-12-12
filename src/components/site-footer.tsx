@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { stripContactLabel } from "@/lib/contact-links";
 import { getLandingContent } from "@/lib/landing-content";
 
 export async function SiteFooter() {
@@ -7,46 +8,25 @@ export async function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-[var(--border-soft)] bg-[var(--beige)]">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 py-10 text-sm md:px-8">
-        <div className="grid gap-8 md:grid-cols-3">
-          <div>
+        <div className="grid gap-8 md:grid-cols-2">
+          <div className="space-y-1">
             <p className="font-display text-base font-medium">YogaOps</p>
-            <p className="mt-2 text-[var(--muted)]">
-              Yoga doux pour femmes actives du digital et de la tech.
-            </p>
+            <p className="text-[var(--muted)]">{stripContactLabel(landing.footerAddress)}</p>
+            <p className="text-[var(--muted)]">{stripContactLabel(landing.footerPhone)}</p>
+            <p className="text-[var(--muted)]">{stripContactLabel(landing.footerEmail)}</p>
           </div>
-          <div className="space-y-1 text-[var(--muted)]">
-            <p>{landing.footerAddress}</p>
-            <p>{landing.footerPhone}</p>
-            <p>{landing.footerEmail}</p>
-          </div>
-          <div className="flex flex-wrap gap-4">
-            <Link href="/mentions-legales" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              Mentions légales
-            </Link>
-            <Link href="/cgv" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              CGV
-            </Link>
-            <Link href="/cgu" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              CGU
-            </Link>
-            <Link
-              href="/politique-de-confidentialite"
-              className="text-[var(--muted)] hover:text-[var(--foreground)]"
-            >
-              Politique de confidentialité
-            </Link>
-            <Link href="/tarifs" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              Tarifs
+          <div className="flex flex-col gap-1">
+            <Link href="/compte" className="text-[var(--muted)] hover:text-[var(--foreground)]">
+              Mon compte
             </Link>
             <Link href="/compte/cartes" className="text-[var(--muted)] hover:text-[var(--foreground)]">
               Cartes de crédits
             </Link>
-            <Link href="/compte" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              Mon compte
+            <Link href="/tarifs" className="text-[var(--muted)] hover:text-[var(--foreground)]">
+              Tarifs
             </Link>
           </div>
-        </div>
-        <div className="flex items-center gap-3 border-t border-[var(--border-soft)] pt-6">
+        </div>        <div className="flex items-center gap-3 border-t border-[var(--border-soft)] pt-6">
           <a
             href={landing.instagramUrl}
             target="_blank"
@@ -90,7 +70,29 @@ export async function SiteFooter() {
             </svg>
           </a>
         </div>
-      </div>
+        <nav
+          aria-label="Informations légales"
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-[var(--border-soft)] pt-6 text-xs text-[var(--muted)]"
+        >
+          <Link href="/mentions-legales" className="underline underline-offset-2 hover:text-[var(--foreground)]">
+            Mentions légales
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/cgv" className="underline underline-offset-2 hover:text-[var(--foreground)]">
+            CGV
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/cgu" className="underline underline-offset-2 hover:text-[var(--foreground)]">
+            CGU
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link
+            href="/politique-de-confidentialite"
+            className="underline underline-offset-2 hover:text-[var(--foreground)]"
+          >
+            Politique de confidentialité
+          </Link>
+        </nav>      </div>
     </footer>
   );
 }

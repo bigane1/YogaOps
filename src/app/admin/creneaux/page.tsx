@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { SiteNav } from "@/components/site-nav";
+import { AdminForm } from "@/components/admin-form";
 import { AdminSubnav } from "@/components/admin-subnav";
 import {
   adminLogin,
@@ -165,7 +166,7 @@ export default async function AdminCreneauxPage({ searchParams }: Props) {
             <h2 className="text-xl font-medium" style={{ color: "var(--brand)" }}>
               Ajouter un créneau
             </h2>
-            <form action={createSlot} className="mt-3 grid gap-2">
+            <AdminForm action={createSlot} resetOnSuccess className="mt-3 grid gap-2">
               <select name="courseId" className={fieldMd} required>
                 {slotCourses.length === 0 ? (
                   <option value="">Aucun cours disponible</option>
@@ -193,7 +194,7 @@ export default async function AdminCreneauxPage({ searchParams }: Props) {
               >
                 Ajouter
               </button>
-            </form>
+            </AdminForm>
           </section>
 
           <section className="brand-card rounded-xl p-6">
@@ -203,7 +204,7 @@ export default async function AdminCreneauxPage({ searchParams }: Props) {
             <p className="mt-1 text-sm text-[var(--muted)]">
               Même jour et heure, chaque semaine. Les doublons sont ignorés.
             </p>
-            <form action={createWeeklySlots} className="mt-3 grid gap-2">
+            <AdminForm action={createWeeklySlots} resetOnSuccess className="mt-3 grid gap-2">
               <select name="courseId" className={fieldMd} required>
                 {slotCourses.length === 0 ? (
                   <option value="">Aucun cours disponible</option>
@@ -242,7 +243,7 @@ export default async function AdminCreneauxPage({ searchParams }: Props) {
               >
                 Créer la série
               </button>
-            </form>
+            </AdminForm>
           </section>
         </div>
 
@@ -422,7 +423,7 @@ function SlotEditor({
       </div>
 
       {locked ? (
-        <form action={updateSlot} className="grid gap-2 sm:grid-cols-[1fr_auto]">
+        <AdminForm action={updateSlot} className="grid gap-2 sm:grid-cols-[1fr_auto]">
           <input type="hidden" name="id" value={slot.id} />
           <input
             name="zoomLink"
@@ -434,10 +435,10 @@ function SlotEditor({
           <button type="submit" className="brand-btn-secondary brand-btn-sm rounded px-3 py-1">
             Zoom
           </button>
-        </form>
+        </AdminForm>
       ) : (
         <>
-          <form
+          <AdminForm
             action={updateSlot}
             className={`grid gap-2 ${compact ? "grid-cols-1" : "sm:grid-cols-4"}`}
           >
@@ -467,8 +468,8 @@ function SlotEditor({
             <button type="submit" className="brand-btn brand-btn-sm rounded px-3 py-1 text-white">
               Modifier
             </button>
-          </form>
-          <form action={deleteSlot} className="mt-2">
+          </AdminForm>
+          <AdminForm action={deleteSlot} confirmMessage="Confirmer la suppression ?" className="mt-2">
             <input type="hidden" name="id" value={slot.id} />
             <button
               type="submit"
@@ -476,7 +477,7 @@ function SlotEditor({
             >
               Supprimer
             </button>
-          </form>
+          </AdminForm>
         </>
       )}
     </div>

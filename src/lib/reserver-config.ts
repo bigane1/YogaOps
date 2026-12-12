@@ -37,7 +37,7 @@ const WEEKDAY_MAP: Record<string, number> = {
  */
 export const RESERVER_HORIZON_DAYS = 120;
 
-/** Collectif = mardi, Femmes Tech = vendredi. Individuel = contact, pas de calendrier. */
+/** Collectif = mardi, « techWomen » = cours collectif du vendredi. Individuel = WhatsApp, pas de calendrier. */
 export const DEFAULT_RESERVER_WEEKDAYS: Record<ReserverBookingGroup, string[]> = {
   collective: ["mardi"],
   techWomen: ["vendredi"],
@@ -101,8 +101,10 @@ export function matchCourseBookingGroup(
   techWomenMatch: string,
 ): ReserverBookingGroup {
   if (course.type === "individuel") return "individual";
+  // Cours du vendredi : reconnu par le mot-clé réglé dans l'admin, ou par « vendredi » dans le titre.
+  const title = course.title.toLowerCase();
   const keyword = techWomenMatch.trim().toLowerCase();
-  if (keyword && course.title.toLowerCase().includes(keyword)) return "techWomen";
+  if ((keyword && title.includes(keyword)) || title.includes("vendredi")) return "techWomen";
   return "collective";
 }
 
@@ -119,7 +121,7 @@ export function formatSlotCourseLabel(
   const locationLabel = course.location === "presentiel" ? "présentiel" : "en ligne";
   const groupLabels: Record<ReserverBookingGroup, string> = {
     collective: "Collectif",
-    techWomen: "Femmes Tech",
+    techWomen: "Vendredi",
     individual: "Individuel",
   };
   return `${course.title} — ${groupLabels[group]} · ${locationLabel}`;

@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { cookies } from "next/headers";
 import { SiteNav } from "@/components/site-nav";
+import { AdminForm } from "@/components/admin-form";
 import { AdminSubnav } from "@/components/admin-subnav";
 import { adminLogin } from "@/app/actions";
 import {
@@ -14,12 +15,7 @@ import { prisma } from "@/lib/prisma";
 
 const field = "brand-field rounded-md px-3 py-2 text-sm";
 
-type Props = {
-  searchParams: Promise<{ error?: string; count?: string; deleted?: string }>;
-};
-
-export default async function AdminCartesPage({ searchParams }: Props) {
-  const params = await searchParams;
+export default async function AdminCartesPage() {
   const isLogged = (await cookies()).get("yogaops_admin")?.value === "1";
   if (!isLogged) {
     return (
@@ -68,7 +64,7 @@ export default async function AdminCartesPage({ searchParams }: Props) {
           <h2 className="text-xl font-medium" style={{ color: "var(--brand)" }}>
             Nouvelle carte
           </h2>
-          <form action={createCreditPack} className="mt-4 grid gap-3 sm:grid-cols-2">
+          <AdminForm action={createCreditPack} resetOnSuccess className="mt-4 grid gap-3 sm:grid-cols-2">
             <input name="name" required placeholder="Nom (ex: Carte 5 séances)" className={field} />
             <input
               name="description"
@@ -121,29 +117,20 @@ export default async function AdminCartesPage({ searchParams }: Props) {
             <button type="submit" className="brand-btn brand-btn-sm w-fit rounded-lg px-4 py-2 sm:col-span-2">
               Créer la carte
             </button>
-          </form>
+          </AdminForm>
         </section>
 
         <section className="brand-card mt-6 rounded-xl p-6">
           <h2 className="text-xl font-medium" style={{ color: "var(--brand)" }}>
             Cartes existantes
           </h2>
-          {params.deleted === "1" ? (
-            <p className="brand-alert mt-3 rounded-lg p-3 text-sm">La carte a été supprimée.</p>
-          ) : null}
-          {params.error === "pack_in_use" ? (
-            <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-              Suppression impossible : cette carte a déjà été achetée ({params.count ?? "plusieurs"}{" "}
-              fois). Décochez « Active » puis enregistrez pour ne plus la proposer à la vente.
-            </p>
-          ) : null}
           {packs.length === 0 ? (
             <p className="mt-3 text-sm text-[var(--muted)]">Aucune carte pour l&apos;instant.</p>
           ) : (
             <ul className="mt-4 space-y-4">
               {packs.map((pack) => (
                 <li key={pack.id} className="brand-list-item p-3">
-                  <form action={updateCreditPack} className="grid gap-2 sm:grid-cols-3">
+                  <AdminForm action={updateCreditPack} className="grid gap-2 sm:grid-cols-3">
                     <input type="hidden" name="id" value={pack.id} />
                     <input name="name" defaultValue={pack.name} className={field} />
                     <input
@@ -198,8 +185,8 @@ export default async function AdminCartesPage({ searchParams }: Props) {
                     <button type="submit" className="brand-btn brand-btn-sm rounded px-3 py-1">
                       Enregistrer
                     </button>
-                  </form>
-                  <form action={deleteCreditPack} className="mt-2">
+                  </AdminForm>
+                  <AdminForm action={deleteCreditPack} confirmMessage="Confirmer la suppression ?" className="mt-2">
                     <input type="hidden" name="id" value={pack.id} />
                     <button
                       type="submit"
@@ -207,7 +194,7 @@ export default async function AdminCartesPage({ searchParams }: Props) {
                     >
                       Supprimer
                     </button>
-                  </form>
+                  </AdminForm>
                 </li>
               ))}
             </ul>

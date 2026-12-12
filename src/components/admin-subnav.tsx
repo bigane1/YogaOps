@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { adminLogout } from "@/app/actions";
+import { AdminToaster } from "@/components/admin-form";
 
 const contentItems = [
   { href: "/admin/accueil", label: "Accueil" },
@@ -64,6 +65,7 @@ export function AdminSubnav() {
 
   return (
     <div className="mt-6 grid gap-5">
+      <AdminToaster />
       <div>
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Pages</p>
         <NavLinks items={contentItems} pathname={pathname} label="Pages du site" />

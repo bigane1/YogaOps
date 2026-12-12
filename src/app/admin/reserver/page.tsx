@@ -14,15 +14,15 @@ const OFFER_ERRORS: Record<string, string> = {
   missing: "Le nom du cours, le public et le titre de la carte sont obligatoires.",
   values: "La durée et les places doivent être d'au moins 1, et le prix ne peut pas être négatif.",
   keyword:
-    "Le nom du cours Femmes Tech doit contenir le mot-clé « {keyword} » (réglage plus bas) pour rester classé dans ce cours.",
+    "Le nom du cours du vendredi doit contenir « vendredi » (ou le mot-clé « {keyword} » réglé plus bas) pour rester classé dans ce cours.",
   keyword_collective:
-    "Le nom du cours collectif ne doit pas contenir le mot-clé Femmes Tech (sinon il serait classé dans l'autre cours).",
+    "Le nom du cours collectif du mardi ne doit pas contenir « vendredi » (sinon il serait classé dans le cours du vendredi).",
   save: "Impossible d'enregistrer. Réessayez dans un instant.",
 };
 
 const GROUP_TITLES: Record<string, string> = {
   collective: "Cours collectif du mardi",
-  techWomen: "Cours collectif du vendredi : Femmes Tech",
+  techWomen: "Cours collectif du vendredi",
   individual: "Cours individuel",
 };
 

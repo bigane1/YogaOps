@@ -24,6 +24,11 @@ export function buildWhatsAppUrl(rawPhone: string, message?: string): string {
 export const INDIVIDUAL_WHATSAPP_URL =
   "https://wa.me/33760441372?text=Bonjour%20Basma%2C%20je%20souhaite%20r%C3%A9server%20un%20cours%20individuel.";
 
+/** Retire l'ancien préfixe (« Adresse : », « Téléphone : », « Email : ») des coordonnées enregistrées. */
+export function stripContactLabel(value: string): string {
+  return value.replace(/^\s*(adresse|t[ée]l[ée]phone|e-?mail)\s*:\s*/i, "").trim();
+}
+
 export function buildTelUrl(rawPhone: string): string {
   const digits = extractPhoneDigits(rawPhone);
   if (!digits) return "#";

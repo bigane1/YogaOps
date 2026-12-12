@@ -32,13 +32,15 @@ type LandingContentEditorProps = {
 export function LandingContentEditor({ landing, page }: LandingContentEditorProps) {
   return (
     <div>
-      <div className="rounded-lg border border-[var(--border-soft)] bg-[var(--beige)]/50 p-4 text-sm text-[var(--muted)]">
-        <p className="font-medium text-[var(--foreground)]">Chaque section a son bouton d&apos;enregistrement</p>
-        <p className="mt-2">
-          1. Choisissez la photo et attendez la miniature. 2. Cliquez « Enregistrer ce bloc » dans la
-          même section.
-        </p>
-      </div>
+      {page !== "reserver" && page !== "legal" ? (
+        <div className="rounded-lg border border-[var(--border-soft)] bg-[var(--beige)]/50 p-4 text-sm text-[var(--muted)]">
+          <p className="font-medium text-[var(--foreground)]">Chaque section a son bouton d&apos;enregistrement</p>
+          <p className="mt-2">
+            1. Choisissez la photo et attendez la miniature. 2. Cliquez « Enregistrer ce bloc » dans la
+            même section.
+          </p>
+        </div>
+      ) : null}
 
       {page === "accueil" ? <AccueilBlocks landing={landing} /> : null}
       {page === "a-propos" ? <AProposBlocks landing={landing} /> : null}
@@ -104,7 +106,7 @@ function AProposBlocks({ landing }: { landing: LandingContent }) {
   );
 }
 
-/** Sections affichées sous le hero sur la page d'accueil (Femmes Tech, offres, bénéfices…). */
+/** Sections affichées sous le hero sur la page d'accueil (cours du vendredi, offres, bénéfices…). */
 function HomeSectionsBlocks({ landing }: { landing: LandingContent }) {
   return (
     <>
@@ -129,8 +131,8 @@ function HomeSectionsBlocks({ landing }: { landing: LandingContent }) {
         <ImageUpload
           key={`tech-women-offer-${landing.techWomenOfferImageUrl}`}
           name="techWomenOfferImageUrl"
-          label="Image Séance Femmes Tech"
-          homepageHint="Accueil + /reserver-une-seance : carte Femmes Tech"
+          label="Image cours collectif du vendredi"
+          homepageHint="Accueil + /reserver-une-seance : carte du cours du vendredi"
           currentUrl={landing.techWomenOfferImageUrl}
           className={fieldMd}
         />
@@ -218,7 +220,7 @@ function ReserverBlocks({ landing }: { landing: LandingContent }) {
           rows={4}
           className={fieldMd}
         />
-        <FieldLabel>Séance Femmes Tech — jours affiches</FieldLabel>
+        <FieldLabel>Cours collectif du vendredi — jours affichés</FieldLabel>
         <textarea
           name="reserverTechWomenWeekdays"
           defaultValue={landing.reserverTechWomenWeekdays.join("\n")}
@@ -232,12 +234,39 @@ function ReserverBlocks({ landing }: { landing: LandingContent }) {
           rows={4}
           className={fieldMd}
         />
-        <FieldLabel>Mot-cle pour reconnaître le cours Femmes Tech (dans le titre)</FieldLabel>
+        <FieldLabel>Mot-clé pour reconnaître le cours du vendredi (dans le titre)</FieldLabel>
         <input
           name="reserverTechWomenMatch"
           defaultValue={landing.reserverTechWomenMatch}
           className={fieldMd}
         />
+      </LandingBlockForm>
+
+      <LandingBlockForm blockId="extraOffer" title="4e bloc (optionnel)" className="mt-8 grid gap-3">
+        <BlockHeading>4e bloc de la page Réserver (optionnel)</BlockHeading>
+        <p className="text-xs text-[var(--muted)]">
+          Ce bloc n&apos;apparaît sur la page Réserver que s&apos;il est rempli. Laissez tous les
+          champs vides pour le masquer.
+        </p>
+        <FieldLabel>Titre</FieldLabel>
+        <input name="extraOfferTitle" defaultValue={landing.extraOfferTitle} className={fieldMd} />
+        <FieldLabel>Description</FieldLabel>
+        <textarea
+          name="extraOfferDescription"
+          defaultValue={landing.extraOfferDescription}
+          rows={3}
+          className={fieldMd}
+        />
+        <FieldLabel>Prix (ex. 25 €)</FieldLabel>
+        <input name="extraOfferPrice" defaultValue={landing.extraOfferPrice} className={fieldMd} />
+        <FieldLabel>Texte du bouton</FieldLabel>
+        <input
+          name="extraOfferButtonLabel"
+          defaultValue={landing.extraOfferButtonLabel}
+          className={fieldMd}
+        />
+        <FieldLabel>Lien du bouton (ex. /contact ou https://…)</FieldLabel>
+        <input name="extraOfferButtonUrl" defaultValue={landing.extraOfferButtonUrl} className={fieldMd} />
       </LandingBlockForm>
     </>
   );

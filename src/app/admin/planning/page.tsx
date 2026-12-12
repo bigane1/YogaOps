@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { SiteNav } from "@/components/site-nav";
+import { AdminForm } from "@/components/admin-form";
 import { AdminSubnav } from "@/components/admin-subnav";
 import { cookies } from "next/headers";
 import { adminLogin, updateBookingStatus, updateBookingZoomLink, updateSlot } from "@/app/actions";
@@ -205,7 +206,7 @@ export default async function AdminPlanningPage({ searchParams }: Props) {
                         </div>
 
                         {/* Zoom du créneau — se propage à toutes les réservations confirmées */}
-                        <form action={updateSlot} className="mt-2 flex gap-1">
+                        <AdminForm action={updateSlot} className="mt-2 flex gap-1">
                           <input type="hidden" name="id" value={slot.id} />
                           <input type="hidden" name="startsAt" value={slot.startsAt.toISOString()} />
                           <input type="hidden" name="available" value={slot.available} />
@@ -220,7 +221,7 @@ export default async function AdminPlanningPage({ searchParams }: Props) {
                           <button type="submit" className="brand-btn-secondary brand-btn-sm rounded px-2 py-1 text-[11px] whitespace-nowrap">
                             Définir Zoom
                           </button>
-                        </form>
+                        </AdminForm>
 
                         <div className="mt-2 space-y-2">
                           {visibleBookings.map((booking) => (

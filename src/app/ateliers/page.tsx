@@ -146,6 +146,10 @@ export default async function AteliersPage({ searchParams }: Props) {
                 {landing.ateliersSignupButtonLabel}
               </button>
             </form>
+            <p className="mt-5 text-sm leading-relaxed text-[var(--muted)]">
+              Un atelier est un rendez-vous unique, avec sa date et son tarif. Les cartes de crédits
+              ne s&apos;appliquent pas aux ateliers.
+            </p>
           </div>
         </section>
       </main>

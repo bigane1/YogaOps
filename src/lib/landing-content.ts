@@ -248,6 +248,11 @@ export type LandingContent = {
   offerCollectiveSchedule: string;
   offerTechSchedule: string;
   offerIndividualSchedule: string;
+  extraOfferTitle: string;
+  extraOfferDescription: string;
+  extraOfferPrice: string;
+  extraOfferButtonLabel: string;
+  extraOfferButtonUrl: string;
   updatedAt?: string;
 };
 
@@ -354,7 +359,7 @@ export const defaultLandingContent: LandingContent = {
     "Dev, PM, data, RH tech, freelances… Le quotidien de la tech ajoute souvent une couche : environnements majoritairement masculins, charge mentale liée à la disponibilité permanente, sentiment de devoir constamment prouver sa légitimité.",
     "YogaOps propose un créneau et un espace pensés spécifiquement pour les femmes de la tech — un moment où souffler ne demande aucune justification.",
   ],
-  techWomenCtaLabel: "Rejoindre la session Femmes Tech",
+  techWomenCtaLabel: "Réserver le cours du vendredi",
   offerCollectiveLabel: "Séances collectives — en ligne",
   offerCollectiveTitle: "Votre pause opérationnelle",
   offerCollectiveDescription: "40 minutes de mouvement, respiration et relâchement.",
@@ -368,7 +373,7 @@ export const defaultLandingContent: LandingContent = {
   ],
   techWomenOfferImageUrl:
     "https://images.pexels.com/photos/3822622/pexels-photo-3822622.jpeg?auto=compress&cs=tinysrgb&w=1200",
-  offerTechLabel: "Séances collectives Femmes Tech — en ligne",
+  offerTechLabel: "Séances collectives du vendredi — en ligne",
   offerTechTitle: "Votre reset, entre femmes tech",
   offerTechDescription:
     "40 minutes de mouvement, respiration et relâchement, dans un groupe composé uniquement de femmes travaillant dans la tech.",
@@ -446,7 +451,7 @@ export const defaultLandingContent: LandingContent = {
   reserverCollectiveWeekdays: [...DEFAULT_RESERVER_WEEKDAYS.collective],
   reserverTechWomenWeekdays: [...DEFAULT_RESERVER_WEEKDAYS.techWomen],
   reserverIndividualWeekdays: [...DEFAULT_RESERVER_WEEKDAYS.individual],
-  reserverTechWomenMatch: "femmes tech",
+  reserverTechWomenMatch: "vendredi",
   teacherPhotoUrl:
     "https://images.pexels.com/photos/3822863/pexels-photo-3822863.jpeg?auto=compress&cs=tinysrgb&w=800",
   teacherBioTitle: "Une pratique ancrée dans la vraie vie",
@@ -463,9 +468,9 @@ export const defaultLandingContent: LandingContent = {
   finalCtaTitle: "Prête à faire une vraie pause ?",
   finalCtaText: "Première séance offerte",
   finalCtaButtonLabel: "Réserver ma pause découverte",
-  footerAddress: "Adresse: 12 rue du Bien-Être, 75000 Paris",
-  footerPhone: "Téléphone: +33 6 00 00 00 00",
-  footerEmail: "Email: contact@yogaops.fr",
+  footerAddress: "Carrières-sous-Poissy",
+  footerPhone: "07 60 44 13 72",
+  footerEmail: "basma@yogaops.fr",
   facebookUrl: "https://www.facebook.com/",
   instagramUrl: "https://www.instagram.com/",
   tiktokUrl: "https://www.tiktok.com/",
@@ -480,6 +485,11 @@ export const defaultLandingContent: LandingContent = {
   offerCollectiveSchedule: "Mardi, 12h20 à 13h",
   offerTechSchedule: "Vendredi, 12h20 à 13h",
   offerIndividualSchedule: "Créneaux à fixer via WhatsApp",
+  extraOfferTitle: "",
+  extraOfferDescription: "",
+  extraOfferPrice: "",
+  extraOfferButtonLabel: "",
+  extraOfferButtonUrl: "",
   updatedAt: "",
 };
 
@@ -569,6 +579,11 @@ async function ensureLandingContentTableInner() {
     "offerCollectiveSchedule",
     "offerTechSchedule",
     "offerIndividualSchedule",
+    "extraOfferTitle",
+    "extraOfferDescription",
+    "extraOfferPrice",
+    "extraOfferButtonLabel",
+    "extraOfferButtonUrl",
     "dataFixesVersion",
     "heroImage1Url",
     "heroImage2Url",
@@ -813,6 +828,11 @@ type LandingRow = {
   offerCollectiveSchedule: string;
   offerTechSchedule: string;
   offerIndividualSchedule: string;
+  extraOfferTitle: string;
+  extraOfferDescription: string;
+  extraOfferPrice: string;
+  extraOfferButtonLabel: string;
+  extraOfferButtonUrl: string;
   updatedAt?: string;
 };
 
@@ -1301,6 +1321,11 @@ export async function getLandingContent(): Promise<LandingContent> {
     offerTechSchedule: row.offerTechSchedule || defaultLandingContent.offerTechSchedule,
     offerIndividualSchedule:
       row.offerIndividualSchedule || defaultLandingContent.offerIndividualSchedule,
+    extraOfferTitle: row.extraOfferTitle || "",
+    extraOfferDescription: row.extraOfferDescription || "",
+    extraOfferPrice: row.extraOfferPrice || "",
+    extraOfferButtonLabel: row.extraOfferButtonLabel || "",
+    extraOfferButtonUrl: row.extraOfferButtonUrl || "",
     updatedAt: row.updatedAt || "",
   };
 }
@@ -1392,6 +1417,11 @@ export async function updateLandingContentInDb(content: LandingContent) {
          offerCollectiveSchedule = ?,
          offerTechSchedule = ?,
          offerIndividualSchedule = ?,
+         extraOfferTitle = ?,
+         extraOfferDescription = ?,
+         extraOfferPrice = ?,
+         extraOfferButtonLabel = ?,
+         extraOfferButtonUrl = ?,
          updatedAt = CURRENT_TIMESTAMP
      WHERE id = 1`,
     content.heroTitle,
@@ -1477,5 +1507,10 @@ export async function updateLandingContentInDb(content: LandingContent) {
     content.offerCollectiveSchedule,
     content.offerTechSchedule,
     content.offerIndividualSchedule,
+    content.extraOfferTitle,
+    content.extraOfferDescription,
+    content.extraOfferPrice,
+    content.extraOfferButtonLabel,
+    content.extraOfferButtonUrl,
   );
 }

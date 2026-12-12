@@ -19,10 +19,9 @@ import {
 import { getLandingContent } from "@/lib/landing-content";
 import { INDIVIDUAL_WHATSAPP_URL } from "@/lib/contact-links";
 import { CgvCheckbox } from "@/components/consent-checkboxes";
-import { TarifsContent } from "@/components/tarifs-content";
 import { cancelWindowHours } from "@/lib/booking-policy";
 import { packMatchesCourseType } from "@/lib/credits";
-import { formatPriceEur, getDiscoveryPriceEur, getOffers } from "@/lib/offers";
+import { formatPriceEur, getOffers } from "@/lib/offers";
 import { getCurrentMember, isMemberProfileComplete, memberDisplayName } from "@/lib/member-auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
@@ -187,14 +186,15 @@ export default async function ReserverPage({ searchParams }: Props) {
     : [];
 
   // Même source que l'accueil : voir src/lib/offers.ts.
-  const [offers, tarifPacks, discoveryPriceEur] = await Promise.all([
-    getOffers(landing),
-    prisma.creditPack.findMany({
-      where: { isActive: true, isSystem: false },
-      orderBy: [{ creditCount: "asc" }, { priceEur: "asc" }],
-    }),
-    getDiscoveryPriceEur(),
-  ]);
+  const offers = await getOffers(landing);
+  const hasExtraOffer = [
+    landing.extraOfferTitle,
+    landing.extraOfferDescription,
+    landing.extraOfferPrice,
+    landing.extraOfferButtonLabel,
+  ].some((value) => value.trim() !== "");
+  const extraOfferUrl = landing.extraOfferButtonUrl.trim();
+  const extraOfferExternal = /^https?:\/\//i.test(extraOfferUrl);
 
   return (
     <div className="page-shell">
@@ -298,7 +298,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                   }
                   imageAlt={
                     bookingGroup === "techWomen"
-                      ? "Séance Femmes Tech en ligne"
+                      ? "Cours collectif du vendredi en ligne"
                       : "Cours de yoga collectif en ligne"
                   }
                   meta={offers[bookingGroup].meta}
@@ -328,7 +328,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                   title={offers.techWomen.title}
                   description={offers.techWomen.description}
                   imageUrl={landing.techWomenOfferImageUrl}
-                  imageAlt="Séance Femmes Tech en ligne"
+                  imageAlt="Cours collectif du vendredi en ligne"
                   meta={offers.techWomen.meta}
                   href={offers.techWomen.href}
                 />
@@ -343,6 +343,45 @@ export default async function ReserverPage({ searchParams }: Props) {
                   href={offers.individual.href}
                   external={offers.individual.external}
                 />
+                {/* 4e bloc, modifiable dans l'admin : masqué tant qu'il est vide. */}
+                {hasExtraOffer ? (
+                  <article className="brand-card flex flex-col rounded-2xl p-6">
+                    {landing.extraOfferTitle ? (
+                      <h3 className="font-display text-xl font-medium">{landing.extraOfferTitle}</h3>
+                    ) : null}
+                    {landing.extraOfferDescription ? (
+                      <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
+                        {landing.extraOfferDescription}
+                      </p>
+                    ) : null}
+                    {landing.extraOfferPrice ? (
+                      <p className="mt-4 text-lg font-semibold" style={{ color: "var(--brand)" }}>
+                        {landing.extraOfferPrice}
+                      </p>
+                    ) : null}
+                    {landing.extraOfferButtonLabel && extraOfferUrl ? (
+                      <div className="mt-auto pt-5">
+                        {extraOfferExternal ? (
+                          <a
+                            href={extraOfferUrl}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            className="brand-btn inline-flex rounded-lg px-5 py-2.5 text-sm"
+                          >
+                            {landing.extraOfferButtonLabel}
+                          </a>
+                        ) : (
+                          <Link
+                            href={extraOfferUrl}
+                            className="brand-btn inline-flex rounded-lg px-5 py-2.5 text-sm"
+                          >
+                            {landing.extraOfferButtonLabel}
+                          </Link>
+                        )}
+                      </div>
+                    ) : null}
+                  </article>
+                ) : null}
               </div>
             </>
           )}
@@ -355,7 +394,7 @@ export default async function ReserverPage({ searchParams }: Props) {
             </h2>
             <p className="mt-1 text-sm text-[var(--muted)]">
               {bookingGroup === "techWomen"
-                ? "Séances Femmes Tech : vendredis uniquement."
+                ? "Cours collectif du vendredi : vendredis uniquement."
                 : "Séances collectives : mardis uniquement."}
             </p>
 
@@ -725,17 +764,6 @@ export default async function ReserverPage({ searchParams }: Props) {
           </section>
         ) : null}
 
-        <section id="tarifs-modalites" className="brand-card mt-10 rounded-xl p-5 md:p-6">
-          <h2 className="font-display text-lg font-medium">Tarifs et modalités</h2>
-          <div className="mt-3">
-            <TarifsContent
-              offers={offers}
-              packs={tarifPacks}
-              discoveryPriceEur={discoveryPriceEur}
-              compact
-            />
-          </div>
-        </section>
       </main>
     </div>
   );

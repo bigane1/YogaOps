@@ -23,8 +23,9 @@ import {
 import { defaultLandingContent, getLandingContent, isCustomUploadedImage, isStockPlaceholderImage, updateLandingContentInDb, type LandingContent } from "@/lib/landing-content";
 import { resolveHomepageSectionOrder } from "@/lib/homepage-sections-config";
 import { getCurrentMember, isMemberProfileComplete, memberDisplayName } from "@/lib/member-auth";
+import { adminError, adminOk, type AdminResult } from "@/lib/admin-result";
 import { getOffers } from "@/lib/offers";
-import { isReserverSlotCourse } from "@/lib/reserver-config";
+import { isReserverSlotCourse, matchCourseBookingGroup } from "@/lib/reserver-config";
 import { prisma } from "@/lib/prisma";
 import { parseSiteDateTimeLocal, toSiteDateTimeLocalInputValue } from "@/lib/site-timezone";
 import { getBaseUrl, getStripeClient } from "@/lib/stripe";
@@ -712,44 +713,56 @@ export async function createPackage(formData: FormData) {
   revalidatePublicAndAdmin();
 }
 
-export async function createSlot(formData: FormData) {
-  if (!(await isAdmin())) return;
+const SESSION_EXPIRED = adminError("Session expirée. Reconnectez-vous au backoffice.");
+
+export async function createSlot(formData: FormData): Promise<AdminResult> {
+  if (!(await isAdmin())) return SESSION_EXPIRED;
 
   const courseId = String(formData.get("courseId") ?? "");
   const startsAt = String(formData.get("startsAt") ?? "");
   const available = toNumber(formData.get("available"), 1);
-  if (!courseId || !startsAt) return;
+  if (!courseId || !startsAt) return adminError("Choisissez un cours et une date.");
+  if (available < 1) return adminError("Le nombre de places doit être d'au moins 1.");
 
-  const course = await prisma.course.findUnique({ where: { id: courseId } });
-  if (!course || !course.isActive || !isReserverSlotCourse(course)) {
-    return;
+  try {
+    const course = await prisma.course.findUnique({ where: { id: courseId } });
+    if (!course || !course.isActive || !isReserverSlotCourse(course)) {
+      return adminError("Ce cours n'est pas disponible pour des créneaux.");
+    }
+
+    const start = parseSiteDateTimeLocal(startsAt);
+    const existing = await prisma.timeSlot.findUnique({
+      where: { courseId_startsAt: { courseId, startsAt: start } },
+      select: { id: true },
+    });
+    if (existing) return adminError("Un créneau existe déjà pour ce cours à cette date et cette heure.");
+
+    await prisma.timeSlot.create({
+      data: { courseId, startsAt: start, available, booked: 0 },
+    });
+  } catch (error) {
+    console.error("[createSlot]", error);
+    return adminError("Le créneau n'a pas pu être créé. Réessayez.");
   }
 
-  await prisma.timeSlot.create({
-    data: {
-      courseId,
-      startsAt: parseSiteDateTimeLocal(startsAt),
-      available,
-      booked: 0,
-    },
-  });
-
   revalidatePublicAndAdmin();
+  return adminOk("Créneau créé.");
 }
 
 /** Crée le même créneau chaque semaine (même jour / heure) pendant N semaines. */
-export async function createWeeklySlots(formData: FormData) {
-  if (!(await isAdmin())) return;
+export async function createWeeklySlots(formData: FormData): Promise<AdminResult> {
+  if (!(await isAdmin())) return SESSION_EXPIRED;
 
   const courseId = String(formData.get("courseId") ?? "");
   const startsAtRaw = String(formData.get("startsAt") ?? "");
   const weeks = Math.min(Math.max(toNumber(formData.get("weeks"), 1), 1), 52);
   const available = toNumber(formData.get("available"), 1);
-  if (!courseId || !startsAtRaw) return;
+  if (!courseId || !startsAtRaw) return adminError("Choisissez un cours et une date de départ.");
+  if (available < 1) return adminError("Le nombre de places doit être d'au moins 1.");
 
   const course = await prisma.course.findUnique({ where: { id: courseId } });
   if (!course || !course.isActive || !isReserverSlotCourse(course)) {
-    return;
+    return adminError("Ce cours n'est pas disponible pour des créneaux.");
   }
 
   const first = parseSiteDateTimeLocal(startsAtRaw);
@@ -770,18 +783,39 @@ export async function createWeeklySlots(formData: FormData) {
     };
   });
 
-  for (const row of rows) {
-    const existing = await prisma.timeSlot.findUnique({
-      where: {
-        courseId_startsAt: { courseId: row.courseId, startsAt: row.startsAt },
-      },
-      select: { id: true },
-    });
-    if (existing) continue;
-    await prisma.timeSlot.create({ data: row });
+  let created = 0;
+  try {
+    for (const row of rows) {
+      const existing = await prisma.timeSlot.findUnique({
+        where: {
+          courseId_startsAt: { courseId: row.courseId, startsAt: row.startsAt },
+        },
+        select: { id: true },
+      });
+      if (existing) continue;
+      await prisma.timeSlot.create({ data: row });
+      created += 1;
+    }
+  } catch (error) {
+    console.error("[createWeeklySlots]", error);
+    revalidatePublicAndAdmin();
+    return adminError(
+      created > 0
+        ? `La série s'est arrêtée après ${created} créneau${created > 1 ? "x" : ""} créé${created > 1 ? "s" : ""}. Réessayez.`
+        : "La série de créneaux n'a pas pu être créée. Réessayez.",
+    );
   }
 
   revalidatePublicAndAdmin();
+  if (created === 0) {
+    return adminError("Aucun créneau créé : ils existent déjà pour ces dates.");
+  }
+  const skipped = rows.length - created;
+  return adminOk(
+    `${created} créneau${created > 1 ? "x" : ""} créé${created > 1 ? "s" : ""}${
+      skipped > 0 ? ` (${skipped} déjà existant${skipped > 1 ? "s" : ""})` : ""
+    }.`,
+  );
 }
 
 async function slotIsLocked(slotId: string): Promise<boolean> {
@@ -882,10 +916,13 @@ export async function updateOffer(formData: FormData) {
   let failure = "";
   try {
     const landing = await getLandingContent();
-    const keyword = landing.reserverTechWomenMatch.trim().toLowerCase();
-    const hasKeyword = keyword ? courseTitle.toLowerCase().includes(keyword) : false;
-    if (group === "techWomen" && keyword && !hasKeyword) failure = "keyword";
-    if (group === "collective" && hasKeyword) failure = "keyword_collective";
+    // Le nom doit rester classé dans le bon cours (le cours du vendredi contient « vendredi »).
+    const classified = matchCourseBookingGroup(
+      { type: group === "individual" ? "individuel" : "collectif", title: courseTitle },
+      landing.reserverTechWomenMatch,
+    );
+    if (group === "techWomen" && classified !== "techWomen") failure = "keyword";
+    if (group === "collective" && classified === "techWomen") failure = "keyword_collective";
     if (failure) throw new Error(failure);
 
     const offers = await getOffers(landing);
@@ -1009,69 +1046,86 @@ export async function deletePackage(formData: FormData) {
   revalidatePublicAndAdmin();
 }
 
-export async function updateSlot(formData: FormData) {
-  if (!(await isAdmin())) return;
+export async function updateSlot(formData: FormData): Promise<AdminResult> {
+  if (!(await isAdmin())) return SESSION_EXPIRED;
   const id = String(formData.get("id") ?? "");
-  if (!id) return;
+  if (!id) return adminError("Créneau introuvable.");
 
-  const locked = await slotIsLocked(id);
-  const zoomLinkRaw = formData.has("zoomLink")
-    ? String(formData.get("zoomLink") ?? "").trim()
-    : undefined;
+  try {
+    const locked = await slotIsLocked(id);
+    const zoomLinkRaw = formData.has("zoomLink")
+      ? String(formData.get("zoomLink") ?? "").trim()
+      : undefined;
 
-  if (locked) {
-    // Créneau déjà réservé : seule la mise à jour du lien Zoom est autorisée.
-    if (zoomLinkRaw === undefined) return;
+    if (locked) {
+      // Créneau déjà réservé : seule la mise à jour du lien Zoom est autorisée.
+      if (zoomLinkRaw === undefined) {
+        return adminError("Ce créneau a déjà des réservations : seul le lien Zoom peut être modifié.");
+      }
+      await prisma.timeSlot.update({
+        where: { id },
+        data: { zoomLink: zoomLinkRaw || null },
+      });
+      if (zoomLinkRaw) {
+        await prisma.booking.updateMany({
+          where: { slotId: id, status: BookingStatus.confirmed },
+          data: { zoomLink: zoomLinkRaw },
+        });
+      }
+      revalidatePublicAndAdmin();
+      return adminOk("Modification enregistrée (lien Zoom).");
+    }
+
+    const startsAt = String(formData.get("startsAt") ?? "");
+    const available = toNumber(formData.get("available"), 0);
+    const booked = toNumber(formData.get("booked"), 0);
+
     await prisma.timeSlot.update({
       where: { id },
-      data: { zoomLink: zoomLinkRaw || null },
+      data: {
+        startsAt: startsAt ? parseSiteDateTimeLocal(startsAt) : undefined,
+        available: Math.max(available, 0),
+        booked: Math.max(booked, 0),
+        ...(zoomLinkRaw !== undefined ? { zoomLink: zoomLinkRaw || null } : {}),
+      },
     });
+
+    // Propager le lien Zoom à toutes les réservations confirmées du créneau
     if (zoomLinkRaw) {
       await prisma.booking.updateMany({
         where: { slotId: id, status: BookingStatus.confirmed },
         data: { zoomLink: zoomLinkRaw },
       });
     }
-    revalidatePublicAndAdmin();
-    return;
-  }
-
-  const startsAt = String(formData.get("startsAt") ?? "");
-  const available = toNumber(formData.get("available"), 0);
-  const booked = toNumber(formData.get("booked"), 0);
-
-  await prisma.timeSlot.update({
-    where: { id },
-    data: {
-      startsAt: startsAt ? parseSiteDateTimeLocal(startsAt) : undefined,
-      available: Math.max(available, 0),
-      booked: Math.max(booked, 0),
-      ...(zoomLinkRaw !== undefined ? { zoomLink: zoomLinkRaw || null } : {}),
-    },
-  });
-
-  // Propager le lien Zoom à toutes les réservations confirmées du créneau
-  if (zoomLinkRaw) {
-    await prisma.booking.updateMany({
-      where: { slotId: id, status: BookingStatus.confirmed },
-      data: { zoomLink: zoomLinkRaw },
-    });
+  } catch (error) {
+    console.error("[updateSlot]", error);
+    return adminError(
+      "La modification n'a pas pu être enregistrée (un créneau existe peut-être déjà à cette date). Réessayez.",
+    );
   }
 
   revalidatePublicAndAdmin();
+  return adminOk("Modification enregistrée.");
 }
 
-export async function deleteSlot(formData: FormData) {
-  if (!(await isAdmin())) return;
+export async function deleteSlot(formData: FormData): Promise<AdminResult> {
+  if (!(await isAdmin())) return SESSION_EXPIRED;
   const id = String(formData.get("id") ?? "");
-  if (!id) return;
+  if (!id) return adminError("Créneau introuvable.");
 
-  if (await slotIsLocked(id)) return;
+  try {
+    if (await slotIsLocked(id)) {
+      return adminError("Suppression impossible : ce créneau a déjà des réservations.");
+    }
+    await prisma.timeSlot.delete({ where: { id } });
+  } catch (error) {
+    console.error("[deleteSlot]", error);
+    return adminError("Le créneau n'a pas pu être supprimé. Réessayez.");
+  }
 
-  await prisma.timeSlot.delete({ where: { id } });
   revalidatePublicAndAdmin();
+  return adminOk("Créneau supprimé.");
 }
-
 export async function updateBookingStatus(formData: FormData) {
   if (!(await isAdmin())) return;
   const bookingId = String(formData.get("bookingId") ?? "");
@@ -1355,6 +1409,13 @@ const LANDING_BLOCK_FIELDS: Record<string, readonly (keyof LandingContent)[]> = 
     "instagramUrl",
     "tiktokUrl",
     "linkedinUrl",
+  ],
+  extraOffer: [
+    "extraOfferTitle",
+    "extraOfferDescription",
+    "extraOfferPrice",
+    "extraOfferButtonLabel",
+    "extraOfferButtonUrl",
   ],
   legalCgv: ["cgvContent"],
   legalCgu: ["cguContent"],
@@ -1687,6 +1748,11 @@ export async function updateLandingContent(formData: FormData) {
       formData.get("offerIndividualSchedule"),
       defaultLandingContent.offerIndividualSchedule,
     ),
+    extraOfferTitle: toText(formData.get("extraOfferTitle"), ""),
+    extraOfferDescription: toText(formData.get("extraOfferDescription"), ""),
+    extraOfferPrice: toText(formData.get("extraOfferPrice"), ""),
+    extraOfferButtonLabel: toText(formData.get("extraOfferButtonLabel"), ""),
+    extraOfferButtonUrl: toText(formData.get("extraOfferButtonUrl"), ""),
   });
 
   revalidatePublicAndAdmin();

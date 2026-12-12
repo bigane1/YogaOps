@@ -4,6 +4,7 @@ import { ContactFormStartedAt } from "@/components/contact-form-started-at";
 import { OfferCard, SectionLabel } from "@/components/site-ui";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { ScrollStagger } from "@/components/scroll-stagger";
+import { stripContactLabel } from "@/lib/contact-links";
 import type { HomepageSectionId } from "@/lib/homepage-sections-config";
 import type { LandingContent } from "@/lib/landing-content";
 import type { Offers } from "@/lib/offers";
@@ -91,7 +92,7 @@ export function HomepageSection({
 
     case "femmes-tech":
       return (
-        <section id="femmes-tech" className="section-block bg-[var(--beige)]">
+        <section id="cours-vendredi" className="section-block bg-[var(--beige)]">
           <ScrollReveal className="mx-auto w-full max-w-3xl px-5 md:px-8">
             <SectionLabel>{landing.techWomenLabel}</SectionLabel>
             <h2 className="section-title mt-3">{landing.techWomenTitle}</h2>
@@ -137,7 +138,7 @@ export function HomepageSection({
                 title={offers.techWomen.title}
                 description={offers.techWomen.description}
                 imageUrl={techWomenOfferSrc}
-                imageAlt="Séance Femmes Tech en ligne"
+                imageAlt="Cours collectif du vendredi en ligne"
                 meta={offers.techWomen.meta}
                 href={offers.techWomen.href}
               />
@@ -298,14 +299,13 @@ export function HomepageSection({
             >
               <div className="space-y-4">
                 <h3 className="font-display text-lg font-medium">Contact</h3>
-                <p className="text-sm text-[var(--muted)]">{landing.footerAddress}</p>
-                <p className="text-sm text-[var(--muted)]">{landing.footerPhone}</p>
                 <p className="text-sm">
                   <a href={`mailto:${contactEmail}`} className="underline decoration-[var(--brand)]">
                     {contactEmail}
                   </a>
                 </p>
-                <p className="text-sm text-[var(--muted)]">Sur rendez-vous</p>
+                <p className="text-sm text-[var(--muted)]">{stripContactLabel(landing.footerPhone)}</p>
+                <p className="text-sm text-[var(--muted)]">{stripContactLabel(landing.footerAddress)}</p>
               </div>
 
               <div className="brand-card rounded-2xl p-6">
