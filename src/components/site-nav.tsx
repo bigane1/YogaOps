@@ -12,13 +12,11 @@ type NavLink = {
 };
 
 const links: NavLink[] = [
-  { href: "/accueil", label: "Accueil" },
-  { href: "/reserver-une-seance", label: "Réserver" },
-  { href: "/entreprise", label: "Entreprise" },
+  { href: "/reserver-une-seance", label: "Cours" },
   { href: "/ateliers", label: "Ateliers" },
-  { href: "/blog", label: "Blog" },
+  { href: "/entreprise", label: "Entreprise" },
   { href: "/a-propos-de-moi", label: "À propos" },
-  { href: "/contact", label: "Contact" },
+  { href: "/blog", label: "Blog" },
   { href: "/compte", label: "Connexion", separated: true },
 ];
 

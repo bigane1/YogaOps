@@ -44,7 +44,7 @@ type Props = {
 };
 
 export const metadata: Metadata = {
-  title: "Réserver un cours de yoga | YogaOps",
+  title: "Cours | YogaOps",
   description:
     "Consultez les prochains créneaux et réservez votre séance de yoga en ligne ou en présentiel.",
 };
@@ -200,7 +200,7 @@ export default async function ReserverPage({ searchParams }: Props) {
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-5xl px-5 py-8 md:px-8 md:py-12">
-        <h1 className="section-title">Réserver un cours</h1>
+        <h1 className="section-title">Cours</h1>
         <p className="section-subtitle mt-3">
           Choisissez un créneau, puis payez à la séance (CB) ou avec une carte de crédits.
         </p>
