@@ -6,11 +6,19 @@ import { SiteNav } from "@/components/site-nav";
 import { MemberSubnav } from "@/components/member-subnav";
 import { buyCreditPack, grantCreditPackLocalDev } from "@/app/member-actions";
 import { CgvCheckbox, WithdrawalCheckbox } from "@/components/consent-checkboxes";
-import { eligibilityLabel, packValidityLabel } from "@/lib/credits";
+import { packValidityLabel } from "@/lib/credits";
+import {
+  getSellablePacks,
+  PACK_CATEGORY_INFO,
+  PACK_CATEGORY_TITLES,
+  splitPacksByCategory,
+  type PackCategory,
+} from "@/lib/credit-packs";
 import { getCurrentMember } from "@/lib/member-auth";
 import { prisma } from "@/lib/prisma";
 import { fulfillPaidCheckoutSession } from "@/lib/stripe-fulfill";
 import { isLocalDevEnvironment } from "@/lib/stripe";
+import { fixGluedWords } from "@/lib/french-spelling";
 
 type Props = {
   searchParams: Promise<{
@@ -33,10 +41,7 @@ export default async function CartesPage({ searchParams }: Props) {
   }
 
   const [packs, myCards] = await Promise.all([
-    prisma.creditPack.findMany({
-      where: { isActive: true, isSystem: false },
-      orderBy: [{ creditCount: "asc" }, { priceEur: "asc" }],
-    }),
+    getSellablePacks(),
     prisma.memberCreditCard.findMany({
       where: { memberId: member.id },
       include: { pack: true },
@@ -46,6 +51,71 @@ export default async function CartesPage({ searchParams }: Props) {
 
   const now = new Date();
   const isLocal = isLocalDevEnvironment();
+
+  const { collectif, individuel, other } = splitPacksByCategory(packs);
+  const packsByCategory: Record<PackCategory, typeof packs> = { collectif, individuel };
+
+  function renderPackCards(list: typeof packs) {
+    return (
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        {list.map((pack) => (
+          <li key={pack.id} className="brand-card flex flex-col rounded-xl p-5">
+            <h3 className="font-display text-lg font-medium">{pack.name}</h3>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{pack.priceEur} €</p>
+            <p className="mt-2 text-sm text-[var(--muted)]">
+              {pack.creditCount} crédit{pack.creditCount > 1 ? "s" : ""}
+            </p>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              {`Valable ${packValidityLabel(pack)} à partir de l'achat`}
+            </p>
+            {pack.description ? (
+              <p className="mt-2 text-sm text-[var(--muted)]">{pack.description}</p>
+            ) : null}
+            <div className="mt-auto pt-4">
+              <form action={buyCreditPack} className="space-y-2">
+                <input type="hidden" name="packId" value={pack.id} />
+                <CgvCheckbox />
+                <WithdrawalCheckbox />
+                {isLocal ? (
+                  <button
+                    type="submit"
+                    formAction={grantCreditPackLocalDev}
+                    className="brand-btn w-full rounded-lg px-4 py-2.5 text-sm"
+                  >
+                    Obtenir sans paiement (local)
+                  </button>
+                ) : null}
+                <button
+                  type="submit"
+                  className={`w-full rounded-lg px-4 py-2.5 text-sm ${
+                    isLocal ? "brand-btn-secondary" : "brand-btn"
+                  }`}
+                >
+                  Payer par carte bancaire
+                </button>
+              </form>
+            </div>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  function renderPackSection(category: PackCategory) {
+    const list = packsByCategory[category];
+    return (
+      <section id={`cartes-${category === "collectif" ? "collectives" : "individuelles"}`} className="mt-8 scroll-mt-24">
+        <h2 className="font-display text-xl font-medium">{PACK_CATEGORY_TITLES[category]}</h2>
+        <p className="mt-2 text-sm text-[var(--muted)]">{PACK_CATEGORY_INFO[category]}</p>
+        {list.length === 0 ? (
+          <p className="mt-3 text-sm text-[var(--muted)]">Aucune carte disponible pour le moment.</p>
+        ) : (
+          renderPackCards(list)
+        )}
+        {category === "individuel" && other.length > 0 ? renderPackCards(other) : null}
+      </section>
+    );
+  }
 
   return (
     <div className="page-shell">
@@ -101,57 +171,7 @@ export default async function CartesPage({ searchParams }: Props) {
           </p>
         ) : null}
 
-        <section className="mt-8">
-          <h2 className="font-display text-xl font-medium">Acheter une carte</h2>
-          {packs.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--muted)]">
-              Aucune carte disponible pour le moment.
-            </p>
-          ) : (
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-              {packs.map((pack) => (
-                <li key={pack.id} className="brand-card flex flex-col rounded-xl p-5">
-                  <h3 className="font-display text-lg font-medium">{pack.name}</h3>
-                  <p className="mt-1 text-2xl font-semibold tabular-nums">{pack.priceEur} €</p>
-                  <p className="mt-2 text-sm text-[var(--muted)]">
-                    {pack.creditCount} crédit{pack.creditCount > 1 ? "s" : ""} ·{" "}
-                    {eligibilityLabel(pack.eligibility)}
-                  </p>
-                  <p className="mt-1 text-sm text-[var(--muted)]">
-                    Valable {packValidityLabel(pack)} à partir de l&apos;achat
-                  </p>
-                  {pack.description ? (
-                    <p className="mt-2 text-sm text-[var(--muted)]">{pack.description}</p>
-                  ) : null}
-                  <div className="mt-auto pt-4">
-                    <form action={buyCreditPack} className="space-y-2">
-                      <input type="hidden" name="packId" value={pack.id} />
-                      <CgvCheckbox />
-                      <WithdrawalCheckbox />
-                      {isLocal ? (
-                        <button
-                          type="submit"
-                          formAction={grantCreditPackLocalDev}
-                          className="brand-btn w-full rounded-lg px-4 py-2.5 text-sm"
-                        >
-                          Obtenir sans paiement (local)
-                        </button>
-                      ) : null}
-                      <button
-                        type="submit"
-                        className={`w-full rounded-lg px-4 py-2.5 text-sm ${
-                          isLocal ? "brand-btn-secondary" : "brand-btn"
-                        }`}
-                      >
-                        Payer par carte bancaire
-                      </button>
-                    </form>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        {renderPackSection("collectif")}
 
         <section className="mt-10">
           <h2 className="font-display text-xl font-medium">Cartes déjà achetées</h2>
@@ -173,7 +193,7 @@ export default async function CartesPage({ searchParams }: Props) {
                     className="brand-card flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm"
                   >
                     <div>
-                      <p className="font-medium">{card.pack.name}</p>
+                      <p className="font-medium">{fixGluedWords(card.pack.name)}</p>
                       <p className="text-[var(--muted)]">
                         {card.remainingCredits}/{card.totalCredits} crédit
                         {card.totalCredits > 1 ? "s" : ""} ·{" "}
@@ -192,6 +212,8 @@ export default async function CartesPage({ searchParams }: Props) {
             </ul>
           )}
         </section>
+
+        {renderPackSection("individuel")}
       </main>
     </div>
   );

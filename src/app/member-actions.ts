@@ -355,8 +355,8 @@ export async function buyCreditPack(formData: FormData) {
             currency: "eur",
             unit_amount: pack.priceEur * 100,
             product_data: {
-              name: pack.name,
-              description: `${pack.creditCount} crédit${pack.creditCount > 1 ? "s" : ""} — valable ${packValidityLabel(pack)} à partir de l'achat`,
+              name: fixGluedWords(pack.name),
+              description: fixGluedWords(`${pack.creditCount} crédit${pack.creditCount > 1 ? "s" : ""} — valable ${packValidityLabel(pack)} à partir de l'achat`),
             },
           },
         },
@@ -500,7 +500,7 @@ export async function refundCreditCardPurchase(formData: FormData) {
   await sendRefundEmail({
     customerName: memberDisplayName(card.member),
     customerEmail: card.member.email,
-    label: `${card.pack.name} (${eligibilityLabel(card.pack.eligibility).toLowerCase()})`,
+    label: `${fixGluedWords(card.pack.name)} (${eligibilityLabel(card.pack.eligibility).toLowerCase()})`,
     amountEur: amount,
     reason:
       mode === "withdrawal"

@@ -6,6 +6,7 @@ import {
   getLandingContent,
   seedLandingContentIfMissing,
 } from "@/lib/landing-content";
+import { CATEGORY_BY_CREDIT_COUNT } from "@/lib/credit-packs";
 import { fixGluedWords } from "@/lib/french-spelling";
 import { prisma } from "@/lib/prisma";
 import { matchCourseBookingGroup } from "@/lib/reserver-config";
@@ -200,7 +201,7 @@ const TARIF_CREDIT_PACKS = [
   },
 ] as const;
 
-const DATA_FIXES_VERSION = "2026-12-cards-glued-words";
+const DATA_FIXES_VERSION = "2026-12-cards-categories";
 
 /** Désactive (sans supprimer) les cartes de 3 séances en doublon ; garde une seule carte en vente. */
 async function deactivateDuplicateThreeSessionPacks() {
@@ -231,6 +232,21 @@ async function deactivateDuplicateThreeSessionPacks() {
   console.info(
     `[data-fix] ${duplicateIds.length} carte(s) de 3 séances en doublon désactivée(s) ; conservée : « ${keep.name} »`,
   );
+}
+
+/**
+ * Rangement automatique des cartes en vente : 4 / 8 / 16 séances → collectives,
+ * 3 / 5 séances → individuelles. Les cartes inactives ne sont pas modifiées (les cartes déjà
+ * achetées gardent leurs règles d'utilisation).
+ */
+async function classifyActivePacks() {
+  const active = await prisma.creditPack.findMany({ where: { isSystem: false, isActive: true } });
+  for (const pack of active) {
+    const category = CATEGORY_BY_CREDIT_COUNT[pack.creditCount];
+    if (!category || pack.eligibility === category) continue;
+    await prisma.creditPack.update({ where: { id: pack.id }, data: { eligibility: category } });
+    console.info(`[data-fix] carte « ${pack.name} » classée en ${category}`);
+  }
 }
 
 /** Colonnes texte (libres) dans lesquelles on corrige les mots collés à « à ». */
@@ -374,6 +390,9 @@ async function runOneTimeDataFixes() {
 
   // 5. Mots collés à « à » (« moisà » → « mois à », etc.) dans les textes déjà enregistrés.
   await fixGluedWordsInStoredTexts();
+
+  // 6. Classement des cartes en vente : collectives (4, 8, 16 séances) ou individuelles (3, 5 séances).
+  await classifyActivePacks();
   await prisma.$executeRawUnsafe(
     "UPDATE LandingContent SET dataFixesVersion = ? WHERE id = 1",
     DATA_FIXES_VERSION,

@@ -5,7 +5,7 @@ import { SiteNav } from "@/components/site-nav";
 import { TarifsContent } from "@/components/tarifs-content";
 import { ensureSeedData } from "@/lib/db";
 import { getDiscoveryPriceEur, getOffers } from "@/lib/offers";
-import { prisma } from "@/lib/prisma";
+import { getSellablePacks } from "@/lib/credit-packs";
 
 export const metadata: Metadata = {
   title: "Tarifs yoga | YogaOps",
@@ -17,10 +17,7 @@ export default async function TarifsPage() {
   await ensureSeedData();
   const [offers, packs, discoveryPriceEur] = await Promise.all([
     getOffers(),
-    prisma.creditPack.findMany({
-      where: { isActive: true, isSystem: false },
-      orderBy: [{ creditCount: "asc" }, { priceEur: "asc" }],
-    }),
+    getSellablePacks(),
     getDiscoveryPriceEur(),
   ]);
 

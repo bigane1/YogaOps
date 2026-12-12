@@ -20,7 +20,13 @@ import { getLandingContent } from "@/lib/landing-content";
 import { INDIVIDUAL_WHATSAPP_URL } from "@/lib/contact-links";
 import { CgvCheckbox } from "@/components/consent-checkboxes";
 import { cancelWindowHours } from "@/lib/booking-policy";
-import { packMatchesCourseType } from "@/lib/credits";
+import { packMatchesCourseType, packValidityLabel } from "@/lib/credits";
+import {
+  getSellablePacks,
+  PACK_CATEGORY_INFO,
+  PACK_CATEGORY_TITLES,
+  splitPacksByCategory,
+} from "@/lib/credit-packs";
 import { formatPriceEur, getOffers } from "@/lib/offers";
 import { getCurrentMember, isMemberProfileComplete, memberDisplayName } from "@/lib/member-auth";
 import { prisma } from "@/lib/prisma";
@@ -33,6 +39,7 @@ import {
   resolveReserverBookingGroup,
   type ReserverBookingGroup,
 } from "@/lib/reserver-config";
+import { fixGluedWords } from "@/lib/french-spelling";
 
 type Props = {
   searchParams: Promise<{
@@ -61,6 +68,10 @@ export default async function ReserverPage({ searchParams }: Props) {
   if (typeParam === "individual") redirect(INDIVIDUAL_WHATSAPP_URL);
   const typeSelected = typeParam === "collective" || typeParam === "techWomen";
   const bookingGroup = resolveReserverBookingGroup(typeParam || undefined);
+  // Après un clic sur un cours collectif (mardi ou vendredi) : uniquement les cartes collectives.
+  const collectivePacks = typeSelected
+    ? splitPacksByCategory(await getSellablePacks()).collectif
+    : [];
   const enabledWeekdays = getReserverWeekdaysForGroup(bookingGroup, landing);
   const selectedDateKey = params.date ?? todayKey;
   const selectedDate = siteDayStartUtc(selectedDateKey);
@@ -684,7 +695,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                                   >
                                     {eligibleCards.map((card) => (
                                       <option key={card.id} value={card.id}>
-                                        {card.pack.name} — {card.remainingCredits} crédit
+                                        {fixGluedWords(card.pack.name)} — {card.remainingCredits} crédit
                                         {card.remainingCredits > 1 ? "s" : ""} restant
                                         {card.remainingCredits > 1 ? "s" : ""}
                                       </option>
@@ -764,7 +775,35 @@ export default async function ReserverPage({ searchParams }: Props) {
           </section>
         ) : null}
 
-      </main>
-    </div>
+        {typeSelected ? (
+          <section id="cartes-collectives" className="booking-panel mt-8 scroll-mt-24">
+            <h2 className="font-display text-lg font-medium">{PACK_CATEGORY_TITLES.collectif}</h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">{PACK_CATEGORY_INFO.collectif}</p>
+            {collectivePacks.length > 0 ? (
+              <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+                {collectivePacks.map((pack) => (
+                  <li key={pack.id} className="brand-card flex flex-col rounded-xl p-4">
+                    <h3 className="font-display text-base font-medium">{pack.name}</h3>
+                    <p className="mt-1 text-xl font-semibold tabular-nums">{pack.priceEur} €</p>
+                    <p className="mt-1 text-sm text-[var(--muted)]">
+                      {pack.creditCount} crédit{pack.creditCount > 1 ? "s" : ""}
+                    </p>
+                    <p className="mt-1 text-sm text-[var(--muted)]">
+                      {`Valable ${packValidityLabel(pack)} à partir de l'achat`}
+                    </p>
+                    <Link
+                      href="/compte/cartes#cartes-collectives"
+                      className="brand-btn brand-btn-sm mt-3 w-fit rounded-lg px-4 py-2 text-sm"
+                    >
+                      Acheter cette carte
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ) : null}
+
+      </main>    </div>
   );
 }

@@ -4,6 +4,7 @@ import { sendCreditPackPurchaseEmail } from "@/lib/mail";
 import { getStripeReceiptUrl } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { memberDisplayName } from "@/lib/member-auth";
+import { fixGluedWords } from "@/lib/french-spelling";
 
 type PaymentInfo = { amountEur: number | null; paymentIntentId: string | null };
 
@@ -59,14 +60,14 @@ export async function activateCreditPackFromStripe(args: {
   await sendCreditPackPurchaseEmail({
     customerName: memberDisplayName(member),
     customerEmail: member.email,
-    packName: pack.name,
+    packName: fixGluedWords(pack.name),
     creditCount: pack.creditCount,
     eligibilityLabel: eligibilityLabel(pack.eligibility),
     expiresAt: card.expiresAt,
     payment:
       paidAmount !== null
         ? {
-            label: pack.name,
+            label: fixGluedWords(pack.name),
             amountEur: paidAmount,
             paidAt: now,
             reference: args.stripeSessionId,

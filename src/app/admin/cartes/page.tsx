@@ -12,6 +12,7 @@ import {
   updateCreditPack,
 } from "@/app/member-actions";
 import { eligibilityLabel } from "@/lib/credits";
+import { cleanPackText, PACK_CATEGORY_TITLES, splitPacksByCategory } from "@/lib/credit-packs";
 import { prisma } from "@/lib/prisma";
 
 const field = "brand-field rounded-md px-3 py-2 text-sm";
@@ -43,12 +44,19 @@ export default async function AdminCartesPage() {
     );
   }
 
-  const packs = await prisma.creditPack.findMany({
+  const rawPacks = await prisma.creditPack.findMany({
     where: { isSystem: false },
     include: { _count: { select: { memberCards: true } } },
     orderBy: [{ creditCount: "asc" }, { priceEur: "asc" }],
   });
 
+  const packs = rawPacks.map(cleanPackText);
+  const { collectif, individuel, other } = splitPacksByCategory(packs);
+  const groups = [
+    { key: "collectif", title: PACK_CATEGORY_TITLES.collectif, packs: collectif },
+    { key: "individuel", title: PACK_CATEGORY_TITLES.individuel, packs: individuel },
+    { key: "other", title: "Autres cartes (anciennes ou hors catégories)", packs: other },
+  ].filter((group) => group.key !== "other" || group.packs.length > 0);
   return (
     <div className="page-shell">
       <SiteNav />
@@ -122,15 +130,18 @@ export default async function AdminCartesPage() {
           </AdminForm>
         </section>
 
-        <section className="brand-card mt-6 rounded-xl p-6">
-          <h2 className="text-xl font-medium" style={{ color: "var(--brand)" }}>
-            Cartes existantes
-          </h2>
-          {packs.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--muted)]">Aucune carte pour l&apos;instant.</p>
-          ) : (
+        {groups.length === 0 ? (
+          <section className="brand-card mt-6 rounded-xl p-6">
+            <p className="text-sm text-[var(--muted)]">Aucune carte pour l&apos;instant.</p>
+          </section>
+        ) : null}
+        {groups.map((group) => (
+          <section key={group.key} className="brand-card mt-6 rounded-xl p-6">
+            <h2 className="text-xl font-medium" style={{ color: "var(--brand)" }}>
+              {group.title}
+            </h2>
             <ul className="mt-4 space-y-4">
-              {packs.map((pack) => (
+              {group.packs.map((pack) => (
                 <li key={pack.id} className="brand-list-item p-3">
                   <AdminForm action={updateCreditPack} className="grid gap-2 sm:grid-cols-3">
                     <input type="hidden" name="id" value={pack.id} />
@@ -225,8 +236,8 @@ export default async function AdminCartesPage() {
                 </li>
               ))}
             </ul>
-          )}
-        </section>
+          </section>
+        ))}
       </main>
     </div>
   );

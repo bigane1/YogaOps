@@ -3,6 +3,7 @@ import { EXPIRY_REMINDER_DAYS_BEFORE } from "@/lib/booking-policy";
 import { sendCreditExpiryReminderEmail } from "@/lib/mail";
 import { memberDisplayName } from "@/lib/member-auth";
 import { prisma } from "@/lib/prisma";
+import { fixGluedWords } from "@/lib/french-spelling";
 
 /**
  * Envoie le rappel d'expiration (EXPIRY_REMINDER_DAYS_BEFORE jours avant) pour les cartes de
@@ -28,7 +29,7 @@ export async function sendDueCreditExpiryReminders(now = new Date()) {
     const ok = await sendCreditExpiryReminderEmail({
       customerName: memberDisplayName(card.member),
       customerEmail: card.member.email,
-      cardName: card.pack.name,
+      cardName: fixGluedWords(card.pack.name),
       remainingCredits: card.remainingCredits,
       expiresAt: card.expiresAt,
     });

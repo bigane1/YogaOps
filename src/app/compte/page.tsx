@@ -16,6 +16,7 @@ import {
 } from "@/lib/booking-policy";
 import { siteDayEndUtc, siteDayStartUtc } from "@/lib/site-timezone";
 import { prisma } from "@/lib/prisma";
+import { fixGluedWords } from "@/lib/french-spelling";
 
 type Props = {
   searchParams: Promise<{
@@ -193,7 +194,7 @@ export default async function ComptePage({ searchParams }: Props) {
                   className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--beige)] px-3 py-2"
                 >
                   <span>
-                    <strong>{card.pack.name}</strong> — {card.remainingCredits}/
+                    <strong>{fixGluedWords(card.pack.name)}</strong> — {card.remainingCredits}/
                     {card.totalCredits} crédit{card.totalCredits > 1 ? "s" : ""}
                   </span>
                   <span className="text-[var(--muted)]">

@@ -10,6 +10,7 @@ import { refundCreditCardPurchase } from "@/app/member-actions";
 import { RefundNotice } from "@/components/refund-notice";
 import { memberDisplayName } from "@/lib/member-auth";
 import { prisma } from "@/lib/prisma";
+import { fixGluedWords } from "@/lib/french-spelling";
 
 const field = "brand-field rounded-md px-3 py-2 text-sm";
 
@@ -110,7 +111,7 @@ export default async function AdminClientsPage({
                           <ul className="mt-1 space-y-0.5 text-xs text-[var(--muted)]">
                             {m.creditCards.map((c) => (
                               <li key={c.id}>
-                                {c.pack.name}: {c.remainingCredits}
+                                {fixGluedWords(c.pack.name)}: {c.remainingCredits}
                                 {c.source === "purchase" &&
                                 c.stripeSessionId &&
                                 !c.stripeSessionId.startsWith("local_dev_") ? (
