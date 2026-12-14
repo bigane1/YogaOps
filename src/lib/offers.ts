@@ -1,5 +1,4 @@
 import { DISCOVERY_PRICE_EUR } from "@/lib/booking-policy";
-import { INDIVIDUAL_WHATSAPP_URL } from "@/lib/contact-links";
 import { getLandingContent, type LandingContent } from "@/lib/landing-content";
 import { prisma } from "@/lib/prisma";
 import {
@@ -121,11 +120,8 @@ export async function getOffers(landingInput?: LandingContent): Promise<Offers> 
       ...base[group],
       course,
       meta: buildMeta(group, base[group].schedule, course),
-      href:
-        group === "individual"
-          ? INDIVIDUAL_WHATSAPP_URL
-          : `/reserver-une-seance?type=${group}#creneaux`,
-      external: group === "individual",
+      href: `/reserver-une-seance?type=${group}#creneaux`,
+      external: false,
     };
   }
   return offers;

@@ -12,9 +12,8 @@ export const PACK_CATEGORY_TITLES: Record<PackCategory, string> = {
 };
 
 export const PACK_CATEGORY_INFO: Record<PackCategory, string> = {
-  collectif: "Les cartes collectives sont valables sur tous les cours collectifs (mardi et vendredi).",
-  individuel:
-    "Les cartes individuelles sont valables uniquement pour les cours individuels. Les créneaux se fixent par WhatsApp.",
+  collectif: "Valables sur tous les cours collectifs du mardi et du vendredi.",
+  individuel: "Valables uniquement pour les cours individuels.",
 };
 
 /** Catégorie d'une carte (null = carte « autre » : découverte, mixte…). */
@@ -62,3 +61,26 @@ export function splitPacksByCategory<T extends { eligibility: string }>(packs: T
 }
 
 export { packValidityLabel };
+
+/**
+ * Récapitulatif affiché dans la fenêtre de confirmation d'achat, par exemple :
+ * « Carte de 4 séances, 52 €. 4 crédits valables 1 mois à partir de l'achat. Valables sur tous les
+ * cours collectifs du mardi et du vendredi. Paiement par carte bancaire. »
+ */
+export function packPurchaseSummary(pack: {
+  creditCount: number;
+  priceEur: number;
+  validityDays: number;
+  validityMonths: number;
+  eligibility: string;
+}): string {
+  const category = packCategory(pack.eligibility);
+  const plural = pack.creditCount > 1 ? "s" : "";
+  const parts = [
+    `Carte de ${pack.creditCount} séance${plural}, ${pack.priceEur} €.`,
+    `${pack.creditCount} crédit${plural} valable${plural} ${packValidityLabel(pack)} à partir de l'achat.`,
+  ];
+  if (category) parts.push(PACK_CATEGORY_INFO[category]);
+  parts.push("Paiement par carte bancaire.");
+  return parts.join(" ").replace(/\r?\n/g, "\n");
+}

@@ -1,14 +1,15 @@
 export const dynamic = "force-dynamic";
 
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { MemberCreditStatus } from "@/generated/prisma/enums";
 import { SiteNav } from "@/components/site-nav";
 import { MemberSubnav } from "@/components/member-subnav";
 import { buyCreditPack, grantCreditPackLocalDev } from "@/app/member-actions";
-import { CgvCheckbox, WithdrawalCheckbox } from "@/components/consent-checkboxes";
+import { ConfirmPurchaseDialog } from "@/components/confirm-purchase-dialog";
 import { packValidityLabel } from "@/lib/credits";
 import {
   getSellablePacks,
+  packPurchaseSummary,
   PACK_CATEGORY_INFO,
   PACK_CATEGORY_TITLES,
   splitPacksByCategory,
@@ -31,22 +32,23 @@ type Props = {
 
 export default async function CartesPage({ searchParams }: Props) {
   const member = await getCurrentMember();
-  if (!member) redirect("/compte/connexion?next=/compte/cartes");
 
   const params = await searchParams;
   let paymentJustActivated = false;
-  if (params.session_id) {
+  if (member && params.session_id) {
     const result = await fulfillPaidCheckoutSession(params.session_id);
     paymentJustActivated = result.ok && result.kind === "credit_pack";
   }
 
   const [packs, myCards] = await Promise.all([
     getSellablePacks(),
-    prisma.memberCreditCard.findMany({
-      where: { memberId: member.id },
-      include: { pack: true },
-      orderBy: { purchasedAt: "desc" },
-    }),
+    member
+      ? prisma.memberCreditCard.findMany({
+          where: { memberId: member.id },
+          include: { pack: true },
+          orderBy: { purchasedAt: "desc" },
+        })
+      : Promise.resolve([]),
   ]);
 
   const now = new Date();
@@ -72,30 +74,25 @@ export default async function CartesPage({ searchParams }: Props) {
               <p className="mt-2 text-sm text-[var(--muted)]">{pack.description}</p>
             ) : null}
             <div className="mt-auto pt-4">
-              <form action={buyCreditPack} className="space-y-2">
-                <input type="hidden" name="packId" value={pack.id} />
-                <CgvCheckbox />
-                <WithdrawalCheckbox />
-                {isLocal ? (
-                  <button
-                    type="submit"
-                    formAction={grantCreditPackLocalDev}
-                    className="brand-btn w-full rounded-lg px-4 py-2.5 text-sm"
-                  >
-                    Obtenir sans paiement (local)
-                  </button>
-                ) : null}
-                <button
-                  type="submit"
-                  className={`w-full rounded-lg px-4 py-2.5 text-sm ${
-                    isLocal ? "brand-btn-secondary" : "brand-btn"
-                  }`}
+              {member ? (
+                <form action={buyCreditPack}>
+                  <input type="hidden" name="packId" value={pack.id} />
+                  <ConfirmPurchaseDialog
+                    triggerLabel="Payer par carte bancaire"
+                    summary={packPurchaseSummary(pack)}
+                    requireWithdrawal
+                    localAction={isLocal ? grantCreditPackLocalDev : undefined}
+                  />
+                </form>
+              ) : (
+                <Link
+                  href="/compte/connexion?next=/compte/cartes"
+                  className="brand-btn inline-flex w-full justify-center rounded-lg px-4 py-2.5 text-sm"
                 >
                   Payer par carte bancaire
-                </button>
-              </form>
-            </div>
-          </li>
+                </Link>
+              )}
+            </div>          </li>
         ))}
       </ul>
     );
@@ -121,11 +118,11 @@ export default async function CartesPage({ searchParams }: Props) {
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-3xl px-5 py-10 md:px-8">
-        <h1 className="font-display text-3xl font-medium tracking-tight">Mes cartes</h1>
+        <h1 className="font-display text-3xl font-medium tracking-tight">Cartes de crédits</h1>
         <p className="mt-2 text-[var(--muted)]">
           1 crédit = 1 séance. Chaque carte est valable à partir de sa date d&apos;achat, pour la durée indiquée.
         </p>
-        <MemberSubnav />
+        {member ? <MemberSubnav /> : null}
 
         {isLocal ? (
           <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
@@ -173,9 +170,18 @@ export default async function CartesPage({ searchParams }: Props) {
 
         {renderPackSection("collectif")}
 
-        <section className="mt-10">
+        {renderPackSection("individuel")}
+
+        <section id="cartes-achetees" className="mt-10 scroll-mt-24">
           <h2 className="font-display text-xl font-medium">Cartes déjà achetées</h2>
-          {myCards.length === 0 ? (
+          {!member ? (
+            <Link
+              href="/compte/connexion?next=/compte/cartes"
+              className="brand-btn mt-3 inline-flex rounded-lg px-5 py-2.5 text-sm"
+            >
+              Se connecter pour voir mes cartes
+            </Link>
+          ) : myCards.length === 0 ? (
             <p className="mt-3 text-sm text-[var(--muted)]">Vous n&apos;avez pas encore de carte.</p>
           ) : (
             <ul className="mt-4 space-y-2">
@@ -211,10 +217,7 @@ export default async function CartesPage({ searchParams }: Props) {
               })}
             </ul>
           )}
-        </section>
-
-        {renderPackSection("individuel")}
-      </main>
+        </section>      </main>
     </div>
   );
 }

@@ -171,7 +171,7 @@ export default async function ComptePage({ searchParams }: Props) {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Link href="/compte/cartes" className="brand-btn-secondary rounded-lg px-4 py-2 text-sm">
+              <Link href="/compte/cartes#cartes-achetees" className="brand-btn-secondary rounded-lg px-4 py-2 text-sm">
                 Voir mes cartes
               </Link>
               <Link href="/reserver-une-seance" className="brand-btn rounded-lg px-4 py-2 text-sm">

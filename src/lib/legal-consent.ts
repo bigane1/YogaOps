@@ -2,13 +2,9 @@ import { createHash } from "node:crypto";
 import { getLandingContent } from "@/lib/landing-content";
 import { prisma } from "@/lib/prisma";
 
-/** Libellé exact de la case CGV (conservé tel quel dans la preuve d'acceptation). */
-export const CGV_CHECKBOX_TEXT =
-  "J'ai lu et j'accepte les CGV, y compris les conditions d'annulation.";
+import { CGV_CHECKBOX_TEXT, WITHDRAWAL_CHECKBOX_TEXT } from "@/lib/consent-texts";
 
-/** Case supplémentaire obligatoire pour l'achat d'une carte de crédits. */
-export const WITHDRAWAL_CHECKBOX_TEXT =
-  "Je demande à pouvoir utiliser mes crédits dès maintenant et je reconnais que, si je me rétracte, je devrai régler les séances déjà utilisées.";
+export { CGV_CHECKBOX_TEXT, WITHDRAWAL_CHECKBOX_TEXT };
 
 export type ConsentKind = "cgv" | "withdrawal_waiver";
 export type ConsentSubject = "booking" | "credit_pack";

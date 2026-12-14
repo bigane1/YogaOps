@@ -18,7 +18,7 @@ import {
 } from "@/lib/db";
 import { getLandingContent } from "@/lib/landing-content";
 import { INDIVIDUAL_WHATSAPP_URL } from "@/lib/contact-links";
-import { CgvCheckbox } from "@/components/consent-checkboxes";
+import { ConfirmPurchaseDialog } from "@/components/confirm-purchase-dialog";
 import { cancelWindowHours } from "@/lib/booking-policy";
 import { packMatchesCourseType, packValidityLabel } from "@/lib/credits";
 import {
@@ -26,6 +26,7 @@ import {
   PACK_CATEGORY_INFO,
   PACK_CATEGORY_TITLES,
   splitPacksByCategory,
+  type PackCategory,
 } from "@/lib/credit-packs";
 import { formatPriceEur, getOffers } from "@/lib/offers";
 import { getCurrentMember, isMemberProfileComplete, memberDisplayName } from "@/lib/member-auth";
@@ -64,13 +65,15 @@ export default async function ReserverPage({ searchParams }: Props) {
   const todayStart = startOfSiteDay();
   const todayKey = toSiteDateKey(new Date());
   const typeParam = params.type ? String(params.type) : "";
-  // Cours individuel : plus de calendrier, la réservation se fait par WhatsApp.
-  if (typeParam === "individual") redirect(INDIVIDUAL_WHATSAPP_URL);
+  // Cours individuel : pas de calendrier ; cartes individuelles puis réservation par WhatsApp.
+  const individualSelected = typeParam === "individual";
   const typeSelected = typeParam === "collective" || typeParam === "techWomen";
   const bookingGroup = resolveReserverBookingGroup(typeParam || undefined);
-  // Après un clic sur un cours collectif (mardi ou vendredi) : uniquement les cartes collectives.
-  const collectivePacks = typeSelected
-    ? splitPacksByCategory(await getSellablePacks()).collectif
+  const offerSelected = typeSelected || individualSelected;
+  // Après un clic sur un cours : uniquement les cartes de sa catégorie (collectives ou individuelles).
+  const packCategoryShown: PackCategory = individualSelected ? "individuel" : "collectif";
+  const categoryPacks = offerSelected
+    ? splitPacksByCategory(await getSellablePacks())[packCategoryShown]
     : [];
   const enabledWeekdays = getReserverWeekdaysForGroup(bookingGroup, landing);
   const selectedDateKey = params.date ?? todayKey;
@@ -281,7 +284,7 @@ export default async function ReserverPage({ searchParams }: Props) {
         ) : null}
 
         <section className="mt-8">
-          {typeSelected ? (
+          {offerSelected ? (
             <>
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
@@ -305,12 +308,16 @@ export default async function ReserverPage({ searchParams }: Props) {
                   imageUrl={
                     bookingGroup === "techWomen"
                       ? landing.techWomenOfferImageUrl
-                      : landing.collectiveOfferImageUrl
+                      : bookingGroup === "individual"
+                        ? landing.individualOfferImageUrl
+                        : landing.collectiveOfferImageUrl
                   }
                   imageAlt={
                     bookingGroup === "techWomen"
                       ? "Cours collectif du vendredi en ligne"
-                      : "Cours de yoga collectif en ligne"
+                      : bookingGroup === "individual"
+                        ? "Accompagnement individuel en yoga"
+                        : "Cours de yoga collectif en ligne"
                   }
                   meta={offers[bookingGroup].meta}
                   href={offers[bookingGroup].href}
@@ -749,14 +756,13 @@ export default async function ReserverPage({ searchParams }: Props) {
                             avant le cours.
                           </p>
                           <p className="text-xs text-[var(--muted)]">Paiement CB uniquement.</p>
-                          <CgvCheckbox disabled={!canBook} />
-                          <button
-                            type="submit"
-                            disabled={!canBook}
-                            className="brand-btn brand-btn-sm w-fit rounded-lg px-4 py-2 disabled:opacity-50"
-                          >
-                            Confirmer
-                          </button>
+                          <ConfirmPurchaseDialog
+                            triggerLabel="Confirmer"
+                            triggerClassName="brand-btn brand-btn-sm w-fit rounded-lg px-4 py-2"
+                            triggerDisabled={!canBook}
+                            title="Confirmez votre réservation"
+                            summary={`${selectedSlotForForm.course.title}. Séance à l'unité : ${formatPriceEur(selectedSlotForForm.course.priceEur)} (paiement par carte bancaire), ou 1 crédit si vous utilisez une carte. Annulation possible jusqu'à ${cancelWindowHours(selectedSlotForForm.course)} h avant le cours.`}
+                          />
                         </form>
                       );
                     })()}
@@ -775,13 +781,22 @@ export default async function ReserverPage({ searchParams }: Props) {
           </section>
         ) : null}
 
-        {typeSelected ? (
-          <section id="cartes-collectives" className="booking-panel mt-8 scroll-mt-24">
-            <h2 className="font-display text-lg font-medium">{PACK_CATEGORY_TITLES.collectif}</h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">{PACK_CATEGORY_INFO.collectif}</p>
-            {collectivePacks.length > 0 ? (
-              <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-                {collectivePacks.map((pack) => (
+        {offerSelected ? (
+          <section
+            id={individualSelected ? "cartes-individuelles" : "cartes-collectives"}
+            className="booking-panel mt-8 scroll-mt-24"
+          >
+            <h2 className="font-display text-lg font-medium">
+              {PACK_CATEGORY_TITLES[packCategoryShown]}
+            </h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              {PACK_CATEGORY_INFO[packCategoryShown]}
+            </p>
+            {categoryPacks.length > 0 ? (
+              <ul
+                className={`mt-4 grid gap-3 ${individualSelected ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}
+              >
+                {categoryPacks.map((pack) => (
                   <li key={pack.id} className="brand-card flex flex-col rounded-xl p-4">
                     <h3 className="font-display text-base font-medium">{pack.name}</h3>
                     <p className="mt-1 text-xl font-semibold tabular-nums">{pack.priceEur} €</p>
@@ -792,7 +807,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                       {`Valable ${packValidityLabel(pack)} à partir de l'achat`}
                     </p>
                     <Link
-                      href="/compte/cartes#cartes-collectives"
+                      href={`/compte/cartes#cartes-${individualSelected ? "individuelles" : "collectives"}`}
                       className="brand-btn brand-btn-sm mt-3 w-fit rounded-lg px-4 py-2 text-sm"
                     >
                       Acheter cette carte
@@ -801,9 +816,18 @@ export default async function ReserverPage({ searchParams }: Props) {
                 ))}
               </ul>
             ) : null}
+            {individualSelected ? (
+              <a
+                href={INDIVIDUAL_WHATSAPP_URL}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="brand-btn mt-6 inline-flex rounded-lg px-5 py-2.5 text-sm"
+              >
+                Choisir mon créneau sur WhatsApp
+              </a>
+            ) : null}
           </section>
         ) : null}
-
       </main>    </div>
   );
 }
