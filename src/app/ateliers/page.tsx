@@ -54,7 +54,9 @@ export default async function AteliersPage({ searchParams }: Props) {
               {workshops.map((workshop) => (
                 <li key={workshop.title} className="offer-card">
                   <h3 className="font-medium">{workshop.title}</h3>
-                  <p className="text-sm text-[var(--muted)] leading-relaxed">{workshop.description}</p>
+                  {workshop.description.trim() ? (
+                    <p className="text-sm text-[var(--muted)] leading-relaxed">{workshop.description}</p>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -65,7 +67,9 @@ export default async function AteliersPage({ searchParams }: Props) {
                 return (
                   <article key={slot.id} className="offer-card">
                     <h3 className="font-display text-lg font-medium">{slot.course.title}</h3>
-                    <p className="text-sm text-[var(--muted)]">{slot.course.description}</p>
+                    {slot.course.description.trim() ? (
+                      <p className="text-sm text-[var(--muted)]">{slot.course.description}</p>
+                    ) : null}
                     <div className="space-y-1 text-sm text-[var(--muted)]">
                       <p>{formatDateFR(slot.startsAt)}</p>
                       <p>{slot.course.durationMin} min</p>

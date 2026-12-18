@@ -368,7 +368,7 @@ export const defaultLandingContent: LandingContent = {
   techWomenCtaLabel: "Réserver le cours du vendredi",
   offerCollectiveLabel: "Séances collectives — en ligne",
   offerCollectiveTitle: "Votre pause opérationnelle",
-  offerCollectiveDescription: "Un moment en petit groupe pour bouger, respirer et relâcher les tensions.",
+  offerCollectiveDescription: "",
   offerCollectiveMeta: [
     "Mardi midi",
     "En ligne",
@@ -381,8 +381,7 @@ export const defaultLandingContent: LandingContent = {
     "https://images.pexels.com/photos/3822622/pexels-photo-3822622.jpeg?auto=compress&cs=tinysrgb&w=1200",
   offerTechLabel: "Séances collectives du vendredi — en ligne",
   offerTechTitle: "Votre reset, entre femmes tech",
-  offerTechDescription:
-    "Un moment entre femmes de la tech pour bouger, respirer et relâcher les tensions.",
+  offerTechDescription: "",
   offerTechMeta: [
     "Vendredi midi",
     "En ligne",
@@ -392,8 +391,7 @@ export const defaultLandingContent: LandingContent = {
   ],
   offerIndividualLabel: "Accompagnement individuel",
   offerIndividualTitle: "Votre pause, sur-mesure",
-  offerIndividualDescription:
-    "Un moment rien qu'à vous, pour travailler sur ce qui vous pèse le plus.",
+  offerIndividualDescription: "",
   offerIndividualMeta: [
     "1h",
     "En ligne ou en présentiel",
@@ -936,10 +934,6 @@ export async function upgradeOfferMarketingCopyIfLegacy() {
     defaultLandingContent.offerCollectiveTitle,
   );
   await prisma.$executeRawUnsafe(
-    `UPDATE LandingContent SET offerCollectiveDescription = ? WHERE id = 1 AND offerCollectiveDescription IN ('40 minutes de mouvement, respiration et relachement.', 'Réservez un créneau à l''unité ou avec une carte de crédits.')`,
-    defaultLandingContent.offerCollectiveDescription,
-  );
-  await prisma.$executeRawUnsafe(
     `UPDATE LandingContent SET offerCollectiveMeta = ? WHERE id = 1 AND (offerCollectiveMeta LIKE 'Tous les mardis%' OR offerCollectiveMeta LIKE 'En ligne%Paiement CB%' OR offerCollectiveMeta = 'En ligne\nPaiement CB\nCartes de crédits')`,
     defaultLandingContent.offerCollectiveMeta.join("\n"),
   );
@@ -964,10 +958,6 @@ export async function upgradeOfferMarketingCopyIfLegacy() {
   await prisma.$executeRawUnsafe(
     `UPDATE LandingContent SET offerIndividualTitle = ? WHERE id = 1 AND offerIndividualTitle IN ('Accompagnement individuel')`,
     defaultLandingContent.offerIndividualTitle,
-  );
-  await prisma.$executeRawUnsafe(
-    `UPDATE LandingContent SET offerIndividualDescription = ? WHERE id = 1 AND offerIndividualDescription IN ('Pour ralentir à votre rythme et retrouver de la clarté mentale.', 'Sur rendez-vous, en ligne. Paiement unitaire ou carte de crédits.')`,
-    defaultLandingContent.offerIndividualDescription,
   );
   await prisma.$executeRawUnsafe(
     `UPDATE LandingContent SET offerIndividualMeta = ? WHERE id = 1 AND (offerIndividualMeta LIKE 'En ligne ou à Carrières%' OR offerIndividualMeta = 'En ligne\nÀ l''unité\nCartes de crédits')`,
@@ -1042,13 +1032,10 @@ export async function upgradeExpandedSectionsIfEmpty() {
     ["techWomenCtaLabel", defaultLandingContent.techWomenCtaLabel],
     ["offerCollectiveLabel", defaultLandingContent.offerCollectiveLabel],
     ["offerCollectiveTitle", defaultLandingContent.offerCollectiveTitle],
-    ["offerCollectiveDescription", defaultLandingContent.offerCollectiveDescription],
     ["offerTechLabel", defaultLandingContent.offerTechLabel],
     ["offerTechTitle", defaultLandingContent.offerTechTitle],
-    ["offerTechDescription", defaultLandingContent.offerTechDescription],
     ["offerIndividualLabel", defaultLandingContent.offerIndividualLabel],
     ["offerIndividualTitle", defaultLandingContent.offerIndividualTitle],
-    ["offerIndividualDescription", defaultLandingContent.offerIndividualDescription],
     ["entreprisesHeroTitle", defaultLandingContent.entreprisesHeroTitle],
     ["entreprisesHeroText", defaultLandingContent.entreprisesHeroText],
     ["entreprisesWhyTitle", defaultLandingContent.entreprisesWhyTitle],
@@ -1225,8 +1212,7 @@ export async function getLandingContent(): Promise<LandingContent> {
       row.offerCollectiveLabel || defaultLandingContent.offerCollectiveLabel,
     offerCollectiveTitle:
       row.offerCollectiveTitle || defaultLandingContent.offerCollectiveTitle,
-    offerCollectiveDescription:
-      row.offerCollectiveDescription || defaultLandingContent.offerCollectiveDescription,
+    offerCollectiveDescription: row.offerCollectiveDescription ?? "",
     offerCollectiveMeta: parseItems(
       row.offerCollectiveMeta,
       defaultLandingContent.offerCollectiveMeta,
@@ -1235,15 +1221,13 @@ export async function getLandingContent(): Promise<LandingContent> {
       row.techWomenOfferImageUrl || defaultLandingContent.techWomenOfferImageUrl,
     offerTechLabel: row.offerTechLabel || defaultLandingContent.offerTechLabel,
     offerTechTitle: row.offerTechTitle || defaultLandingContent.offerTechTitle,
-    offerTechDescription:
-      row.offerTechDescription || defaultLandingContent.offerTechDescription,
+    offerTechDescription: row.offerTechDescription ?? "",
     offerTechMeta: parseItems(row.offerTechMeta, defaultLandingContent.offerTechMeta),
     offerIndividualLabel:
       row.offerIndividualLabel || defaultLandingContent.offerIndividualLabel,
     offerIndividualTitle:
       row.offerIndividualTitle || defaultLandingContent.offerIndividualTitle,
-    offerIndividualDescription:
-      row.offerIndividualDescription || defaultLandingContent.offerIndividualDescription,
+    offerIndividualDescription: row.offerIndividualDescription ?? "",
     offerIndividualMeta: parseItems(
       row.offerIndividualMeta,
       defaultLandingContent.offerIndividualMeta,

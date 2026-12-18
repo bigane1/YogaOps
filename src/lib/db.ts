@@ -240,9 +240,12 @@ async function deactivateDuplicateThreeSessionPacks() {
  * achetées gardent leurs règles d'utilisation).
  */
 const SHORT_OFFER_DESCRIPTIONS = {
-  offerCollectiveDescription: defaultLandingContent.offerCollectiveDescription,
-  offerTechDescription: defaultLandingContent.offerTechDescription,
-  offerIndividualDescription: defaultLandingContent.offerIndividualDescription,
+  offerCollectiveDescription:
+    "Un moment en petit groupe pour bouger, respirer et relâcher les tensions.",
+  offerTechDescription:
+    "Un moment entre femmes de la tech pour bouger, respirer et relâcher les tensions.",
+  offerIndividualDescription:
+    "Un moment rien qu'à vous, pour travailler sur ce qui vous pèse le plus.",
 } as const;
 
 /** Remplace une seule fois les descriptions affichées sur les trois cartes de cours. */

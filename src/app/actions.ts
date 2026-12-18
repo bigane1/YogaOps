@@ -1576,20 +1576,18 @@ export async function updateLandingContent(formData: FormData) {
       formData.get("offerCollectiveTitle"),
       defaultLandingContent.offerCollectiveTitle,
     ),
-    offerCollectiveDescription: toText(
-      formData.get("offerCollectiveDescription"),
-      defaultLandingContent.offerCollectiveDescription,
-    ),
+    offerCollectiveDescription: formData.has("offerCollectiveDescription")
+      ? String(formData.get("offerCollectiveDescription") ?? "").trim()
+      : current.offerCollectiveDescription,
     offerCollectiveMeta: toItems(
       formData.get("offerCollectiveMeta"),
       defaultLandingContent.offerCollectiveMeta,
     ),
     offerTechLabel: toText(formData.get("offerTechLabel"), defaultLandingContent.offerTechLabel),
     offerTechTitle: toText(formData.get("offerTechTitle"), defaultLandingContent.offerTechTitle),
-    offerTechDescription: toText(
-      formData.get("offerTechDescription"),
-      defaultLandingContent.offerTechDescription,
-    ),
+    offerTechDescription: formData.has("offerTechDescription")
+      ? String(formData.get("offerTechDescription") ?? "").trim()
+      : current.offerTechDescription,
     offerTechMeta: toItems(formData.get("offerTechMeta"), defaultLandingContent.offerTechMeta),
     offerIndividualLabel: toText(
       formData.get("offerIndividualLabel"),
@@ -1599,10 +1597,9 @@ export async function updateLandingContent(formData: FormData) {
       formData.get("offerIndividualTitle"),
       defaultLandingContent.offerIndividualTitle,
     ),
-    offerIndividualDescription: toText(
-      formData.get("offerIndividualDescription"),
-      defaultLandingContent.offerIndividualDescription,
-    ),
+    offerIndividualDescription: formData.has("offerIndividualDescription")
+      ? String(formData.get("offerIndividualDescription") ?? "").trim()
+      : current.offerIndividualDescription,
     offerIndividualMeta: toItems(
       formData.get("offerIndividualMeta"),
       defaultLandingContent.offerIndividualMeta,

@@ -119,7 +119,9 @@ function CourseCard({ course }: { course: { title: string; description: string; 
       )}
       <div className="flex flex-1 flex-col p-6">
         <h3 className="text-lg font-semibold">{course.title}</h3>
-        <p className="mt-2 text-sm opacity-80">{course.description}</p>
+        {course.description.trim() ? (
+          <p className="mt-2 text-sm opacity-80">{course.description}</p>
+        ) : null}
 
         {/* Méta */}
         <div className="mt-4 flex flex-wrap gap-3 text-xs opacity-70">

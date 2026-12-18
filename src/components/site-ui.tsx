@@ -75,7 +75,9 @@ export function OfferCard({
         <h3 className="font-display text-xl font-semibold leading-snug md:text-[1.35rem]">
           {title}
         </h3>
-        <p className="text-sm text-[var(--muted)] leading-relaxed md:text-base">{description}</p>
+        {description.trim() ? (
+          <p className="text-sm text-[var(--muted)] leading-relaxed md:text-base">{description}</p>
+        ) : null}
         {meta && meta.length > 0 ? (
           <div className={`flex flex-wrap gap-2 pt-1 ${cta ? "" : "mt-auto"}`}>
             {meta.map((item) => (
