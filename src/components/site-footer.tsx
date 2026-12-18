@@ -8,14 +8,14 @@ export async function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-[var(--border-soft)] bg-[var(--beige)]">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 py-10 text-sm md:px-8">
-        <div className="grid gap-8 md:grid-cols-3">
-          <div className="space-y-1">
+        <div className="grid grid-cols-1 gap-8 text-left md:grid-cols-3">
+          <div className="space-y-1 md:col-start-3 md:row-start-1">
             <p className="font-display text-base font-medium">YogaOps</p>
             <p className="text-[var(--muted)]">{stripContactLabel(landing.footerAddress)}</p>
             <p className="text-[var(--muted)]">{stripContactLabel(landing.footerPhone)}</p>
             <p className="text-[var(--muted)]">{stripContactLabel(landing.footerEmail)}</p>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 md:col-start-2 md:row-start-1">
             <Link href="/compte" className="text-[var(--muted)] hover:text-[var(--foreground)]">
               Mon compte
             </Link>
@@ -29,7 +29,7 @@ export async function SiteFooter() {
               Tarifs
             </Link>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 md:col-start-1 md:row-start-1">
             <Link href="/a-propos-de-moi" className="text-[var(--muted)] hover:text-[var(--foreground)]">
               Qui suis-je ?
             </Link>
