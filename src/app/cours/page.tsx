@@ -1,7 +1,10 @@
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, Clock, Users, Wifi, MapPin, Star } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
+import { withImageCacheBust } from "@/lib/landing-content";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
@@ -103,7 +106,7 @@ export default async function CoursPage() {
   );
 }
 
-function CourseCard({ course }: { course: { title: string; description: string; benefits: string; coverImage: string; location: string; durationMin: number; priceEur: number; capacity: number } }) {
+function CourseCard({ course }: { course: { title: string; description: string; benefits: string; coverImage: string; location: string; durationMin: number; priceEur: number; capacity: number; updatedAt: Date } }) {
   const benefits = parseBenefits(course.benefits);
 
   return (
@@ -111,7 +114,7 @@ function CourseCard({ course }: { course: { title: string; description: string; 
       {course.coverImage && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={course.coverImage}
+          src={withImageCacheBust(course.coverImage, course.updatedAt.toISOString())}
           alt={course.title}
           className="h-48 w-full object-cover"
           loading="lazy"

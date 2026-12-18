@@ -45,6 +45,22 @@ const nextConfig: NextConfig = {
         source: "/admin",
         headers: [{ key: "Cache-Control", value: "no-store, must-revalidate" }],
       },
+      ...[
+        "/cgv",
+        "/cgu",
+        "/mentions-legales",
+        "/politique-de-confidentialite",
+        "/cours",
+        "/tarifs",
+        "/blog",
+        "/ateliers",
+        "/entreprise",
+        "/contact",
+        "/reserver-une-seance",
+      ].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "no-store, must-revalidate" }],
+      })),
     ];
   },
 };

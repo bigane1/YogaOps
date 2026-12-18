@@ -42,6 +42,8 @@ function revalidateMemberPaths() {
   revalidatePath("/compte");
   revalidatePath("/compte/cartes");
   revalidatePath("/reserver-une-seance");
+  revalidatePath("/tarifs");
+  revalidatePath("/accueil");
   revalidatePath("/admin/cartes");
   revalidatePath("/admin/clients");
 }

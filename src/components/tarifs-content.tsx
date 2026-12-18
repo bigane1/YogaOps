@@ -17,6 +17,7 @@ type Pack = {
   validityDays: number;
   validityMonths: number;
   eligibility: string;
+  description?: string;
 };
 
 type Props = {
@@ -107,6 +108,7 @@ export function TarifsContent({ offers, packs, discoveryPriceEur, compact = fals
                         {pack.name} : {formatPriceEur(pack.priceEur)}, {pack.creditCount} crédit
                         {pack.creditCount > 1 ? "s" : ""}, valable {packValidityLabel(pack)} (
                         {formatPriceEur(pack.priceEur / pack.creditCount)} la séance)
+                        {pack.description?.trim() ? ` — ${pack.description.trim()}` : ""}
                       </li>
                     ))}
                   </ul>

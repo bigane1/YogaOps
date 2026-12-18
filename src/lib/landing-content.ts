@@ -1176,16 +1176,124 @@ export async function upgradeStoredSpellingOnce() {
   );
 }
 
-export async function getLandingContent(): Promise<LandingContent> {
+const LANDING_COLUMNS = new Set<string>([
+  "heroTitle",
+  "heroSubtitle",
+  "heroIntro",
+  "heroImage1Url",
+  "heroImage2Url",
+  "collectiveOfferImageUrl",
+  "individualOfferImageUrl",
+  "presentielOfferImageUrl",
+  "techWomenOfferImageUrl",
+  "whyTitle",
+  "whyParagraphs",
+  "formatTitle",
+  "formatText",
+  "formatItems",
+  "techWomenLabel",
+  "techWomenTitle",
+  "techWomenParagraphs",
+  "techWomenCtaLabel",
+  "offerCollectiveLabel",
+  "offerCollectiveTitle",
+  "offerCollectiveDescription",
+  "offerCollectiveMeta",
+  "offerTechLabel",
+  "offerTechTitle",
+  "offerTechDescription",
+  "offerTechMeta",
+  "offerIndividualLabel",
+  "offerIndividualTitle",
+  "offerIndividualDescription",
+  "offerIndividualMeta",
+  "specializationMessage",
+  "fatigueMessage",
+  "enterpriseMessage",
+  "outdoorMessage",
+  "firstSessionOffer",
+  "socialProofTitle",
+  "socialProofItems",
+  "chairYogaTitle",
+  "chairYogaText",
+  "chairYogaItems",
+  "chairYogaImageUrl",
+  "entreprisesHeroTitle",
+  "entreprisesHeroText",
+  "entreprisesWhyTitle",
+  "entreprisesWhyItems",
+  "entreprisesHowTitle",
+  "entreprisesHowItems",
+  "entreprisesCtaLabel",
+  "ateliersPageTitle",
+  "ateliersPageIntro",
+  "ateliersWorkshops",
+  "ateliersAnnounceText",
+  "ateliersSignupTitle",
+  "ateliersSignupButtonLabel",
+  "ateliersBlogTitle",
+  "ateliersBlogIntro",
+  "homepageSectionOrder",
+  "reserverCollectiveWeekdays",
+  "reserverTechWomenWeekdays",
+  "reserverIndividualWeekdays",
+  "reserverTechWomenMatch",
+  "teacherBioTitle",
+  "teacherBioText",
+  "teacherPhotoUrl",
+  "practicalInfoTitle",
+  "practicalInfoItems",
+  "finalCtaTitle",
+  "finalCtaText",
+  "finalCtaButtonLabel",
+  "footerAddress",
+  "footerPhone",
+  "footerEmail",
+  "facebookUrl",
+  "instagramUrl",
+  "tiktokUrl",
+  "linkedinUrl",
+  "cgvContent",
+  "cguContent",
+  "legalNoticeContent",
+  "privacyContent",
+  "offerCollectiveSchedule",
+  "offerTechSchedule",
+  "offerIndividualSchedule",
+  "offerCollectiveCredits",
+  "offerTechCredits",
+  "offerIndividualCredits",
+  "extraOfferTitle",
+  "extraOfferDescription",
+  "extraOfferPrice",
+  "extraOfferButtonLabel",
+  "extraOfferButtonUrl",
+]);
+
+/** Met à jour seulement les champs envoyés. Le reste de la ligne n'est pas réécrit. */
+export async function updateLandingFields(
+  fields: Partial<LandingContent>,
+): Promise<void> {
   await seedLandingContentIfMissing();
-  await upgradeLegalTemplatesIfNeeded();
-  await upgradeOfferImagesIfEmpty();
-  await upgradeCollectiveOfferImageIfLegacy();
-  await upgradeHomeSectionsIfEmpty();
-  await upgradeOfferMarketingCopyIfLegacy();
-  await upgradeExpandedSectionsIfEmpty();
-  await upgradeHeroCopyOnce();
-  await upgradeStoredSpellingOnce();
+  const assignments: string[] = [];
+  const values: string[] = [];
+  for (const [key, raw] of Object.entries(fields)) {
+    if (!LANDING_COLUMNS.has(key) || raw === undefined) continue;
+    assignments.push(`${key} = ?`);
+    values.push(Array.isArray(raw) ? raw.join("\n") : String(raw));
+  }
+  if (assignments.length === 0) return;
+  assignments.push("updatedAt = CURRENT_TIMESTAMP");
+  await prisma.$executeRawUnsafe(
+    `UPDATE LandingContent SET ${assignments.join(", ")} WHERE id = 1`,
+    ...values,
+  );
+}
+
+export async function getLandingContent(): Promise<LandingContent> {
+  // Lecture seule. Les anciens textes du code ne sont réécrits en base que s'ils
+  // servent de secours à un champ vide, au moment de l'affichage, pas à chaque visite.
+  await seedLandingContentIfMissing();
   const rows = (await prisma.$queryRawUnsafe<LandingRow[]>(
     "SELECT * FROM LandingContent WHERE id = 1 LIMIT 1",
   )) as LandingRow[];

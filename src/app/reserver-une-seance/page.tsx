@@ -17,7 +17,7 @@ import {
   startOfSiteDay,
   toSiteDateKey,
 } from "@/lib/db";
-import { getLandingContent } from "@/lib/landing-content";
+import { getLandingContent, withImageCacheBust } from "@/lib/landing-content";
 import { INDIVIDUAL_WHATSAPP_URL } from "@/lib/contact-links";
 import { ConfirmPurchaseDialog } from "@/components/confirm-purchase-dialog";
 import { cancelWindowHours } from "@/lib/booking-policy";
@@ -310,13 +310,14 @@ export default async function ReserverPage({ searchParams }: Props) {
                   title={offers[bookingGroup].courseName}
                   audience={offers[bookingGroup].audience}
                   description={offers[bookingGroup].description}
-                  imageUrl={
+                  imageUrl={withImageCacheBust(
                     bookingGroup === "techWomen"
                       ? landing.techWomenOfferImageUrl
                       : bookingGroup === "individual"
                         ? landing.individualOfferImageUrl
-                        : landing.collectiveOfferImageUrl
-                  }
+                        : landing.collectiveOfferImageUrl,
+                    landing.updatedAt ?? "",
+                  )}
                   imageAlt={
                     bookingGroup === "techWomen"
                       ? "Cours collectif du vendredi en ligne"
@@ -341,7 +342,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                   title={offers.collective.courseName}
                   audience={offers.collective.audience}
                   description={offers.collective.description}
-                  imageUrl={landing.collectiveOfferImageUrl}
+                  imageUrl={withImageCacheBust(landing.collectiveOfferImageUrl, landing.updatedAt ?? "")}
                   imageAlt="Cours de yoga collectif en ligne"
                   meta={offers.collective.meta}
                   href={offers.collective.href}
@@ -350,7 +351,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                   title={offers.techWomen.courseName}
                   audience={offers.techWomen.audience}
                   description={offers.techWomen.description}
-                  imageUrl={landing.techWomenOfferImageUrl}
+                  imageUrl={withImageCacheBust(landing.techWomenOfferImageUrl, landing.updatedAt ?? "")}
                   imageAlt="Cours collectif du vendredi en ligne"
                   meta={offers.techWomen.meta}
                   href={offers.techWomen.href}
@@ -360,7 +361,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                   title={offers.individual.courseName}
                   audience={offers.individual.audience}
                   description={offers.individual.description}
-                  imageUrl={landing.individualOfferImageUrl}
+                  imageUrl={withImageCacheBust(landing.individualOfferImageUrl, landing.updatedAt ?? "")}
                   imageAlt="Accompagnement individuel en yoga"
                   meta={offers.individual.meta}
                   href={offers.individual.href}

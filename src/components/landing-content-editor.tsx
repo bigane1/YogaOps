@@ -31,7 +31,7 @@ type LandingContentEditorProps = {
 
 export function LandingContentEditor({ landing, page }: LandingContentEditorProps) {
   return (
-    <div>
+    <div key={landing.updatedAt ?? ""}>
       {page !== "reserver" && page !== "legal" ? (
         <div className="rounded-lg border border-[var(--border-soft)] bg-[var(--beige)]/50 p-4 text-sm text-[var(--muted)]">
           <p className="font-medium text-[var(--foreground)]">Chaque section a son bouton d&apos;enregistrement</p>

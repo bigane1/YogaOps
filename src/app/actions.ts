@@ -20,7 +20,7 @@ import {
   sendRefundEmail,
   sendSubscriptionActivationEmail,
 } from "@/lib/mail";
-import { defaultLandingContent, getLandingContent, isCustomUploadedImage, isStockPlaceholderImage, updateLandingContentInDb, type LandingContent } from "@/lib/landing-content";
+import { defaultLandingContent, getLandingContent, isCustomUploadedImage, isStockPlaceholderImage, updateLandingContentInDb, updateLandingFields, type LandingContent } from "@/lib/landing-content";
 import { resolveHomepageSectionOrder } from "@/lib/homepage-sections-config";
 import { getCurrentMember, isMemberProfileComplete, memberDisplayName } from "@/lib/member-auth";
 import { adminError, adminOk, type AdminResult } from "@/lib/admin-result";
@@ -182,6 +182,10 @@ async function isAdmin(): Promise<boolean> {
 function revalidatePublicAndAdmin() {
   revalidatePath("/admin", "layout");
   revalidatePath("/", "layout");
+  revalidatePath("/accueil");
+  revalidatePath("/a-propos-de-moi");
+  revalidatePath("/contact");
+  revalidatePath("/cours");
   revalidatePath("/reserver-une-seance");
   revalidatePath("/tarifs");
   revalidatePath("/blog");
@@ -190,6 +194,9 @@ function revalidatePublicAndAdmin() {
   revalidatePath("/cgv");
   revalidatePath("/cgu");
   revalidatePath("/mentions-legales");
+  revalidatePath("/politique-de-confidentialite");
+  revalidatePath("/compte/inscription");
+  revalidatePath("/compte/cartes");
 }
 
 export async function reserveSlot(formData: FormData) {
@@ -859,13 +866,15 @@ export async function updateCourse(formData: FormData) {
   }
 
   try {
+    const description = String(formData.get("description") ?? "").trim();
+    const coverImage = String(formData.get("coverImage") ?? "").trim();
     await prisma.course.update({
       where: { id },
       data: {
         title,
-        description: String(formData.get("description") ?? "").trim(),
+        description,
         benefits: String(formData.get("benefits") ?? "").trim(),
-        coverImage: String(formData.get("coverImage") ?? "").trim(),
+        coverImage,
         type: type === "individuel" ? CourseType.individuel : CourseType.collectif,
         location: location === "presentiel" ? LocationType.presentiel : LocationType.en_ligne,
         durationMin,
@@ -877,6 +886,26 @@ export async function updateCourse(formData: FormData) {
         acceptsCreditPayment,
       },
     });
+    if (!isWorkshop && !isDiscovery) {
+      const landing = await getLandingContent();
+      const group = matchCourseBookingGroup(
+        { type: type === "individuel" ? "individuel" : "collectif", title },
+        landing.reserverTechWomenMatch,
+      );
+      const offers = await getOffers(landing);
+      if (offers[group].course?.id === id) {
+        const patch: Partial<LandingContent> = {};
+        if (group === "collective") patch.offerCollectiveDescription = description;
+        else if (group === "techWomen") patch.offerTechDescription = description;
+        else patch.offerIndividualDescription = description;
+        if (isCustomUploadedImage(coverImage)) {
+          if (group === "collective") patch.collectiveOfferImageUrl = coverImage;
+          else if (group === "techWomen") patch.techWomenOfferImageUrl = coverImage;
+          else patch.individualOfferImageUrl = coverImage;
+        }
+        await updateLandingFields(patch);
+      }
+    }
   } catch (error) {
     console.error("[updateCourse]", error);
     redirect(`/admin/cours?error=update&course=${id}#course-${id}`);
@@ -946,24 +975,28 @@ export async function updateOffer(formData: FormData) {
       });
     }
 
-    const next = { ...landing };
     if (group === "collective") {
-      next.offerCollectiveTitle = cardTitle;
-      next.offerCollectiveDescription = description;
-      next.offerCollectiveSchedule = schedule;
-      next.offerCollectiveCredits = creditsText;
+      await updateLandingFields({
+        offerCollectiveTitle: cardTitle,
+        offerCollectiveDescription: description,
+        offerCollectiveSchedule: schedule,
+        offerCollectiveCredits: creditsText,
+      });
     } else if (group === "techWomen") {
-      next.offerTechTitle = cardTitle;
-      next.offerTechDescription = description;
-      next.offerTechSchedule = schedule;
-      next.offerTechCredits = creditsText;
+      await updateLandingFields({
+        offerTechTitle: cardTitle,
+        offerTechDescription: description,
+        offerTechSchedule: schedule,
+        offerTechCredits: creditsText,
+      });
     } else {
-      next.offerIndividualTitle = cardTitle;
-      next.offerIndividualDescription = description;
-      next.offerIndividualSchedule = schedule;
-      next.offerIndividualCredits = creditsText;
+      await updateLandingFields({
+        offerIndividualTitle: cardTitle,
+        offerIndividualDescription: description,
+        offerIndividualSchedule: schedule,
+        offerIndividualCredits: creditsText,
+      });
     }
-    await updateLandingContentInDb(next);
   } catch (error) {
     if (!failure) {
       console.error("[updateOffer]", error);
@@ -1517,7 +1550,12 @@ export async function updateLandingBlock(formData: FormData): Promise<LandingBlo
     if (blockId === "homepageLayout") {
       merged.homepageSectionOrder = resolveHomepageSectionOrder(merged.homepageSectionOrder);
     }
-    await updateLandingContentInDb(merged);
+    const patch: Partial<LandingContent> = {};
+    for (const field of fields) {
+      if (!formData.has(field)) continue;
+      (patch as Record<string, unknown>)[field] = merged[field];
+    }
+    await updateLandingFields(patch);
     revalidatePublicAndAdmin();
     return { ok: true };
   } catch {
