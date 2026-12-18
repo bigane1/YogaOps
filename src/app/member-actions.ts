@@ -12,11 +12,15 @@ import { adminError, adminOk, type AdminResult } from "@/lib/admin-result";
 import { fixGluedWords } from "@/lib/french-spelling";
 import {
   ACCOUNT_LEGAL_CHECKBOX_TEXT,
+  MARKETING_CHECKBOX_TEXT,
   getCurrentCgvVersion,
   getCurrentPrivacyVersion,
+  getCurrentWithdrawalRightVersion,
+  getMarketingConsentVersion,
   isChecked,
   recordConsent,
 } from "@/lib/legal-consent";
+import { isValidEmail, passwordIssue } from "@/lib/password-rules";
 import { activateCreditPackFromStripe } from "@/lib/credit-purchase";
 import { sendRefundEmail } from "@/lib/mail";
 import { paymentIntentIdOf } from "@/lib/payments";
@@ -44,27 +48,27 @@ function revalidateMemberPaths() {
 
 export async function registerMember(formData: FormData) {
   const email = toText(formData.get("email")).toLowerCase();
-  const password = toText(formData.get("password"));
+  const password = String(formData.get("password") ?? "");
+  const passwordConfirm = String(formData.get("passwordConfirm") ?? "");
   const firstName = toText(formData.get("firstName"));
   const lastName = toText(formData.get("lastName"));
   const phone = toText(formData.get("phone"));
   const next = toText(formData.get("next")) || "/compte";
+  const back = (error: string) =>
+    redirect(`/compte/inscription?error=${error}&next=${encodeURIComponent(next)}`);
 
-  if (!email || !password || password.length < 8) {
-    redirect(`/compte/inscription?error=invalid&next=${encodeURIComponent(next)}`);
-  }
-  if (!firstName || !lastName || !phone) {
-    redirect(`/compte/inscription?error=profile&next=${encodeURIComponent(next)}`);
-  }
-  if (!isChecked(formData.get("acceptLegal"))) {
-    redirect(`/compte/inscription?error=consent&next=${encodeURIComponent(next)}`);
-  }
+  if (!isValidEmail(email)) back("email");
+  if (passwordIssue(password)) back("invalid");
+  if (password !== passwordConfirm) back("mismatch");
+  if (!firstName || !lastName) back("profile");
+  if (!isChecked(formData.get("acceptLegal"))) back("consent");
 
   const existing = await prisma.member.findUnique({ where: { email } });
   if (existing) {
     redirect(`/compte/connexion?error=exists&next=${encodeURIComponent(next)}`);
   }
 
+  const marketingOptIn = isChecked(formData.get("acceptMarketing"));
   const member = await prisma.member.create({
     data: {
       email,
@@ -73,10 +77,12 @@ export async function registerMember(formData: FormData) {
       lastName,
       phone,
       profileComplete: true,
+      marketingOptIn,
     },
   });
 
   const [cgv, privacy] = await Promise.all([getCurrentCgvVersion(), getCurrentPrivacyVersion()]);
+  const withdrawalRight = getCurrentWithdrawalRightVersion();
   const proof = {
     memberId: member.id,
     memberEmail: member.email,
@@ -89,6 +95,23 @@ export async function registerMember(formData: FormData) {
     kind: "privacy",
     cgv: privacy,
     documentKind: "privacy",
+  });
+  await recordConsent(prisma, {
+    ...proof,
+    kind: "withdrawal_right",
+    cgv: withdrawalRight,
+    documentKind: "withdrawal_right",
+  });
+  const marketing = getMarketingConsentVersion(true);
+  await recordConsent(prisma, {
+    memberId: member.id,
+    memberEmail: member.email,
+    subject: "account",
+    kind: "marketing",
+    cgv: marketing,
+    documentKind: "marketing",
+    textShown: MARKETING_CHECKBOX_TEXT,
+    granted: marketingOptIn,
   });
 
   await createMemberSession(member.id);
@@ -156,7 +179,7 @@ export async function completeMemberProfile(formData: FormData) {
   const phone = toText(formData.get("phone"));
   const next = toText(formData.get("next")) || "/compte";
 
-  if (!firstName || !lastName || !phone) {
+  if (!firstName || !lastName) {
     redirect(`/compte/profil?error=profile&next=${encodeURIComponent(next)}`);
   }
 
@@ -167,6 +190,32 @@ export async function completeMemberProfile(formData: FormData) {
 
   revalidateMemberPaths();
   redirect(next);
+}
+
+/** Active ou retire les actualités par e-mail, et conserve la preuve. */
+export async function updateMarketingConsent(formData: FormData) {
+  const member = await getCurrentMember();
+  if (!member) redirect("/compte/connexion?next=/compte/profil");
+
+  const marketingOptIn = isChecked(formData.get("acceptMarketing"));
+  await prisma.member.update({
+    where: { id: member.id },
+    data: { marketingOptIn },
+  });
+  const marketing = getMarketingConsentVersion(true);
+  await recordConsent(prisma, {
+    memberId: member.id,
+    memberEmail: member.email,
+    subject: "account",
+    kind: "marketing",
+    cgv: marketing,
+    documentKind: "marketing",
+    textShown: MARKETING_CHECKBOX_TEXT,
+    granted: marketingOptIn,
+  });
+
+  revalidatePath("/compte/profil");
+  redirect("/compte/profil?marketing=ok");
 }
 
 async function requireAdminPin(): Promise<boolean> {

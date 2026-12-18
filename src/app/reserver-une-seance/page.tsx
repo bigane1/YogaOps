@@ -247,7 +247,7 @@ export default async function ReserverPage({ searchParams }: Props) {
           <div className="brand-card mt-6 rounded-xl p-5">
             <p className="font-medium">Complétez votre profil</p>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Nom, prénom et téléphone sont nécessaires avant une réservation.
+              Le prénom et le nom sont nécessaires avant une réservation.
             </p>
             <Link
               href={`/compte/profil?next=${encodeURIComponent("/reserver-une-seance")}`}

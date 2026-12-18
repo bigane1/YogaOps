@@ -3,12 +3,13 @@ export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { SiteNav } from "@/components/site-nav";
 import { MemberSubnav } from "@/components/member-subnav";
-import { completeMemberProfile } from "@/app/member-actions";
+import { completeMemberProfile, updateMarketingConsent } from "@/app/member-actions";
+import { MARKETING_CHECKBOX_TEXT } from "@/lib/consent-texts";
 import { getCurrentMember } from "@/lib/member-auth";
 
 const field = "brand-field rounded-md px-3 py-2.5 text-sm";
 
-type Props = { searchParams: Promise<{ next?: string; error?: string }> };
+type Props = { searchParams: Promise<{ next?: string; error?: string; marketing?: string }> };
 
 export default async function ProfilPage({ searchParams }: Props) {
   const member = await getCurrentMember();
@@ -26,7 +27,7 @@ export default async function ProfilPage({ searchParams }: Props) {
 
         {params.error === "profile" ? (
           <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            Nom, prénom et téléphone sont obligatoires.
+            Le prénom et le nom sont obligatoires.
           </p>
         ) : null}
 
@@ -58,13 +59,34 @@ export default async function ProfilPage({ searchParams }: Props) {
             <input
               name="phone"
               type="tel"
-              required
               defaultValue={member.phone}
               className={`${field} mt-1`}
             />
           </label>
           <button type="submit" className="brand-btn rounded-lg px-4 py-2.5 text-sm">
             Enregistrer
+          </button>
+        </form>
+
+        <form action={updateMarketingConsent} className="brand-card mt-6 space-y-3 rounded-xl p-6">
+          <h2 className="font-display text-lg font-medium">Actualités</h2>
+          {params.marketing === "ok" ? (
+            <p className="rounded-lg border border-[var(--border-soft)] bg-[var(--accent-soft)] px-3 py-2 text-sm">
+              Votre choix a été enregistré.
+            </p>
+          ) : null}
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="acceptMarketing"
+              value="1"
+              defaultChecked={member.marketingOptIn}
+              className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]"
+            />
+            <span>{MARKETING_CHECKBOX_TEXT}</span>
+          </label>
+          <button type="submit" className="brand-btn rounded-lg px-4 py-2.5 text-sm">
+            Enregistrer mon choix
           </button>
         </form>
       </main>

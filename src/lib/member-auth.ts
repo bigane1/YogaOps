@@ -73,15 +73,9 @@ export async function getCurrentMember() {
 export function isMemberProfileComplete(member: {
   firstName: string;
   lastName: string;
-  phone: string;
   email: string;
 }): boolean {
-  return Boolean(
-    member.firstName.trim() &&
-      member.lastName.trim() &&
-      member.phone.trim() &&
-      member.email.trim(),
-  );
+  return Boolean(member.firstName.trim() && member.lastName.trim() && member.email.trim());
 }
 
 export function memberDisplayName(member: {

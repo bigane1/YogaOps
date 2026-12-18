@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { cancelWindowHours, formatDateShortFr } from "@/lib/booking-policy";
+import { marketingUnsubscribeUrl, memberAllowsPromotion } from "@/lib/marketing";
 
 /** Justificatif de paiement joint à l'e-mail de confirmation (reçu). */
 export type PaymentReceiptInfo = {
@@ -441,6 +442,41 @@ export async function sendSubscriptionActivationEmail(
     subject: `YogaOps - Abonnement activé : ${input.planName}`,
     text,
   });
+}
+
+/**
+ * E-mail d'actualités (cours, ateliers, offres). N'est jamais envoyé sans la case cochée.
+ * Chaque message contient un lien de désinscription vers le site.
+ */
+export async function sendPromotionalEmail(input: {
+  memberId: string;
+  email: string;
+  marketingOptIn: boolean;
+  subject: string;
+  text: string;
+}): Promise<boolean> {
+  if (!memberAllowsPromotion({ marketingOptIn: input.marketingOptIn })) return false;
+
+  const transporter = getTransporter();
+  if (!transporter) return false;
+
+  const from = process.env.SMTP_FROM ?? process.env.SMTP_USER;
+  const unsubscribe = marketingUnsubscribeUrl(input.memberId);
+  const text = [
+    input.text.trim(),
+    "",
+    "—",
+    `Pour ne plus recevoir les actualités de YogaOps : ${unsubscribe}`,
+  ].join("\n");
+
+  await transporter.sendMail({
+    from,
+    to: input.email,
+    subject: input.subject,
+    text,
+    headers: { "List-Unsubscribe": `<${unsubscribe}>` },
+  });
+  return true;
 }
 
 export async function sendContactEmail(input: ContactMailInput): Promise<void> {

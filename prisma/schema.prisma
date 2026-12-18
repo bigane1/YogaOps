@@ -63,6 +63,8 @@ model Member {
   phone        String             @default("")
   googleId     String?            @unique
   profileComplete Boolean         @default(false)
+  // Actualités par e-mail : faux tant que la case n'a pas été cochée.
+  marketingOptIn Boolean           @default(false)
   creditCards  MemberCreditCard[]
   bookings     Booking[]
   consents     ConsentRecord[]
@@ -249,8 +251,10 @@ model ConsentRecord {
   subjectId   String?
   // Empreinte du texte des CGV affiché au moment de l'acceptation (voir LegalDocumentVersion)
   cgvVersion  String
-  // Libellé exact de la case cochée
+  // Libellé exact de la case affichée
   textShown   String
+  // true = acceptation, false = refus ou retrait (ex. actualités)
+  granted     Boolean  @default(true)
   acceptedAt  DateTime @default(now())
 }
 

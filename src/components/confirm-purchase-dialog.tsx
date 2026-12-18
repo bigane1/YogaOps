@@ -121,6 +121,7 @@ export function ConfirmPurchaseDialog({
                 value="1"
                 checked={withdrawal}
                 onChange={(event) => setWithdrawal(event.target.checked)}
+                aria-label={WITHDRAWAL_CHECKBOX_TEXT}
                 className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]"
               />
               <span>{WITHDRAWAL_CHECKBOX_TEXT}</span>
