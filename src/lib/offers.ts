@@ -19,6 +19,10 @@ export type Offer = {
   label: string;
   /** Nom affiché sur la carte. */
   title: string;
+  /** Nom du cours (fiche réservable), affiché en titre de carte. */
+  courseName: string;
+  /** Public visé, affiché sous le nom du cours. */
+  audience: string;
   description: string;
   imageUrl: string;
   /** Horaires (ex. « Mardi, 12h20 à 13h »). */
@@ -120,9 +124,16 @@ export async function getOffers(landingInput?: LandingContent): Promise<Offers> 
   const offers = {} as Offers;
   for (const group of RESERVER_BOOKING_GROUPS) {
     const course = courseFor(group);
+    const courseName = course?.title.trim() || base[group].title;
+    const audience =
+      course?.title.trim() && course.title.trim() !== base[group].title.trim()
+        ? base[group].title
+        : "";
     offers[group] = {
       group,
       ...base[group],
+      courseName,
+      audience,
       course,
       meta: buildMeta(group, base[group].schedule, course),
       href: `/reserver-une-seance?type=${group}#creneaux`,

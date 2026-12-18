@@ -307,8 +307,8 @@ export default async function ReserverPage({ searchParams }: Props) {
               </div>
               <div className="mt-6 max-w-md">
                 <OfferCard
-                  label={offers[bookingGroup].label}
-                  title={offers[bookingGroup].title}
+                  title={offers[bookingGroup].courseName}
+                  audience={offers[bookingGroup].audience}
                   description={offers[bookingGroup].description}
                   imageUrl={
                     bookingGroup === "techWomen"
@@ -328,7 +328,6 @@ export default async function ReserverPage({ searchParams }: Props) {
                   href={offers[bookingGroup].href}
                   selected
                 />
-                <CreditsLine text={offers[bookingGroup].creditsText} />
               </div>
             </>
           ) : (
@@ -337,45 +336,36 @@ export default async function ReserverPage({ searchParams }: Props) {
               <p className="mt-1 text-sm text-[var(--muted)]">
                 Sélectionnez un cours pour découvrir les prochaines séances et choisir votre créneau.
               </p>
-              <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                <div>
-                  <OfferCard
-                    label={offers.collective.label}
-                    title={offers.collective.title}
-                    description={offers.collective.description}
-                    imageUrl={landing.collectiveOfferImageUrl}
-                    imageAlt="Cours de yoga collectif en ligne"
-                    meta={offers.collective.meta}
-                    href={offers.collective.href}
-                  />
-                  <CreditsLine text={offers.collective.creditsText} />
-                </div>
-                <div>
-                  <OfferCard
-                    label={offers.techWomen.label}
-                    title={offers.techWomen.title}
-                    description={offers.techWomen.description}
-                    imageUrl={landing.techWomenOfferImageUrl}
-                    imageAlt="Cours collectif du vendredi en ligne"
-                    meta={offers.techWomen.meta}
-                    href={offers.techWomen.href}
-                  />
-                  <CreditsLine text={offers.techWomen.creditsText} />
-                </div>
+              <div className="mt-6 grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <OfferCard
+                  title={offers.collective.courseName}
+                  audience={offers.collective.audience}
+                  description={offers.collective.description}
+                  imageUrl={landing.collectiveOfferImageUrl}
+                  imageAlt="Cours de yoga collectif en ligne"
+                  meta={offers.collective.meta}
+                  href={offers.collective.href}
+                />
+                <OfferCard
+                  title={offers.techWomen.courseName}
+                  audience={offers.techWomen.audience}
+                  description={offers.techWomen.description}
+                  imageUrl={landing.techWomenOfferImageUrl}
+                  imageAlt="Cours collectif du vendredi en ligne"
+                  meta={offers.techWomen.meta}
+                  href={offers.techWomen.href}
+                />
                 {/* Cours individuel : pas de calendrier, la réservation se fait sur WhatsApp. */}
-                <div>
-                  <OfferCard
-                    label={offers.individual.label}
-                    title={offers.individual.title}
-                    description={offers.individual.description}
-                    imageUrl={landing.individualOfferImageUrl}
-                    imageAlt="Accompagnement individuel en yoga"
-                    meta={offers.individual.meta}
-                    href={offers.individual.href}
-                    external={offers.individual.external}
-                  />
-                  <CreditsLine text={offers.individual.creditsText} />
-                </div>
+                <OfferCard
+                  title={offers.individual.courseName}
+                  audience={offers.individual.audience}
+                  description={offers.individual.description}
+                  imageUrl={landing.individualOfferImageUrl}
+                  imageAlt="Accompagnement individuel en yoga"
+                  meta={offers.individual.meta}
+                  href={offers.individual.href}
+                  external={offers.individual.external}
+                />
                 {/* 4e bloc, modifiable dans l'admin : masqué tant qu'il est vide. */}
                 {hasExtraOffer ? (
                   <article className="brand-card flex flex-col rounded-2xl p-6">

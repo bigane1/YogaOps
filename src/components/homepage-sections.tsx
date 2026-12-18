@@ -122,11 +122,11 @@ export function HomepageSection({
                 <p className="section-subtitle mx-auto mt-3">{landing.formatText}</p>
               ) : null}
             </div>
-            <ScrollStagger className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" staggerMs={120}>
+            <ScrollStagger className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3" staggerMs={120}>
               {/* Même source que la page Réserver : voir src/lib/offers.ts */}
               <OfferCard
-                label={offers.collective.label}
-                title={offers.collective.title}
+                title={offers.collective.courseName}
+                audience={offers.collective.audience}
                 description={offers.collective.description}
                 imageUrl={collectiveOfferSrc}
                 imageAlt="Séances collectives de yoga en ligne"
@@ -134,8 +134,8 @@ export function HomepageSection({
                 href={offers.collective.href}
               />
               <OfferCard
-                label={offers.techWomen.label}
-                title={offers.techWomen.title}
+                title={offers.techWomen.courseName}
+                audience={offers.techWomen.audience}
                 description={offers.techWomen.description}
                 imageUrl={techWomenOfferSrc}
                 imageAlt="Cours collectif du vendredi en ligne"
@@ -143,8 +143,8 @@ export function HomepageSection({
                 href={offers.techWomen.href}
               />
               <OfferCard
-                label={offers.individual.label}
-                title={offers.individual.title}
+                title={offers.individual.courseName}
+                audience={offers.individual.audience}
                 description={offers.individual.description}
                 imageUrl={individualOfferSrc}
                 imageAlt="Accompagnement individuel en yoga"

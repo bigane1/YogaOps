@@ -69,7 +69,7 @@ export default async function EntreprisesPage() {
           </div>
         </section>
 
-        <section className="mt-8">
+        <section className="pt-[clamp(3rem,8vw,5rem)]">
           <h2 className="font-display text-xl font-medium">{landing.entreprisesWhyTitle}</h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {landing.entreprisesWhyItems.map((item) => (
@@ -83,7 +83,7 @@ export default async function EntreprisesPage() {
           </ul>
         </section>
 
-        <section className="mt-4">
+        <section className="mt-6 pb-[clamp(3rem,8vw,5rem)] md:mt-10">
           <h2 className="font-display text-xl font-medium">{landing.entreprisesHowTitle}</h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {landing.entreprisesHowItems.map((item) => (

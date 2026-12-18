@@ -18,12 +18,12 @@ export function MetaPill({ children }: { children: ReactNode }) {
 }
 
 export function OfferCard({
-  label,
   title,
+  audience = "",
   description,
   meta,
   href,
-  cta,
+  cta = "Réserver",
   variant = "secondary",
   wide = false,
   className = "",
@@ -32,12 +32,13 @@ export function OfferCard({
   selected = false,
   external = false,
 }: {
-  label: string;
+  /** Nom du cours, sous l'image. */
   title: string;
+  /** Public, sous le nom. Vide : rien n'est affiché. */
+  audience?: string;
   description: string;
   meta?: string[];
   href: string;
-  /** Si omis, toute la carte est cliquable (style landing classique). */
   cta?: string;
   variant?: "primary" | "secondary";
   wide?: boolean;
@@ -53,14 +54,25 @@ export function OfferCard({
       ? "brand-btn brand-btn-sm"
       : "brand-btn-secondary brand-btn-sm";
 
-  const shellClass = `offer-card overflow-hidden p-0 transition-shadow hover:shadow-md ${
+  const shellClass = `offer-card h-full overflow-hidden p-0 transition-shadow hover:shadow-md ${
     wide ? "md:col-span-2" : ""
   } ${
     selected ? "ring-2 ring-[var(--brand)] ring-offset-2 ring-offset-[var(--background)]" : ""
   } ${className}`.trim();
 
-  const inner = (
-    <>
+  const buttonClass = `${btnClass} mt-auto rounded-lg px-4 py-2`;
+  const button = external ? (
+    <a href={href} target="_blank" rel="noreferrer noopener" className={buttonClass}>
+      {cta}
+    </a>
+  ) : (
+    <Link href={href} className={buttonClass}>
+      {cta}
+    </Link>
+  );
+
+  return (
+    <article className={shellClass}>
       {imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -70,51 +82,28 @@ export function OfferCard({
           loading="lazy"
         />
       ) : null}
-      <div className="flex flex-1 flex-col gap-3 p-6 md:p-7">
-        <SectionLabel>{label}</SectionLabel>
-        <h3 className="font-display text-xl font-semibold leading-snug md:text-[1.35rem]">
+      <div className="flex w-full flex-1 flex-col items-center gap-3 p-6 text-center md:p-7">
+        <h3 className="w-full font-display text-xl font-semibold leading-snug md:text-[1.35rem]">
           {title}
         </h3>
+        {audience.trim() ? (
+          <p className="w-full text-sm text-[var(--muted)] leading-relaxed md:text-base">{audience}</p>
+        ) : null}
         {description.trim() ? (
-          <p className="text-sm text-[var(--muted)] leading-relaxed md:text-base">{description}</p>
+          <p className="w-full text-sm text-[var(--muted)] leading-relaxed md:text-base">{description}</p>
         ) : null}
-        {meta && meta.length > 0 ? (
-          <div className={`flex flex-wrap gap-2 pt-1 ${cta ? "" : "mt-auto"}`}>
-            {meta.map((item) => (
-              <MetaPill key={item}>{item}</MetaPill>
-            ))}
-          </div>
-        ) : null}
-        {cta ? (
-          <Link href={href} className={`${btnClass} mt-auto w-fit rounded-lg px-4 py-2`}>
-            {cta}
+        <div className="flex w-full flex-wrap justify-center gap-2 pt-1">
+          {meta?.map((item) => (
+            <MetaPill key={item}>{item}</MetaPill>
+          ))}
+          <Link href="/compte/cartes" className="no-underline">
+            <MetaPill>Cartes de crédits disponibles</MetaPill>
           </Link>
-        ) : null}
+        </div>
+        {button}
       </div>
-    </>
+    </article>
   );
-
-  if (!cta) {
-    if (external) {
-      return (
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer noopener"
-          className={`${shellClass} text-inherit no-underline`}
-        >
-          {inner}
-        </a>
-      );
-    }
-    return (
-      <Link href={href} className={`${shellClass} text-inherit no-underline`}>
-        {inner}
-      </Link>
-    );
-  }
-
-  return <article className={shellClass}>{inner}</article>;
 }
 
 export function excerptParagraphs(text: string, max = 3): string[] {
