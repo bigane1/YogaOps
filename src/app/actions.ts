@@ -905,12 +905,12 @@ export async function updateOffer(formData: FormData) {
   const durationMin = toNumber(formData.get("durationMin"), 0);
   const capacity = toNumber(formData.get("capacity"), 0);
   const priceEur = toNumber(formData.get("priceEur"), -1);
-  const label = String(formData.get("label") ?? "").trim();
   const cardTitle = String(formData.get("cardTitle") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const schedule = String(formData.get("schedule") ?? "").trim();
+  const creditsText = String(formData.get("creditsText") ?? "").trim();
 
-  if (!courseTitle || !label || !cardTitle) back(`offer_error=missing&offer=${group}`);
+  if (!courseTitle || !cardTitle) back(`offer_error=missing&offer=${group}`);
   if (durationMin < 1 || capacity < 1 || priceEur < 0) back(`offer_error=values&offer=${group}`);
 
   let failure = "";
@@ -948,20 +948,20 @@ export async function updateOffer(formData: FormData) {
 
     const next = { ...landing };
     if (group === "collective") {
-      next.offerCollectiveLabel = label;
       next.offerCollectiveTitle = cardTitle;
       next.offerCollectiveDescription = description;
       next.offerCollectiveSchedule = schedule;
+      next.offerCollectiveCredits = creditsText;
     } else if (group === "techWomen") {
-      next.offerTechLabel = label;
       next.offerTechTitle = cardTitle;
       next.offerTechDescription = description;
       next.offerTechSchedule = schedule;
+      next.offerTechCredits = creditsText;
     } else {
-      next.offerIndividualLabel = label;
       next.offerIndividualTitle = cardTitle;
       next.offerIndividualDescription = description;
       next.offerIndividualSchedule = schedule;
+      next.offerIndividualCredits = creditsText;
     }
     await updateLandingContentInDb(next);
   } catch (error) {
@@ -1530,6 +1530,7 @@ export async function updateLandingContent(formData: FormData) {
     redirect("/admin");
   }
 
+  const current = await getLandingContent();
   await updateLandingContentInDb({
     heroTitle: toText(formData.get("heroTitle"), defaultLandingContent.heroTitle),
     heroSubtitle: toText(formData.get("heroSubtitle"), defaultLandingContent.heroSubtitle),
@@ -1747,6 +1748,15 @@ export async function updateLandingContent(formData: FormData) {
     offerIndividualSchedule: toText(
       formData.get("offerIndividualSchedule"),
       defaultLandingContent.offerIndividualSchedule,
+    ),
+    offerCollectiveCredits: toText(
+      formData.get("offerCollectiveCredits"),
+      current.offerCollectiveCredits,
+    ),
+    offerTechCredits: toText(formData.get("offerTechCredits"), current.offerTechCredits),
+    offerIndividualCredits: toText(
+      formData.get("offerIndividualCredits"),
+      current.offerIndividualCredits,
     ),
     extraOfferTitle: toText(formData.get("extraOfferTitle"), ""),
     extraOfferDescription: toText(formData.get("extraOfferDescription"), ""),

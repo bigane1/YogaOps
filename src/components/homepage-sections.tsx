@@ -44,7 +44,7 @@ export function HomepageSection({
   switch (id) {
     case "hero":
       return (
-        <section id="accueil" className="section-block min-h-[85vh] flex items-center">
+        <section id="accueil" className="section-block">
           <ScrollReveal className="mx-auto w-full max-w-5xl px-5 md:px-8">
             <div className="grid w-full items-center gap-10 md:grid-cols-2">
               <div className="order-2 md:order-1">
@@ -177,15 +177,16 @@ export function HomepageSection({
         <section id="benefices" className="section-block bg-[var(--beige)]">
           <ScrollReveal className="mx-auto w-full max-w-5xl px-5 md:px-8">
             <SectionLabel>Bénéfices</SectionLabel>
-            <h2 className="section-title mt-3">{landing.practicalInfoTitle}</h2>
-            <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+            <h2 className="section-title mt-3">
+              {landing.practicalInfoTitle.replaceAll("—", " ").replaceAll("–", " ").replace(/ {2,}/g, " ").trim()}
+            </h2>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {landing.practicalInfoItems.map((item) => (
                 <li
                   key={item}
-                  className="flex gap-3 rounded-xl border border-[var(--border-soft)] bg-white/60 px-4 py-3 text-sm text-[var(--foreground)]"
+                  className="rounded-xl border border-[var(--border-soft)] bg-white/60 px-4 py-3 text-[var(--foreground)]"
                 >
-                  <span className="mt-0.5 text-[var(--terracotta)]" aria-hidden="true">—</span>
-                  <span>{item}</span>
+                  {item.replaceAll("—", " ").replaceAll("–", " ").replace(/ {2,}/g, " ").trim()}
                 </li>
               ))}
             </ul>

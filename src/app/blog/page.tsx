@@ -21,7 +21,7 @@ export default async function BlogPage() {
       <main className="mx-auto w-full max-w-5xl px-5 py-10 md:px-8 md:py-14">
         <h1 className="section-title">Blog YogaOps</h1>
         <p className="section-subtitle mt-3">
-          Mini articles simples et utiles pour le quotidien des femmes actives.
+          Des conseils simples pour mieux vivre ses journées de travail
         </p>
 
         <section className="mt-10 grid gap-5">

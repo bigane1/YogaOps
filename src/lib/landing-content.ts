@@ -159,6 +159,9 @@ Vos données sont conservées pendant la durée de la relation commerciale, puis
 6. Vos droits
 Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, d'opposition, de limitation et de portabilité de vos données. Pour les exercer, écrivez à contact@yogaops.fr. Vous pouvez aussi adresser une réclamation à la CNIL (www.cnil.fr).`;
 
+/** Phrase affichée sous le prix de chaque cours, avec un lien vers les cartes. */
+export const DEFAULT_COURSE_CREDITS_TEXT = "Des cartes de crédits sont aussi disponibles.";
+
 export type WorkshopItem = {
   title: string;
   description: string;
@@ -248,6 +251,9 @@ export type LandingContent = {
   offerCollectiveSchedule: string;
   offerTechSchedule: string;
   offerIndividualSchedule: string;
+  offerCollectiveCredits: string;
+  offerTechCredits: string;
+  offerIndividualCredits: string;
   extraOfferTitle: string;
   extraOfferDescription: string;
   extraOfferPrice: string;
@@ -362,7 +368,7 @@ export const defaultLandingContent: LandingContent = {
   techWomenCtaLabel: "Réserver le cours du vendredi",
   offerCollectiveLabel: "Séances collectives — en ligne",
   offerCollectiveTitle: "Votre pause opérationnelle",
-  offerCollectiveDescription: "40 minutes de mouvement, respiration et relâchement.",
+  offerCollectiveDescription: "Un moment en petit groupe pour bouger, respirer et relâcher les tensions.",
   offerCollectiveMeta: [
     "Mardi midi",
     "En ligne",
@@ -376,7 +382,7 @@ export const defaultLandingContent: LandingContent = {
   offerTechLabel: "Séances collectives du vendredi — en ligne",
   offerTechTitle: "Votre reset, entre femmes tech",
   offerTechDescription:
-    "40 minutes de mouvement, respiration et relâchement, dans un groupe composé uniquement de femmes travaillant dans la tech.",
+    "Un moment entre femmes de la tech pour bouger, respirer et relâcher les tensions.",
   offerTechMeta: [
     "Vendredi midi",
     "En ligne",
@@ -387,7 +393,7 @@ export const defaultLandingContent: LandingContent = {
   offerIndividualLabel: "Accompagnement individuel",
   offerIndividualTitle: "Votre pause, sur-mesure",
   offerIndividualDescription:
-    "Une heure rien qu'à vous, pour travailler en profondeur sur ce qui vous pèse le plus — tensions, sommeil, période de transition.",
+    "Un moment rien qu'à vous, pour travailler sur ce qui vous pèse le plus.",
   offerIndividualMeta: [
     "1h",
     "En ligne ou en présentiel",
@@ -485,6 +491,9 @@ export const defaultLandingContent: LandingContent = {
   offerCollectiveSchedule: "Mardi, 12h20 à 13h",
   offerTechSchedule: "Vendredi, 12h20 à 13h",
   offerIndividualSchedule: "Créneaux à fixer via WhatsApp",
+  offerCollectiveCredits: DEFAULT_COURSE_CREDITS_TEXT,
+  offerTechCredits: DEFAULT_COURSE_CREDITS_TEXT,
+  offerIndividualCredits: DEFAULT_COURSE_CREDITS_TEXT,
   extraOfferTitle: "",
   extraOfferDescription: "",
   extraOfferPrice: "",
@@ -579,6 +588,9 @@ async function ensureLandingContentTableInner() {
     "offerCollectiveSchedule",
     "offerTechSchedule",
     "offerIndividualSchedule",
+    "offerCollectiveCredits",
+    "offerTechCredits",
+    "offerIndividualCredits",
     "extraOfferTitle",
     "extraOfferDescription",
     "extraOfferPrice",
@@ -828,6 +840,9 @@ type LandingRow = {
   offerCollectiveSchedule: string;
   offerTechSchedule: string;
   offerIndividualSchedule: string;
+  offerCollectiveCredits: string;
+  offerTechCredits: string;
+  offerIndividualCredits: string;
   extraOfferTitle: string;
   extraOfferDescription: string;
   extraOfferPrice: string;
@@ -1321,6 +1336,11 @@ export async function getLandingContent(): Promise<LandingContent> {
     offerTechSchedule: row.offerTechSchedule || defaultLandingContent.offerTechSchedule,
     offerIndividualSchedule:
       row.offerIndividualSchedule || defaultLandingContent.offerIndividualSchedule,
+    offerCollectiveCredits:
+      row.offerCollectiveCredits || defaultLandingContent.offerCollectiveCredits,
+    offerTechCredits: row.offerTechCredits || defaultLandingContent.offerTechCredits,
+    offerIndividualCredits:
+      row.offerIndividualCredits || defaultLandingContent.offerIndividualCredits,
     extraOfferTitle: row.extraOfferTitle || "",
     extraOfferDescription: row.extraOfferDescription || "",
     extraOfferPrice: row.extraOfferPrice || "",
@@ -1417,6 +1437,9 @@ export async function updateLandingContentInDb(content: LandingContent) {
          offerCollectiveSchedule = ?,
          offerTechSchedule = ?,
          offerIndividualSchedule = ?,
+         offerCollectiveCredits = ?,
+         offerTechCredits = ?,
+         offerIndividualCredits = ?,
          extraOfferTitle = ?,
          extraOfferDescription = ?,
          extraOfferPrice = ?,
@@ -1507,6 +1530,9 @@ export async function updateLandingContentInDb(content: LandingContent) {
     content.offerCollectiveSchedule,
     content.offerTechSchedule,
     content.offerIndividualSchedule,
+    content.offerCollectiveCredits,
+    content.offerTechCredits,
+    content.offerIndividualCredits,
     content.extraOfferTitle,
     content.extraOfferDescription,
     content.extraOfferPrice,

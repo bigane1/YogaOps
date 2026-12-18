@@ -10,7 +10,13 @@ import { WITHDRAWAL_DAYS } from "@/lib/booking-policy";
 import { cancelBookingWithPolicy } from "@/lib/booking-cancellation";
 import { adminError, adminOk, type AdminResult } from "@/lib/admin-result";
 import { fixGluedWords } from "@/lib/french-spelling";
-import { getCurrentCgvVersion, isChecked, recordConsent } from "@/lib/legal-consent";
+import {
+  ACCOUNT_LEGAL_CHECKBOX_TEXT,
+  getCurrentCgvVersion,
+  getCurrentPrivacyVersion,
+  isChecked,
+  recordConsent,
+} from "@/lib/legal-consent";
 import { activateCreditPackFromStripe } from "@/lib/credit-purchase";
 import { sendRefundEmail } from "@/lib/mail";
 import { paymentIntentIdOf } from "@/lib/payments";
@@ -50,6 +56,9 @@ export async function registerMember(formData: FormData) {
   if (!firstName || !lastName || !phone) {
     redirect(`/compte/inscription?error=profile&next=${encodeURIComponent(next)}`);
   }
+  if (!isChecked(formData.get("acceptLegal"))) {
+    redirect(`/compte/inscription?error=consent&next=${encodeURIComponent(next)}`);
+  }
 
   const existing = await prisma.member.findUnique({ where: { email } });
   if (existing) {
@@ -65,6 +74,21 @@ export async function registerMember(formData: FormData) {
       phone,
       profileComplete: true,
     },
+  });
+
+  const [cgv, privacy] = await Promise.all([getCurrentCgvVersion(), getCurrentPrivacyVersion()]);
+  const proof = {
+    memberId: member.id,
+    memberEmail: member.email,
+    subject: "account" as const,
+    textShown: ACCOUNT_LEGAL_CHECKBOX_TEXT,
+  };
+  await recordConsent(prisma, { ...proof, kind: "cgv", cgv, documentKind: "cgv" });
+  await recordConsent(prisma, {
+    ...proof,
+    kind: "privacy",
+    cgv: privacy,
+    documentKind: "privacy",
   });
 
   await createMemberSession(member.id);

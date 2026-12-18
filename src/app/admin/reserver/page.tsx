@@ -2,7 +2,6 @@ export const dynamic = "force-dynamic";
 
 import { updateOffer } from "@/app/actions";
 import { AdminPageFrame, isAdminLoggedIn } from "@/components/admin-page-frame";
-import { LandingContentEditor } from "@/components/landing-content-editor";
 import { ensureSeedData } from "@/lib/db";
 import { getLandingContent } from "@/lib/landing-content";
 import { getOffers, type Offer } from "@/lib/offers";
@@ -11,7 +10,7 @@ import { RESERVER_BOOKING_GROUPS } from "@/lib/reserver-config";
 const fieldMd = "brand-field rounded-md px-3 py-2 text-sm";
 
 const OFFER_ERRORS: Record<string, string> = {
-  missing: "Le nom du cours, le public et le titre de la carte sont obligatoires.",
+  missing: "Le nom du cours et le public sont obligatoires.",
   values: "La durée et les places doivent être d'au moins 1, et le prix ne peut pas être négatif.",
   keyword:
     "Le nom du cours du vendredi doit contenir « vendredi » (ou le mot-clé « {keyword} » réglé plus bas) pour rester classé dans ce cours.",
@@ -65,10 +64,6 @@ function OfferForm({ offer, notice }: { offer: Offer; notice: { ok?: boolean; er
       </label>
       <label className="grid gap-1 text-sm">
         <span className="text-xs font-medium text-[var(--brand)]">Public</span>
-        <input name="label" defaultValue={offer.label} className={fieldMd} required />
-      </label>
-      <label className="grid gap-1 text-sm">
-        <span className="text-xs font-medium text-[var(--brand)]">Titre de la carte</span>
         <input name="cardTitle" defaultValue={offer.title} className={fieldMd} required />
       </label>
       <label className="grid gap-1 text-sm">
@@ -115,6 +110,10 @@ function OfferForm({ offer, notice }: { offer: Offer; notice: { ok?: boolean; er
           />
         </label>
       </div>
+      <label className="grid gap-1 text-sm">
+        <span className="text-xs font-medium text-[var(--brand)]">Cartes de crédits</span>
+        <textarea name="creditsText" defaultValue={offer.creditsText} rows={2} className={fieldMd} />
+      </label>
       <button type="submit" className="brand-btn w-fit rounded-lg px-4 py-2 text-sm">
         Enregistrer ce cours
       </button>
@@ -146,7 +145,7 @@ export default async function AdminReserverPage({
   return (
     <AdminPageFrame
       title="Réserver une séance"
-      intro="Les trois cours proposés (accueil, page Réserver et Tarifs) et les jours affichés dans le calendrier."
+      intro="Les trois cours proposés sur l'accueil, la page Cours et la page Tarifs."
     >
       {landing && offers ? (
         <>
@@ -166,9 +165,6 @@ export default async function AdminReserverPage({
                 }}
               />
             ))}
-          </section>
-          <section className="brand-card mt-8 rounded-xl p-6">
-            <LandingContentEditor landing={landing} page="reserver" />
           </section>
         </>
       ) : null}

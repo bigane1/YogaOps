@@ -62,14 +62,27 @@ button {
 }
 
 .section-subtitle {
-  font-size: 1.05rem;
-  line-height: 1.7;
+  font-size: 1rem;
+  line-height: 1.65;
   color: var(--muted);
   max-width: 42rem;
+  text-align: start;
+  text-wrap: pretty;
 }
 
 .section-block {
   padding-block: clamp(3rem, 8vw, 5rem);
+}
+
+.home-flow .section-block {
+  padding-block: clamp(1.25rem, 3vw, 2rem);
+}
+
+.page-shell main :where(p, li):not(.text-xs):not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl):not(.tabular-nums) {
+  font-size: 1rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
 }
 
 .brand-card {

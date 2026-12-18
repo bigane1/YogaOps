@@ -201,7 +201,7 @@ const TARIF_CREDIT_PACKS = [
   },
 ] as const;
 
-const DATA_FIXES_VERSION = "2026-12-cards-categories";
+const DATA_FIXES_VERSION = "2026-12-18-course-copy";
 
 /** Désactive (sans supprimer) les cartes de 3 séances en doublon ; garde une seule carte en vente. */
 async function deactivateDuplicateThreeSessionPacks() {
@@ -239,6 +239,38 @@ async function deactivateDuplicateThreeSessionPacks() {
  * 3 / 5 séances → individuelles. Les cartes inactives ne sont pas modifiées (les cartes déjà
  * achetées gardent leurs règles d'utilisation).
  */
+const SHORT_OFFER_DESCRIPTIONS = {
+  offerCollectiveDescription: defaultLandingContent.offerCollectiveDescription,
+  offerTechDescription: defaultLandingContent.offerTechDescription,
+  offerIndividualDescription: defaultLandingContent.offerIndividualDescription,
+} as const;
+
+/** Remplace une seule fois les descriptions affichées sur les trois cartes de cours. */
+async function shortenOfferDescriptions() {
+  const landing = await getLandingContent();
+  console.info("[data-fix] anciennes descriptions de cours", {
+    collectif: landing.offerCollectiveDescription,
+    vendredi: landing.offerTechDescription,
+    individuel: landing.offerIndividualDescription,
+  });
+  await prisma.$executeRawUnsafe(
+    `UPDATE LandingContent
+     SET offerCollectiveDescription = ?,
+         offerTechDescription = ?,
+         offerIndividualDescription = ?,
+         offerCollectiveCredits = CASE WHEN offerCollectiveCredits IS NULL OR offerCollectiveCredits = '' THEN ? ELSE offerCollectiveCredits END,
+         offerTechCredits = CASE WHEN offerTechCredits IS NULL OR offerTechCredits = '' THEN ? ELSE offerTechCredits END,
+         offerIndividualCredits = CASE WHEN offerIndividualCredits IS NULL OR offerIndividualCredits = '' THEN ? ELSE offerIndividualCredits END
+     WHERE id = 1`,
+    SHORT_OFFER_DESCRIPTIONS.offerCollectiveDescription,
+    SHORT_OFFER_DESCRIPTIONS.offerTechDescription,
+    SHORT_OFFER_DESCRIPTIONS.offerIndividualDescription,
+    defaultLandingContent.offerCollectiveCredits,
+    defaultLandingContent.offerTechCredits,
+    defaultLandingContent.offerIndividualCredits,
+  );
+}
+
 async function classifyActivePacks() {
   const active = await prisma.creditPack.findMany({ where: { isSystem: false, isActive: true } });
   for (const pack of active) {
@@ -393,6 +425,10 @@ async function runOneTimeDataFixes() {
 
   // 6. Classement des cartes en vente : collectives (4, 8, 16 séances) ou individuelles (3, 5 séances).
   await classifyActivePacks();
+
+  // 7. Descriptions des trois cours : texte court, sans prix, horaire ni WhatsApp.
+  //    Les autres champs (nom, public, horaires, durée, places, prix) ne sont pas modifiés.
+  await shortenOfferDescriptions();
   await prisma.$executeRawUnsafe(
     "UPDATE LandingContent SET dataFixesVersion = ? WHERE id = 1",
     DATA_FIXES_VERSION,

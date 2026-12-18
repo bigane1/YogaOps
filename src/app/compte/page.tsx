@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { MemberCreditStatus } from "@/generated/prisma/enums";
 import { SiteNav } from "@/components/site-nav";
 import { MemberSubnav } from "@/components/member-subnav";
-import { cancelMemberBooking, logoutMember } from "@/app/member-actions";
+import { cancelMemberBooking } from "@/app/member-actions";
 import { getCurrentMember, memberDisplayName } from "@/lib/member-auth";
 import { formatDateFR, formatTimeFR, toSiteDateKey } from "@/lib/db";
 import {
@@ -130,11 +130,6 @@ export default async function ComptePage({ searchParams }: Props) {
         <p className="text-sm text-[var(--muted)]">Bonjour {memberDisplayName(member)}</p>
         <h1 className="font-display mt-1 text-3xl font-medium tracking-tight">Mon compte</h1>
         <MemberSubnav />
-        <form action={logoutMember} className="mt-3">
-          <button type="submit" className="brand-btn-secondary rounded-md px-3 py-1.5 text-sm">
-            Se déconnecter
-          </button>
-        </form>
 
         {params.cancelled ? (
           <p

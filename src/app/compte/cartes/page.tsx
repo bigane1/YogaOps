@@ -168,11 +168,7 @@ export default async function CartesPage({ searchParams }: Props) {
           </p>
         ) : null}
 
-        {renderPackSection("collectif")}
-
-        {renderPackSection("individuel")}
-
-        <section id="cartes-achetees" className="mt-10 scroll-mt-24">
+        <section id="cartes-achetees" className="mt-8 scroll-mt-24">
           <h2 className="font-display text-xl font-medium">Cartes déjà achetées</h2>
           {!member ? (
             <Link
@@ -217,7 +213,12 @@ export default async function CartesPage({ searchParams }: Props) {
               })}
             </ul>
           )}
-        </section>      </main>
+        </section>
+
+        {renderPackSection("collectif")}
+
+        {renderPackSection("individuel")}
+      </main>
     </div>
   );
 }

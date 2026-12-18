@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SiteNav } from "@/components/site-nav";
 import { OfferCard } from "@/components/site-ui";
+import { CreditsLine } from "@/components/credits-line";
 import { ReserverQueryLink } from "@/components/reserver-query-link";
 import { reserveSlot } from "@/app/actions";
 import { MemberCreditStatus } from "@/generated/prisma/enums";
@@ -215,9 +216,11 @@ export default async function ReserverPage({ searchParams }: Props) {
       <SiteNav />
       <main className="mx-auto w-full max-w-5xl px-5 py-8 md:px-8 md:py-12">
         <h1 className="section-title">Cours</h1>
-        <p className="section-subtitle mt-3">
-          Choisissez un créneau, puis payez à la séance (CB) ou avec une carte de crédits.
-        </p>
+        {member ? (
+          <Link href="/compte" className="mt-3 inline-flex text-sm underline underline-offset-2">
+            ← Retour au tableau de bord
+          </Link>
+        ) : null}
 
         {!member ? (
           <div className="brand-card mt-6 rounded-xl p-5">
@@ -255,7 +258,9 @@ export default async function ReserverPage({ searchParams }: Props) {
           </div>
         ) : (
           <p className="mt-4 text-sm text-[var(--muted)]">
-            Connectée en tant que <strong>{memberDisplayName(member)}</strong> ({member.email})
+            <Link href="/compte" className="underline underline-offset-2">
+              Connectée en tant que <strong>{memberDisplayName(member)}</strong> ({member.email})
+            </Link>
           </p>
         )}
 
@@ -323,44 +328,54 @@ export default async function ReserverPage({ searchParams }: Props) {
                   href={offers[bookingGroup].href}
                   selected
                 />
+                <CreditsLine text={offers[bookingGroup].creditsText} />
               </div>
             </>
           ) : (
             <>
               <h2 className="font-display text-lg font-medium">Choisir un cours</h2>
               <p className="mt-1 text-sm text-[var(--muted)]">
-                Cliquez sur un cours pour voir les créneaux.
+                Sélectionnez un cours pour découvrir les prochaines séances et choisir votre créneau.
               </p>
               <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                <OfferCard
-                  label={offers.collective.label}
-                  title={offers.collective.title}
-                  description={offers.collective.description}
-                  imageUrl={landing.collectiveOfferImageUrl}
-                  imageAlt="Cours de yoga collectif en ligne"
-                  meta={offers.collective.meta}
-                  href={offers.collective.href}
-                />
-                <OfferCard
-                  label={offers.techWomen.label}
-                  title={offers.techWomen.title}
-                  description={offers.techWomen.description}
-                  imageUrl={landing.techWomenOfferImageUrl}
-                  imageAlt="Cours collectif du vendredi en ligne"
-                  meta={offers.techWomen.meta}
-                  href={offers.techWomen.href}
-                />
+                <div>
+                  <OfferCard
+                    label={offers.collective.label}
+                    title={offers.collective.title}
+                    description={offers.collective.description}
+                    imageUrl={landing.collectiveOfferImageUrl}
+                    imageAlt="Cours de yoga collectif en ligne"
+                    meta={offers.collective.meta}
+                    href={offers.collective.href}
+                  />
+                  <CreditsLine text={offers.collective.creditsText} />
+                </div>
+                <div>
+                  <OfferCard
+                    label={offers.techWomen.label}
+                    title={offers.techWomen.title}
+                    description={offers.techWomen.description}
+                    imageUrl={landing.techWomenOfferImageUrl}
+                    imageAlt="Cours collectif du vendredi en ligne"
+                    meta={offers.techWomen.meta}
+                    href={offers.techWomen.href}
+                  />
+                  <CreditsLine text={offers.techWomen.creditsText} />
+                </div>
                 {/* Cours individuel : pas de calendrier, la réservation se fait sur WhatsApp. */}
-                <OfferCard
-                  label={offers.individual.label}
-                  title={offers.individual.title}
-                  description={offers.individual.description}
-                  imageUrl={landing.individualOfferImageUrl}
-                  imageAlt="Accompagnement individuel en yoga"
-                  meta={offers.individual.meta}
-                  href={offers.individual.href}
-                  external={offers.individual.external}
-                />
+                <div>
+                  <OfferCard
+                    label={offers.individual.label}
+                    title={offers.individual.title}
+                    description={offers.individual.description}
+                    imageUrl={landing.individualOfferImageUrl}
+                    imageAlt="Accompagnement individuel en yoga"
+                    meta={offers.individual.meta}
+                    href={offers.individual.href}
+                    external={offers.individual.external}
+                  />
+                  <CreditsLine text={offers.individual.creditsText} />
+                </div>
                 {/* 4e bloc, modifiable dans l'admin : masqué tant qu'il est vide. */}
                 {hasExtraOffer ? (
                   <article className="brand-card flex flex-col rounded-2xl p-6">
@@ -755,6 +770,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                             </strong>{" "}
                             avant le cours.
                           </p>
+                          <CreditsLine text={offers[bookingGroup].creditsText} />
                           <p className="text-xs text-[var(--muted)]">Paiement CB uniquement.</p>
                           <ConfirmPurchaseDialog
                             triggerLabel="Confirmer"

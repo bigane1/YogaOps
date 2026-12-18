@@ -49,7 +49,7 @@ export default async function AccueilPage() {
   return (
     <div className="page-shell">
       <SiteNav />
-      <main>
+      <main className="home-flow">
         {ACCUEIL_SECTION_ORDER.map((sectionId) => (
           <HomepageSection key={sectionId} id={sectionId} props={sectionProps} />
         ))}

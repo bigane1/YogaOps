@@ -2,12 +2,16 @@ import { createHash } from "node:crypto";
 import { getLandingContent } from "@/lib/landing-content";
 import { prisma } from "@/lib/prisma";
 
-import { CGV_CHECKBOX_TEXT, WITHDRAWAL_CHECKBOX_TEXT } from "@/lib/consent-texts";
+import {
+  ACCOUNT_LEGAL_CHECKBOX_TEXT,
+  CGV_CHECKBOX_TEXT,
+  WITHDRAWAL_CHECKBOX_TEXT,
+} from "@/lib/consent-texts";
 
-export { CGV_CHECKBOX_TEXT, WITHDRAWAL_CHECKBOX_TEXT };
+export { ACCOUNT_LEGAL_CHECKBOX_TEXT, CGV_CHECKBOX_TEXT, WITHDRAWAL_CHECKBOX_TEXT };
 
-export type ConsentKind = "cgv" | "withdrawal_waiver";
-export type ConsentSubject = "booking" | "credit_pack";
+export type ConsentKind = "cgv" | "withdrawal_waiver" | "privacy";
+export type ConsentSubject = "booking" | "credit_pack" | "account";
 
 type ConsentClient = Pick<typeof prisma, "consentRecord" | "legalDocumentVersion">;
 
@@ -19,6 +23,11 @@ export function hashLegalText(content: string): string {
 export async function getCurrentCgvVersion(): Promise<{ version: string; content: string }> {
   const landing = await getLandingContent();
   return { version: hashLegalText(landing.cgvContent), content: landing.cgvContent };
+}
+
+export async function getCurrentPrivacyVersion(): Promise<{ version: string; content: string }> {
+  const landing = await getLandingContent();
+  return { version: hashLegalText(landing.privacyContent), content: landing.privacyContent };
 }
 
 /** Une case HTML cochée envoie « 1 » (value) ; absente si non cochée. */
@@ -39,13 +48,27 @@ export async function recordConsent(
     subject: ConsentSubject;
     subjectId?: string | null;
     cgv: { version: string; content: string };
+    /** « cgv » pour les CGV, « privacy » pour la politique de confidentialité. */
+    documentKind?: string;
+    textShown?: string;
   },
 ): Promise<void> {
   await client.legalDocumentVersion.upsert({
     where: { id: args.cgv.version },
-    create: { id: args.cgv.version, kind: "cgv", content: args.cgv.content },
+    create: {
+      id: args.cgv.version,
+      kind: args.documentKind ?? "cgv",
+      content: args.cgv.content,
+    },
     update: {},
   });
+  const shown =
+    args.textShown ??
+    (args.kind === "privacy"
+      ? ACCOUNT_LEGAL_CHECKBOX_TEXT
+      : args.kind === "cgv"
+        ? CGV_CHECKBOX_TEXT
+        : WITHDRAWAL_CHECKBOX_TEXT);
   await client.consentRecord.create({
     data: {
       memberId: args.memberId,
@@ -54,7 +77,7 @@ export async function recordConsent(
       subject: args.subject,
       subjectId: args.subjectId ?? null,
       cgvVersion: args.cgv.version,
-      textShown: args.kind === "cgv" ? CGV_CHECKBOX_TEXT : WITHDRAWAL_CHECKBOX_TEXT,
+      textShown: shown,
     },
   });
 }

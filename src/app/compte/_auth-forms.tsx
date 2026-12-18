@@ -4,6 +4,7 @@ import {
   loginMember,
   registerMember,
 } from "@/app/member-actions";
+import { ACCOUNT_LEGAL_CHECKBOX_TEXT } from "@/lib/consent-texts";
 
 const field = "brand-field rounded-md px-3 py-2.5 text-sm";
 
@@ -16,6 +17,7 @@ function ErrorBanner({ code }: { code?: string }) {
     exists: "Un compte existe déjà avec cet email. Connectez-vous.",
     invalid: "Mot de passe trop court (8 caractères minimum).",
     profile: "Merci de renseigner nom, prénom et téléphone.",
+    consent: "Pour créer un compte, acceptez les CGV et la politique de confidentialité.",
   };
   return (
     <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
@@ -42,9 +44,6 @@ export async function ConnexionPage({
         <h1 className="font-display mt-2 text-3xl font-medium tracking-tight">
           Connexion
         </h1>
-        <p className="mt-2 text-[var(--muted)]">
-          Accédez à vos cartes de crédits, réservations et historique.
-        </p>
         <ErrorBanner code={params.error} />
 
         <form action={loginMember} className="brand-card mt-6 space-y-3 rounded-xl p-6">
@@ -76,10 +75,6 @@ export async function ConnexionPage({
           >
             Créer un compte en 1 minute
           </Link>
-          <p className="mt-3 text-[var(--muted)]">
-            Google : disponible dès que l&apos;auth Google sera branchée. En attendant,
-            utilisez l&apos;inscription email.
-          </p>
         </div>
       </main>
     </div>
@@ -104,9 +99,6 @@ export async function InscriptionPage({
         <h1 className="font-display mt-2 text-3xl font-medium tracking-tight">
           Créer mon compte
         </h1>
-        <p className="mt-2 text-[var(--muted)]">
-          Puis réservez une séance ou achetez une carte de crédits.
-        </p>
         <ErrorBanner code={params.error} />
 
         <form action={registerMember} className="brand-card mt-6 space-y-3 rounded-xl p-6">
@@ -139,6 +131,31 @@ export async function InscriptionPage({
               autoComplete="new-password"
               className={`${field} mt-1`}
             />
+          </label>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="acceptLegal"
+              value="1"
+              required
+              aria-label={ACCOUNT_LEGAL_CHECKBOX_TEXT}
+              className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]"
+            />
+            <span>
+              J&apos;ai lu et j&apos;accepte les{" "}
+              <Link href="/cgv" target="_blank" className="underline underline-offset-2">
+                CGV
+              </Link>{" "}
+              et la{" "}
+              <Link
+                href="/politique-de-confidentialite"
+                target="_blank"
+                className="underline underline-offset-2"
+              >
+                politique de confidentialité
+              </Link>
+              .
+            </span>
           </label>
           <button type="submit" className="brand-btn w-full rounded-lg px-4 py-2.5 text-sm">
             Créer mon compte

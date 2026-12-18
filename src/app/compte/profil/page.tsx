@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { SiteNav } from "@/components/site-nav";
 import { MemberSubnav } from "@/components/member-subnav";
-import { completeMemberProfile, logoutMember } from "@/app/member-actions";
+import { completeMemberProfile } from "@/app/member-actions";
 import { getCurrentMember } from "@/lib/member-auth";
 
 const field = "brand-field rounded-md px-3 py-2.5 text-sm";
@@ -23,11 +23,6 @@ export default async function ProfilPage({ searchParams }: Props) {
       <main className="mx-auto w-full max-w-2xl px-5 py-10 md:px-8">
         <h1 className="font-display text-3xl font-medium tracking-tight">Mon profil</h1>
         <MemberSubnav />
-        <form action={logoutMember} className="mt-3">
-          <button type="submit" className="brand-btn-secondary rounded-md px-3 py-1.5 text-sm">
-            Se déconnecter
-          </button>
-        </form>
 
         {params.error === "profile" ? (
           <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">

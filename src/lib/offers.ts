@@ -23,6 +23,8 @@ export type Offer = {
   imageUrl: string;
   /** Horaires (ex. « Mardi, 12h20 à 13h »). */
   schedule: string;
+  /** Phrase sous le prix, avec lien vers les cartes (champ admin « Cartes de crédits »). */
+  creditsText: string;
   /** Cours réservable correspondant (null s'il a été supprimé). */
   course: {
     id: string;
@@ -95,6 +97,7 @@ export async function getOffers(landingInput?: LandingContent): Promise<Offers> 
       description: landing.offerCollectiveDescription,
       imageUrl: landing.collectiveOfferImageUrl,
       schedule: landing.offerCollectiveSchedule,
+      creditsText: landing.offerCollectiveCredits,
     },
     techWomen: {
       label: landing.offerTechLabel,
@@ -102,6 +105,7 @@ export async function getOffers(landingInput?: LandingContent): Promise<Offers> 
       description: landing.offerTechDescription,
       imageUrl: landing.techWomenOfferImageUrl,
       schedule: landing.offerTechSchedule,
+      creditsText: landing.offerTechCredits,
     },
     individual: {
       label: landing.offerIndividualLabel,
@@ -109,6 +113,7 @@ export async function getOffers(landingInput?: LandingContent): Promise<Offers> 
       description: landing.offerIndividualDescription,
       imageUrl: landing.individualOfferImageUrl,
       schedule: landing.offerIndividualSchedule,
+      creditsText: landing.offerIndividualCredits,
     },
   } as const;
 
