@@ -8,7 +8,7 @@ export async function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-[var(--border-soft)] bg-[var(--beige)]">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 py-10 text-sm md:px-8">
-        <div className="grid grid-cols-1 gap-8 text-left md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 text-left md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
           <div className="space-y-1 md:col-start-1 md:row-start-1">
             <p className="font-display text-base font-medium">YogaOps</p>
             <p className="text-[var(--muted)]">{stripContactLabel(landing.footerAddress)}</p>
