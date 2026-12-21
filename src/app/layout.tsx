@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { SiteFooter } from "@/components/site-footer";
 import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
+import { scrollRevealBootScript } from "@/lib/scroll-reveal-memory";
 import "./globals.css";
 
 const dmSans = localFont({
@@ -73,6 +75,9 @@ export default function RootLayout({
       className={`${dmSans.variable} ${fraunces.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <Script id="scroll-reveal-boot" strategy="beforeInteractive">
+          {scrollRevealBootScript}
+        </Script>
         <SmoothScrollProvider>
           <div className="flex-1">{children}</div>
           <SiteFooter />

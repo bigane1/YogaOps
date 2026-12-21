@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import {
   COLLECTIVE_CANCEL_HOURS,
   INDIVIDUAL_CANCEL_HOURS,
@@ -27,6 +29,19 @@ type Props = {
   /** Version réduite (bloc d'information sur la page Réserver). */
   compact?: boolean;
 };
+
+function TarifsBlock({
+  onceKey,
+  compact,
+  children,
+}: {
+  onceKey: string;
+  compact: boolean;
+  children: ReactNode;
+}) {
+  if (compact) return children;
+  return <ScrollReveal onceKey={onceKey}>{children}</ScrollReveal>;
+}
 
 const PACK_GROUPS = [
   { eligibility: "collectif", title: "Cours collectifs (mardi et vendredi)" },
@@ -60,6 +75,7 @@ export function TarifsContent({ offers, packs, discoveryPriceEur, compact = fals
 
   return (
     <div className={`${text} text-[var(--foreground)]`}>
+      <TarifsBlock onceKey="tarifs-seances" compact={compact}>
       <section className={compact ? "" : "mt-2"}>
         <H2 className={h2Class} style={{ color: "var(--brand)" }}>
           Tarifs
@@ -149,7 +165,9 @@ export function TarifsContent({ offers, packs, discoveryPriceEur, compact = fals
           </p>
         </div>
       </section>
+      </TarifsBlock>
 
+      <TarifsBlock onceKey="tarifs-annulation" compact={compact}>
       <section id="annulation" className={`${sectionGap} scroll-mt-24`}>
         <H2 className={h2Class} style={{ color: "var(--brand)" }}>
           Annulation
@@ -180,7 +198,9 @@ export function TarifsContent({ offers, packs, discoveryPriceEur, compact = fals
           </p>
         </div>
       </section>
+      </TarifsBlock>
 
+      <TarifsBlock onceKey="tarifs-retractation" compact={compact}>
       <section id="retractation" className={`${sectionGap} scroll-mt-24`}>
         <H2 className={h2Class} style={{ color: "var(--brand)" }}>
           Rétractation
@@ -210,6 +230,7 @@ export function TarifsContent({ offers, packs, discoveryPriceEur, compact = fals
           </p>
         </div>
       </section>
+      </TarifsBlock>
     </div>
   );
 }

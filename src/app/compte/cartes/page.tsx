@@ -2,6 +2,8 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { MemberCreditStatus } from "@/generated/prisma/enums";
+import { ScrollReveal } from "@/components/scroll-reveal";
+import { ScrollStagger } from "@/components/scroll-stagger";
 import { SiteNav } from "@/components/site-nav";
 import { MemberSubnav } from "@/components/member-subnav";
 import { buyCreditPack, grantCreditPackLocalDev } from "@/app/member-actions";
@@ -57,11 +59,11 @@ export default async function CartesPage({ searchParams }: Props) {
   const { collectif, individuel, other } = splitPacksByCategory(packs);
   const packsByCategory: Record<PackCategory, typeof packs> = { collectif, individuel };
 
-  function renderPackCards(list: typeof packs) {
+  function renderPackCards(list: typeof packs, onceKey: string) {
     return (
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+      <ScrollStagger as="ul" onceKey={onceKey} className="mt-4 grid gap-3 sm:grid-cols-2">
         {list.map((pack) => (
-          <li key={pack.id} className="brand-card flex flex-col rounded-xl p-5">
+          <li key={pack.id} className="brand-card flex h-full flex-col rounded-xl p-5">
             <h3 className="font-display text-lg font-medium">{pack.name}</h3>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{pack.priceEur} €</p>
             <p className="mt-2 text-sm text-[var(--muted)]">
@@ -94,7 +96,7 @@ export default async function CartesPage({ searchParams }: Props) {
               )}
             </div>          </li>
         ))}
-      </ul>
+      </ScrollStagger>
     );
   }
 
@@ -107,9 +109,9 @@ export default async function CartesPage({ searchParams }: Props) {
         {list.length === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted)]">Aucune carte disponible pour le moment.</p>
         ) : (
-          renderPackCards(list)
+          renderPackCards(list, `cartes-${category}`)
         )}
-        {category === "individuel" && other.length > 0 ? renderPackCards(other) : null}
+        {category === "individuel" && other.length > 0 ? renderPackCards(other, "cartes-autres") : null}
       </section>
     );
   }
@@ -118,11 +120,13 @@ export default async function CartesPage({ searchParams }: Props) {
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-3xl px-5 py-10 md:px-8">
-        <h1 className="font-display text-3xl font-medium tracking-tight">Cartes de crédits</h1>
-        <p className="mt-2 text-[var(--muted)]">
-          1 crédit = 1 séance. Chaque carte est valable à partir de sa date d&apos;achat, pour la durée indiquée.
-        </p>
-        {member ? <MemberSubnav /> : null}
+        <ScrollReveal onceKey="cartes-intro">
+          <h1 className="font-display text-3xl font-medium tracking-tight">Cartes de crédits</h1>
+          <p className="mt-2 text-[var(--muted)]">
+            1 crédit = 1 séance. Chaque carte est valable à partir de sa date d&apos;achat, pour la durée indiquée.
+          </p>
+          {member ? <MemberSubnav /> : null}
+        </ScrollReveal>
 
         {isLocal ? (
           <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
@@ -168,6 +172,7 @@ export default async function CartesPage({ searchParams }: Props) {
           </p>
         ) : null}
 
+        <ScrollReveal onceKey="cartes-achetees">
         <section id="cartes-achetees" className="mt-8 scroll-mt-24">
           <h2 className="font-display text-xl font-medium">Cartes déjà achetées</h2>
           {!member ? (
@@ -214,10 +219,15 @@ export default async function CartesPage({ searchParams }: Props) {
             </ul>
           )}
         </section>
+        </ScrollReveal>
 
+        <ScrollReveal onceKey="cartes-bloc-collectif">
         {renderPackSection("collectif")}
+        </ScrollReveal>
 
+        <ScrollReveal onceKey="cartes-bloc-individuel">
         {renderPackSection("individuel")}
+        </ScrollReveal>
       </main>
     </div>
   );

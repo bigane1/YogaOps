@@ -2,6 +2,8 @@ export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ScrollReveal } from "@/components/scroll-reveal";
+import { ScrollStagger } from "@/components/scroll-stagger";
 import { SiteNav } from "@/components/site-nav";
 import { listPublishedBlogPosts } from "@/lib/blog";
 import { withImageCacheBust } from "@/lib/landing-content";
@@ -19,12 +21,14 @@ export default async function BlogPage() {
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-5xl px-5 py-10 md:px-8 md:py-14">
-        <h1 className="section-title">Blog YogaOps</h1>
-        <p className="section-subtitle mt-3">
-          Des conseils simples pour mieux vivre ses journées de travail
-        </p>
+        <ScrollReveal onceKey="blog-intro">
+          <h1 className="section-title">Blog YogaOps</h1>
+          <p className="section-subtitle mt-3">
+            Des conseils simples pour mieux vivre ses journées de travail
+          </p>
+        </ScrollReveal>
 
-        <section className="mt-10 grid gap-5">
+        <ScrollStagger onceKey="blog-articles" className="mt-10 grid gap-5">
           {posts.length === 0 ? (
             <article className="offer-card text-[var(--muted)]">
               Aucun article publie pour le moment.
@@ -63,7 +67,7 @@ export default async function BlogPage() {
               );
             })
           )}
-        </section>
+        </ScrollStagger>
       </main>
     </div>
   );

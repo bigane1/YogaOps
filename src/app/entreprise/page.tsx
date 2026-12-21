@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import { SiteNav } from "@/components/site-nav";
 import { getLandingContent, withImageCacheBust } from "@/lib/landing-content";
 
@@ -43,6 +44,7 @@ export default async function EntreprisesPage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
         />
 
+        <ScrollReveal onceKey="entreprise-hero">
         <section className="grid items-center gap-10 md:grid-cols-2">
           <div>
             <h1 className="section-title">{landing.entreprisesHeroTitle}</h1>
@@ -68,7 +70,9 @@ export default async function EntreprisesPage() {
             )}
           </div>
         </section>
+        </ScrollReveal>
 
+        <ScrollReveal onceKey="entreprise-pourquoi">
         <section className="pt-[clamp(3rem,8vw,5rem)]">
           <h2 className="font-display text-xl font-medium">{landing.entreprisesWhyTitle}</h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -82,7 +86,9 @@ export default async function EntreprisesPage() {
             ))}
           </ul>
         </section>
+        </ScrollReveal>
 
+        <ScrollReveal onceKey="entreprise-deroulement">
         <section className="mt-6 pb-[clamp(3rem,8vw,5rem)] md:mt-10">
           <h2 className="font-display text-xl font-medium">{landing.entreprisesHowTitle}</h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -102,6 +108,7 @@ export default async function EntreprisesPage() {
             {landing.entreprisesCtaLabel}
           </Link>
         </section>
+        </ScrollReveal>
       </main>
     </div>
   );

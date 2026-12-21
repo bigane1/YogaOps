@@ -226,12 +226,9 @@ button {
 }
 
 .scroll-reveal {
-  opacity: 0;
-  transform: translateY(2rem);
   transition:
     opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
 }
 
 .scroll-reveal--visible {
@@ -239,10 +236,16 @@ button {
   transform: translateY(0);
 }
 
+.scroll-reveal--instant {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .scroll-reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .scroll-reveal,
+  .scroll-reveal:not(.scroll-reveal--visible) {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
   }
 }

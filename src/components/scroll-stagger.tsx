@@ -1,65 +1,62 @@
 "use client";
 
-import {
-  Children,
-  cloneElement,
-  isValidElement,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import { usePathname } from "next/navigation";
+import { Children, cloneElement, isValidElement, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from "react";
+import { revealStorageKey } from "@/lib/scroll-reveal-memory";
+import { revealClass, useRevealMode } from "@/components/use-scroll-reveal";
 
 type ScrollStaggerProps = {
   children: ReactNode;
   className?: string;
   staggerMs?: number;
+  /** Identifiant stable du groupe, pour ne jouer l'animation qu'une fois par visite. */
+  onceKey?: string;
+  as?: "div" | "ul";
 };
+
+const STAGGER_OBSERVER = { threshold: 0.08, rootMargin: "0px 0px -6% 0px" };
 
 export function ScrollStagger({
   children,
   className = "",
   staggerMs = 110,
+  onceKey = "",
+  as = "div",
 }: ScrollStaggerProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const pathname = usePathname() ?? "";
+  const storageKey = onceKey ? revealStorageKey(pathname, onceKey) : "";
+  const { ref, mode } = useRevealMode(storageKey, STAGGER_OBSERVER);
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+  const items = Children.map(children, (child, index) => {
+    if (!isValidElement(child)) return child;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
+    const element = child as ReactElement<{ className?: string; style?: CSSProperties }>;
+    const existingClass = element.props.className ?? "";
+
+    return cloneElement(element, {
+      className: revealClass(mode, existingClass),
+      style: {
+        ...element.props.style,
+        transitionDelay: mode === "shown" ? undefined : `${index * staggerMs}ms`,
       },
-      { threshold: 0.08, rootMargin: "0px 0px -6% 0px" },
-    );
+    });
+  });
 
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  if (as === "ul") {
+    return (
+      <ul
+        ref={ref as RefObject<HTMLUListElement | null>}
+        data-reveal={storageKey || undefined}
+        className={className}
+      >
+        {items}
+      </ul>
+    );
+  }
 
   return (
-    <div ref={ref} className={className}>
-      {Children.map(children, (child, index) => {
-        if (!isValidElement(child)) return child;
-
-        const element = child as ReactElement<{ className?: string; style?: CSSProperties }>;
-        const existingClass = element.props.className ?? "";
-
-        return cloneElement(element, {
-          className: `scroll-reveal ${visible ? "scroll-reveal--visible" : ""} ${existingClass}`.trim(),
-          style: {
-            ...element.props.style,
-            transitionDelay: `${index * staggerMs}ms`,
-          },
-        });
-      })}
+    <div ref={ref as RefObject<HTMLDivElement | null>} data-reveal={storageKey || undefined} className={className}>
+      {items}
     </div>
   );
 }

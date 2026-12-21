@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MemberCreditStatus } from "@/generated/prisma/enums";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import { SiteNav } from "@/components/site-nav";
 import { MemberSubnav } from "@/components/member-subnav";
 import { cancelMemberBooking } from "@/app/member-actions";
@@ -127,9 +128,11 @@ export default async function ComptePage({ searchParams }: Props) {
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-3xl px-5 py-10 md:px-8">
-        <p className="text-sm text-[var(--muted)]">Bonjour {memberDisplayName(member)}</p>
-        <h1 className="font-display mt-1 text-3xl font-medium tracking-tight">Mon compte</h1>
-        <MemberSubnav />
+        <ScrollReveal onceKey="compte-intro">
+          <p className="text-sm text-[var(--muted)]">Bonjour {memberDisplayName(member)}</p>
+          <h1 className="font-display mt-1 text-3xl font-medium tracking-tight">Mon compte</h1>
+          <MemberSubnav />
+        </ScrollReveal>
 
         {params.cancelled ? (
           <p
@@ -155,6 +158,7 @@ export default async function ComptePage({ searchParams }: Props) {
           </p>
         ) : null}
 
+        <ScrollReveal onceKey="compte-credits">
         <section className="brand-card mt-8 rounded-xl p-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -201,7 +205,9 @@ export default async function ComptePage({ searchParams }: Props) {
             </ul>
           )}
         </section>
+        </ScrollReveal>
 
+        <ScrollReveal onceKey="compte-cours">
         <section className="brand-card mt-8 rounded-xl p-5">
           <h2 className="font-display text-xl font-medium">Mes cours</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
@@ -256,9 +262,11 @@ export default async function ComptePage({ searchParams }: Props) {
             </p>
           )}
         </section>
+        </ScrollReveal>
 
         {!monthFilter && !fromFilter && !toFilter ? (
           <>
+            <ScrollReveal onceKey="compte-a-venir">
             <section className="mt-8">
               <h2 className="font-display text-xl font-medium">À venir</h2>
               {upcoming.length === 0 ? (
@@ -271,7 +279,9 @@ export default async function ComptePage({ searchParams }: Props) {
                 </ul>
               )}
             </section>
+            </ScrollReveal>
 
+            <ScrollReveal onceKey="compte-historique">
             <section className="mt-8">
               <h2 className="font-display text-xl font-medium">Historique</h2>
               {history.length === 0 ? (
@@ -284,8 +294,10 @@ export default async function ComptePage({ searchParams }: Props) {
                 </ul>
               )}
             </section>
+            </ScrollReveal>
           </>
         ) : (
+          <ScrollReveal onceKey="compte-resultats">
           <section className="mt-8">
             <h2 className="font-display text-xl font-medium">
               Résultats ({bookings.length})
@@ -320,6 +332,7 @@ export default async function ComptePage({ searchParams }: Props) {
               </div>
             )}
           </section>
+          </ScrollReveal>
         )}
       </main>
     </div>

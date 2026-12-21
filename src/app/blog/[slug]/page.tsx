@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import { SiteNav } from "@/components/site-nav";
 import { BlogContent } from "@/components/blog-content";
 import { getPublishedBlogPostBySlug } from "@/lib/blog";
@@ -82,6 +83,7 @@ export default async function BlogPostPage({ params }: Props) {
         <Link href="/blog" className="brand-btn-secondary brand-btn-sm inline-block rounded-md px-3 py-1">
           Retour au blog
         </Link>
+        <ScrollReveal onceKey={`article-${post.slug}`}>
         <article className="brand-card mt-4 rounded-xl p-6">
           {coverSrc ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -100,6 +102,7 @@ export default async function BlogPostPage({ params }: Props) {
             <BlogContent content={post.content} />
           </div>
         </article>
+        </ScrollReveal>
       </main>
     </div>
   );

@@ -45,7 +45,7 @@ export function HomepageSection({
     case "hero":
       return (
         <section id="accueil" className="section-block">
-          <ScrollReveal className="mx-auto w-full max-w-5xl px-5 md:px-8">
+          <ScrollReveal onceKey="hero" className="mx-auto w-full max-w-5xl px-5 md:px-8">
             <div className="grid w-full items-center gap-10 md:grid-cols-2">
               <div className="order-2 md:order-1">
                 <SectionLabel>YogaOps</SectionLabel>
@@ -93,7 +93,7 @@ export function HomepageSection({
     case "femmes-tech":
       return (
         <section id="cours-vendredi" className="section-block bg-[var(--beige)]">
-          <ScrollReveal className="mx-auto w-full max-w-3xl px-5 md:px-8">
+          <ScrollReveal onceKey="femmes-tech" className="mx-auto w-full max-w-3xl px-5 md:px-8">
             <SectionLabel>{landing.techWomenLabel}</SectionLabel>
             <h2 className="section-title mt-3">{landing.techWomenTitle}</h2>
             <div className="mt-6 space-y-4 text-[var(--muted)] leading-relaxed">
@@ -115,14 +115,14 @@ export function HomepageSection({
       if (!offers) return null;
       return (
         <section id="offres" className="section-block">
-          <ScrollReveal className="mx-auto w-full max-w-7xl px-5 md:px-8">
+          <ScrollReveal onceKey="offres" className="mx-auto w-full max-w-7xl px-5 md:px-8">
             <div className="mx-auto max-w-3xl text-center">
               <h2 className="section-title">{landing.formatTitle}</h2>
               {landing.formatText ? (
                 <p className="section-subtitle mx-auto mt-3">{landing.formatText}</p>
               ) : null}
             </div>
-            <ScrollStagger className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3" staggerMs={120}>
+            <ScrollStagger onceKey="offres-cartes" className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3" staggerMs={120}>
               {/* Même source que la page Réserver : voir src/lib/offers.ts */}
               <OfferCard
                 title={offers.collective.courseName}
@@ -160,7 +160,7 @@ export function HomepageSection({
     case "pourquoi":
       return (
         <section id="pourquoi" className="section-block">
-          <ScrollReveal className="mx-auto w-full max-w-3xl px-5 md:px-8">
+          <ScrollReveal onceKey="pourquoi" className="mx-auto w-full max-w-3xl px-5 md:px-8">
             <SectionLabel>Pourquoi YogaOps</SectionLabel>
             <h2 className="section-title mt-3">{landing.whyTitle}</h2>
             <div className="mt-6 space-y-4 text-[var(--muted)] leading-relaxed">
@@ -175,7 +175,7 @@ export function HomepageSection({
     case "benefices":
       return (
         <section id="benefices" className="section-block bg-[var(--beige)]">
-          <ScrollReveal className="mx-auto w-full max-w-5xl px-5 md:px-8">
+          <ScrollReveal onceKey="benefices" className="mx-auto w-full max-w-5xl px-5 md:px-8">
             <SectionLabel>Bénéfices</SectionLabel>
             <h2 className="section-title mt-3">
               {landing.practicalInfoTitle.replaceAll("—", " ").replaceAll("–", " ").replace(/ {2,}/g, " ").trim()}
@@ -197,7 +197,7 @@ export function HomepageSection({
     case "cta":
       return (
         <section className="section-block bg-[var(--sage)]/30">
-          <ScrollReveal className="mx-auto w-full max-w-3xl px-5 text-center md:px-8">
+          <ScrollReveal onceKey="cta" className="mx-auto w-full max-w-3xl px-5 text-center md:px-8">
             <h2 className="font-display text-2xl font-medium md:text-3xl">{landing.finalCtaTitle}</h2>
             <div className="mt-6 flex flex-col items-center gap-3">
               <Link href="/reserver-une-seance" className="brand-btn inline-flex rounded-lg px-6 py-3">
@@ -212,7 +212,7 @@ export function HomepageSection({
     case "apropos":
       return (
         <section id="apropos" className="section-block bg-[var(--beige)]">
-          <ScrollReveal className="mx-auto grid w-full max-w-5xl items-center gap-10 px-5 md:grid-cols-2 md:px-8">
+          <ScrollReveal onceKey="apropos" className="mx-auto grid w-full max-w-5xl items-center gap-10 px-5 md:grid-cols-2 md:px-8">
             <div className="hero-banner aspect-square max-h-[28rem]">
               {(landing.teacherPhotoUrl || landing.heroImage2Url) ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -240,7 +240,7 @@ export function HomepageSection({
     case "temoignages":
       return (
         <section id="temoignages" className="section-block">
-          <ScrollReveal className="mx-auto w-full max-w-5xl px-5 md:px-8">
+          <ScrollReveal onceKey="temoignages" className="mx-auto w-full max-w-5xl px-5 md:px-8">
             <div className="text-center">
               <SectionLabel>Témoignages</SectionLabel>
               <h2 className="section-title mt-3">{landing.socialProofTitle}</h2>
@@ -251,6 +251,7 @@ export function HomepageSection({
               sont décalés pour rester centrés (5 témoignages = 3 + 2 centrés). Hauteur de ligne unique.
             */}
             <ScrollStagger
+              onceKey="temoignages-cartes"
               className="mt-10 grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-4 lg:grid-cols-6"
               staggerMs={100}
             >
@@ -280,7 +281,7 @@ export function HomepageSection({
     case "contact":
       return (
         <section id="contact" className="section-block bg-[var(--beige)]">
-          <ScrollReveal className="mx-auto w-full max-w-5xl px-5 md:px-8">
+          <ScrollReveal onceKey="contact" className="mx-auto w-full max-w-5xl px-5 md:px-8">
             <div className="text-center">
               <SectionLabel>Communauté</SectionLabel>
               <h2 className="section-title mt-3">L&apos;univers YogaOps</h2>

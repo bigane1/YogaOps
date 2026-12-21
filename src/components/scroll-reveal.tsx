@@ -1,39 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import type { ReactNode, RefObject } from "react";
+import { revealStorageKey } from "@/lib/scroll-reveal-memory";
+import { revealClass, useRevealMode } from "@/components/use-scroll-reveal";
 
 type ScrollRevealProps = {
   children: ReactNode;
   delay?: number;
   className?: string;
+  /** Identifiant stable du bloc, pour ne jouer l'animation qu'une fois par visite. */
+  onceKey?: string;
 };
 
-export function ScrollReveal({ children, delay = 0, className = "" }: ScrollRevealProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+const REVEAL_OBSERVER = { threshold: 0.12, rootMargin: "0px 0px -8% 0px" };
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+export function ScrollReveal({ children, delay = 0, className = "", onceKey = "" }: ScrollRevealProps) {
+  const pathname = usePathname() ?? "";
+  const storageKey = onceKey ? revealStorageKey(pathname, onceKey) : "";
+  const { ref, mode } = useRevealMode(storageKey, REVEAL_OBSERVER);
 
   return (
     <div
-      ref={ref}
-      className={`scroll-reveal ${visible ? "scroll-reveal--visible" : ""} ${className}`.trim()}
+      ref={ref as RefObject<HTMLDivElement | null>}
+      data-reveal={storageKey || undefined}
+      className={revealClass(mode, className)}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}
