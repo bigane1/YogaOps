@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { rememberBlockRevealed, wasBlockRevealed } from "@/lib/scroll-reveal-memory";
 
 export type RevealMode = "wait" | "animate" | "shown";
@@ -11,6 +11,16 @@ export function revealClass(mode: RevealMode, extra = "") {
   return `scroll-reveal${visible ? " scroll-reveal--visible" : ""}${instant ? " scroll-reveal--instant" : ""} ${extra}`.trim();
 }
 
+function subscribeAlreadyShown() {
+  return () => {};
+}
+
+function alreadyShown(storageKey: string) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+  if (document.getElementById("reveal-fallback")) return true;
+  return Boolean(storageKey && wasBlockRevealed(storageKey));
+}
+
 /**
  * Même seuil que les blocs déjà en place sur l'accueil.
  * `shown` = déjà vu, mouvement réduit, ou filet de sécurité : pas de transition.
@@ -19,16 +29,19 @@ export function revealClass(mode: RevealMode, extra = "") {
 export function useRevealMode(storageKey: string, observerOptions: IntersectionObserverInit) {
   const ref = useRef<HTMLElement | null>(null);
   const optionsRef = useRef(observerOptions);
-  const [mode, setMode] = useState<RevealMode>("wait");
+  const shown = useSyncExternalStore(
+    subscribeAlreadyShown,
+    () => alreadyShown(storageKey),
+    () => false,
+  );
+  const [appeared, setAppeared] = useState(false);
 
   useLayoutEffect(() => {
     document.documentElement.classList.add("reveal-ready");
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fallback = document.getElementById("reveal-fallback") !== null;
-    if (reduced || fallback || (storageKey && wasBlockRevealed(storageKey))) {
+    if (shown) {
       if (storageKey && !reduced) rememberBlockRevealed(storageKey);
-      setMode("shown");
       return;
     }
 
@@ -36,17 +49,16 @@ export function useRevealMode(storageKey: string, observerOptions: IntersectionO
     if (!el) return;
 
     let done = false;
-    let observer: IntersectionObserver;
-    const finish = (next: RevealMode) => {
+    const finish = (current: IntersectionObserver) => {
       if (done) return;
       done = true;
       if (storageKey) rememberBlockRevealed(storageKey);
-      setMode(next);
-      observer.disconnect();
+      setAppeared(true);
+      current.disconnect();
     };
 
-    observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) finish("animate");
+    const observer = new IntersectionObserver((entries, current) => {
+      if (entries[0]?.isIntersecting) finish(current);
     }, optionsRef.current);
 
     observer.observe(el);
@@ -56,7 +68,7 @@ export function useRevealMode(storageKey: string, observerOptions: IntersectionO
       if (!node) return;
       const rect = node.getBoundingClientRect();
       const inView = rect.top < window.innerHeight && rect.bottom > 0;
-      if (inView) finish("animate");
+      if (inView) finish(observer);
     }, 1500);
 
     return () => {
@@ -64,7 +76,8 @@ export function useRevealMode(storageKey: string, observerOptions: IntersectionO
       observer.disconnect();
       window.clearTimeout(failsafe);
     };
-  }, [storageKey]);
+  }, [shown, storageKey]);
 
+  const mode: RevealMode = shown ? "shown" : appeared ? "animate" : "wait";
   return { ref, mode };
 }
