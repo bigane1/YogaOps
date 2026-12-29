@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { sendContactMessage } from "@/app/actions";
 import { ContactFormStartedAt } from "@/components/contact-form-started-at";
@@ -20,7 +21,28 @@ export type HomepageSectionsProps = {
   contactEmail: string;
   /** Les trois cours proposés (source unique, voir src/lib/offers.ts). */
   offers?: Offers;
+  /** Apparition bloc par bloc : uniquement sur l'accueil. */
+  reveal?: boolean;
 };
+
+function RevealBlock({
+  reveal,
+  onceKey,
+  className,
+  children,
+}: {
+  reveal: boolean;
+  onceKey: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  if (!reveal) return <div className={className}>{children}</div>;
+  return (
+    <ScrollReveal onceKey={onceKey} className={className}>
+      {children}
+    </ScrollReveal>
+  );
+}
 
 export function HomepageSection({
   id,
@@ -39,13 +61,14 @@ export function HomepageSection({
     bioParagraphs,
     contactEmail,
     offers,
+    reveal = false,
   } = props;
 
   switch (id) {
     case "hero":
       return (
         <section id="accueil" className="section-block">
-          <ScrollReveal onceKey="hero" className="mx-auto w-full max-w-5xl px-5 md:px-8">
+          <RevealBlock reveal={reveal} onceKey="hero" className="mx-auto w-full max-w-5xl px-5 md:px-8">
             <div className="grid w-full items-center gap-10 md:grid-cols-2">
               <div className="order-2 md:order-1">
                 <SectionLabel>YogaOps</SectionLabel>
@@ -86,14 +109,14 @@ export function HomepageSection({
                 </div>
               </div>
             </div>
-          </ScrollReveal>
+          </RevealBlock>
         </section>
       );
 
     case "femmes-tech":
       return (
         <section id="cours-vendredi" className="section-block bg-[var(--beige)]">
-          <ScrollReveal onceKey="femmes-tech" className="mx-auto w-full max-w-3xl px-5 md:px-8">
+          <RevealBlock reveal={reveal} onceKey="femmes-tech" className="mx-auto w-full max-w-3xl px-5 md:px-8">
             <SectionLabel>{landing.techWomenLabel}</SectionLabel>
             <h2 className="section-title mt-3">{landing.techWomenTitle}</h2>
             <div className="mt-6 space-y-4 text-[var(--muted)] leading-relaxed">
@@ -107,7 +130,7 @@ export function HomepageSection({
             >
               {landing.techWomenCtaLabel}
             </Link>
-          </ScrollReveal>
+          </RevealBlock>
         </section>
       );
 
@@ -115,14 +138,17 @@ export function HomepageSection({
       if (!offers) return null;
       return (
         <section id="offres" className="section-block">
-          <ScrollReveal onceKey="offres" className="mx-auto w-full max-w-7xl px-5 md:px-8">
+          <div className="mx-auto w-full max-w-7xl px-5 md:px-8">
+            <RevealBlock reveal={reveal} onceKey="offres">
             <div className="mx-auto max-w-3xl text-center">
               <h2 className="section-title">{landing.formatTitle}</h2>
               {landing.formatText ? (
                 <p className="section-subtitle mx-auto mt-3">{landing.formatText}</p>
               ) : null}
             </div>
-            <ScrollStagger onceKey="offres-cartes" className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3" staggerMs={120}>
+            </RevealBlock>
+            {reveal ? (
+            <ScrollStagger onceKey="offres-cartes" className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3" staggerMs={100}>
               {/* Même source que la page Réserver : voir src/lib/offers.ts */}
               <OfferCard
                 title={offers.collective.courseName}
@@ -153,14 +179,46 @@ export function HomepageSection({
                 external={offers.individual.external}
               />
             </ScrollStagger>
-          </ScrollReveal>
+            ) : (
+            <div className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <OfferCard
+                title={offers.collective.courseName}
+                audience={offers.collective.audience}
+                description={offers.collective.description}
+                imageUrl={collectiveOfferSrc}
+                imageAlt="Séances collectives de yoga en ligne"
+                meta={offers.collective.meta}
+                href={offers.collective.href}
+              />
+              <OfferCard
+                title={offers.techWomen.courseName}
+                audience={offers.techWomen.audience}
+                description={offers.techWomen.description}
+                imageUrl={techWomenOfferSrc}
+                imageAlt="Cours collectif du vendredi en ligne"
+                meta={offers.techWomen.meta}
+                href={offers.techWomen.href}
+              />
+              <OfferCard
+                title={offers.individual.courseName}
+                audience={offers.individual.audience}
+                description={offers.individual.description}
+                imageUrl={individualOfferSrc}
+                imageAlt="Accompagnement individuel en yoga"
+                meta={offers.individual.meta}
+                href={offers.individual.href}
+                external={offers.individual.external}
+              />
+            </div>
+            )}
+          </div>
         </section>
       );
 
     case "pourquoi":
       return (
         <section id="pourquoi" className="section-block">
-          <ScrollReveal onceKey="pourquoi" className="mx-auto w-full max-w-3xl px-5 md:px-8">
+          <RevealBlock reveal={reveal} onceKey="pourquoi" className="mx-auto w-full max-w-3xl px-5 md:px-8">
             <SectionLabel>Pourquoi YogaOps</SectionLabel>
             <h2 className="section-title mt-3">{landing.whyTitle}</h2>
             <div className="mt-6 space-y-4 text-[var(--muted)] leading-relaxed">
@@ -168,14 +226,14 @@ export function HomepageSection({
                 <p key={paragraph.slice(0, 40)}>{paragraph}</p>
               ))}
             </div>
-          </ScrollReveal>
+          </RevealBlock>
         </section>
       );
 
     case "benefices":
       return (
         <section id="benefices" className="section-block bg-[var(--beige)]">
-          <ScrollReveal onceKey="benefices" className="mx-auto w-full max-w-5xl px-5 md:px-8">
+          <RevealBlock reveal={reveal} onceKey="benefices" className="mx-auto w-full max-w-5xl px-5 md:px-8">
             <SectionLabel>Bénéfices</SectionLabel>
             <h2 className="section-title mt-3">
               {landing.practicalInfoTitle.replaceAll("—", " ").replaceAll("–", " ").replace(/ {2,}/g, " ").trim()}
@@ -190,14 +248,14 @@ export function HomepageSection({
                 </li>
               ))}
             </ul>
-          </ScrollReveal>
+          </RevealBlock>
         </section>
       );
 
     case "cta":
       return (
         <section className="section-block bg-[var(--sage)]/30">
-          <ScrollReveal onceKey="cta" className="mx-auto w-full max-w-3xl px-5 text-center md:px-8">
+          <RevealBlock reveal={reveal} onceKey="cta" className="mx-auto w-full max-w-3xl px-5 text-center md:px-8">
             <h2 className="font-display text-2xl font-medium md:text-3xl">{landing.finalCtaTitle}</h2>
             <div className="mt-6 flex flex-col items-center gap-3">
               <Link href="/reserver-une-seance" className="brand-btn inline-flex rounded-lg px-6 py-3">
@@ -205,14 +263,14 @@ export function HomepageSection({
               </Link>
               <p className="text-sm text-[var(--muted)]">{landing.finalCtaText}</p>
             </div>
-          </ScrollReveal>
+          </RevealBlock>
         </section>
       );
 
     case "apropos":
       return (
         <section id="apropos" className="section-block bg-[var(--beige)]">
-          <ScrollReveal onceKey="apropos" className="mx-auto grid w-full max-w-5xl items-center gap-10 px-5 md:grid-cols-2 md:px-8">
+          <RevealBlock reveal={reveal} onceKey="apropos" className="mx-auto grid w-full max-w-5xl items-center gap-10 px-5 md:grid-cols-2 md:px-8">
             <div className="hero-banner aspect-square max-h-[28rem]">
               {(landing.teacherPhotoUrl || landing.heroImage2Url) ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -233,23 +291,26 @@ export function HomepageSection({
                 ))}
               </div>
             </div>
-          </ScrollReveal>
+          </RevealBlock>
         </section>
       );
 
     case "temoignages":
       return (
         <section id="temoignages" className="section-block">
-          <ScrollReveal onceKey="temoignages" className="mx-auto w-full max-w-5xl px-5 md:px-8">
+          <div className="mx-auto w-full max-w-5xl px-5 md:px-8">
+            <RevealBlock reveal={reveal} onceKey="temoignages">
             <div className="text-center">
               <SectionLabel>Témoignages</SectionLabel>
               <h2 className="section-title mt-3">{landing.socialProofTitle}</h2>
             </div>
+            </RevealBlock>
             {/*
               Grille sur 6 colonnes (desktop) / 4 (tablette) / 1 (mobile) : chaque bloc occupe 2 colonnes,
               donc 3 par ligne sur desktop, 2 sur tablette, 1 sur mobile. Les blocs de la dernière ligne
               sont décalés pour rester centrés (5 témoignages = 3 + 2 centrés). Hauteur de ligne unique.
             */}
+            {reveal ? (
             <ScrollStagger
               onceKey="temoignages-cartes"
               className="mt-10 grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-4 lg:grid-cols-6"
@@ -274,14 +335,36 @@ export function HomepageSection({
                 );
               })}
             </ScrollStagger>
-          </ScrollReveal>
+            ) : (
+            <div className="mt-10 grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-4 lg:grid-cols-6">
+              {landing.socialProofItems.map((item, index, all) => {
+                const count = all.length;
+                const tabletStart = count % 2 === 1 && index === count - 1 ? "sm:col-start-2" : "";
+                const rest = count % 3;
+                let desktopStart = "";
+                if (rest === 2 && index === count - 2) desktopStart = "lg:col-start-2";
+                else if (rest === 2 && index === count - 1) desktopStart = "lg:col-start-4";
+                else if (rest === 1 && index === count - 1) desktopStart = "lg:col-start-3";
+                else if (tabletStart) desktopStart = "lg:col-start-auto";
+                return (
+                  <blockquote
+                    key={item}
+                    className={`quote-block text-sm leading-relaxed sm:col-span-2 ${tabletStart} ${desktopStart}`.trim()}
+                  >
+                    &ldquo;{item}&rdquo;
+                  </blockquote>
+                );
+              })}
+            </div>
+            )}
+          </div>
         </section>
       );
 
     case "contact":
       return (
         <section id="contact" className="section-block bg-[var(--beige)]">
-          <ScrollReveal onceKey="contact" className="mx-auto w-full max-w-5xl px-5 md:px-8">
+          <RevealBlock reveal={reveal} onceKey="contact" className="mx-auto w-full max-w-5xl px-5 md:px-8">
             <div className="text-center">
               <SectionLabel>Communauté</SectionLabel>
               <h2 className="section-title mt-3">L&apos;univers YogaOps</h2>
@@ -380,7 +463,7 @@ export function HomepageSection({
                 </form>
               </div>
             </div>
-          </ScrollReveal>
+          </RevealBlock>
         </section>
       );
 

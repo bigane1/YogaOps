@@ -1,8 +1,6 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
-import { ScrollReveal } from "@/components/scroll-reveal";
-import { ScrollStagger } from "@/components/scroll-stagger";
 import { SiteNav } from "@/components/site-nav";
 import { notifyAtelierInterest, reserveSlot } from "@/app/actions";
 import { ensureSeedData, formatDateFR } from "@/lib/db";
@@ -45,18 +43,14 @@ export default async function AteliersPage({ searchParams }: Props) {
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-5xl px-5 py-10 md:px-8 md:py-14">
-        <ScrollReveal onceKey="ateliers-intro">
-          <h1 className="section-title">{landing.ateliersPageTitle}</h1>
-          <p className="section-subtitle mt-3">{landing.ateliersPageIntro}</p>
-        </ScrollReveal>
+        <h1 className="section-title">{landing.ateliersPageTitle}</h1>
+        <p className="section-subtitle mt-3">{landing.ateliersPageIntro}</p>
 
         <section className="section-block">
-          <ScrollReveal onceKey="ateliers-titre">
-            <h2 className="font-display text-xl font-medium">Ateliers</h2>
-          </ScrollReveal>
+          <h2 className="font-display text-xl font-medium">Ateliers</h2>
 
           {slots.length === 0 ? (
-            <ScrollStagger as="ul" onceKey="ateliers-cartes" className="mt-6 grid gap-4 sm:grid-cols-2">
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2">
               {workshops.map((workshop) => (
                 <li key={workshop.title} className="offer-card">
                   <h3 className="font-medium">{workshop.title}</h3>
@@ -65,9 +59,9 @@ export default async function AteliersPage({ searchParams }: Props) {
                   ) : null}
                 </li>
               ))}
-            </ScrollStagger>
+            </ul>
           ) : (
-            <ScrollStagger onceKey="ateliers-creneaux" className="mt-8 grid gap-6 sm:grid-cols-2">
+            <div className="mt-8 grid gap-6 sm:grid-cols-2">
               {slots.map((slot) => {
                 const complet = slot.available <= 0;
                 return (
@@ -116,14 +110,13 @@ export default async function AteliersPage({ searchParams }: Props) {
                   </article>
                 );
               })}
-            </ScrollStagger>
+            </div>
           )}
 
           <p className="mt-8 max-w-2xl text-[var(--muted)] leading-relaxed">
             {landing.ateliersAnnounceText}
           </p>
 
-          <ScrollReveal onceKey="ateliers-inscription">
           <div id="atelier-signup" className="brand-card mt-6 max-w-md rounded-2xl p-6">
             <h3 className="font-display text-lg font-medium">{landing.ateliersSignupTitle}</h3>
             {signupStatus === "ok" ? (
@@ -162,7 +155,6 @@ export default async function AteliersPage({ searchParams }: Props) {
               ne s&apos;appliquent pas aux ateliers.
             </p>
           </div>
-          </ScrollReveal>
         </section>
       </main>
     </div>

@@ -3,8 +3,6 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, Clock, Users, Wifi, MapPin, Star } from "lucide-react";
-import { ScrollReveal } from "@/components/scroll-reveal";
-import { ScrollStagger } from "@/components/scroll-stagger";
 import { SiteNav } from "@/components/site-nav";
 import { withImageCacheBust } from "@/lib/landing-content";
 import { prisma } from "@/lib/prisma";
@@ -41,7 +39,6 @@ export default async function CoursPage() {
       <SiteNav />
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-10">
 
-        <ScrollReveal onceKey="cours-intro">
         <section className="brand-card rounded-2xl p-8 text-center">
           <h1 className="text-3xl font-semibold tracking-tight md:text-4xl" style={{ color: "var(--brand)" }}>
             Nos cours de yoga
@@ -59,45 +56,39 @@ export default async function CoursPage() {
             </Link>
           </div>
         </section>
-        </ScrollReveal>
 
         {collective.length > 0 && (
           <section>
-            <ScrollReveal onceKey="cours-collectifs">
             <h2 className="mb-5 flex items-center gap-2 text-2xl font-semibold" style={{ color: "var(--brand)" }}>
               <Users className="h-6 w-6" />
               Cours collectifs
             </h2>
-            </ScrollReveal>
-            <ScrollStagger onceKey="cours-fiches-collectives" className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2">
               {collective.map((course) => (
                 <div key={course.id} className="h-full">
                   <CourseCard course={course} />
                 </div>
               ))}
-            </ScrollStagger>
+            </div>
           </section>
         )}
 
         {individual.length > 0 && (
           <section>
-            <ScrollReveal onceKey="cours-individuels">
             <h2 className="mb-5 flex items-center gap-2 text-2xl font-semibold" style={{ color: "var(--brand)" }}>
               <Star className="h-6 w-6" />
               Cours individuels (suivi personnalisé)
             </h2>
-            </ScrollReveal>
-            <ScrollStagger onceKey="cours-fiches-individuelles" className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2">
               {individual.map((course) => (
                 <div key={course.id} className="h-full">
                   <CourseCard course={course} />
                 </div>
               ))}
-            </ScrollStagger>
+            </div>
           </section>
         )}
 
-        <ScrollReveal onceKey="cours-cta">
         <section className="brand-card rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-semibold" style={{ color: "var(--brand)" }}>
             Prête à commencer ?
@@ -109,7 +100,6 @@ export default async function CoursPage() {
             Voir les créneaux disponibles
           </Link>
         </section>
-        </ScrollReveal>
 
       </main>
     </div>

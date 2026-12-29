@@ -44,12 +44,13 @@ export default async function AccueilPage() {
     bioParagraphs: splitBioParagraphs(landing.teacherBioText),
     contactEmail: landing.footerEmail.replace(/^Email:\s*/i, ""),
     offers: await getOffers(landing),
+    reveal: true,
   };
 
   return (
     <div className="page-shell">
       <SiteNav />
-      <main className="home-flow">
+      <main className="home-flow home-reveal">
         {ACCUEIL_SECTION_ORDER.map((sectionId) => (
           <HomepageSection key={sectionId} id={sectionId} props={sectionProps} />
         ))}

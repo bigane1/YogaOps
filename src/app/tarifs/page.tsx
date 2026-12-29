@@ -1,7 +1,6 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
-import { ScrollReveal } from "@/components/scroll-reveal";
 import { SiteNav } from "@/components/site-nav";
 import { TarifsContent } from "@/components/tarifs-content";
 import { ensureSeedData } from "@/lib/db";
@@ -26,11 +25,9 @@ export default async function TarifsPage() {
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-3xl px-6 py-10">
-        <ScrollReveal onceKey="tarifs-titre">
-          <h1 className="text-3xl font-semibold tracking-tight" style={{ color: "var(--brand)" }}>
-            Tarifs
-          </h1>
-        </ScrollReveal>
+        <h1 className="text-3xl font-semibold tracking-tight" style={{ color: "var(--brand)" }}>
+          Tarifs
+        </h1>
         <div className="mt-4">
           <TarifsContent offers={offers} packs={packs} discoveryPriceEur={discoveryPriceEur} />
         </div>

@@ -225,11 +225,34 @@ button {
   display: none;
 }
 
+/* Transition de page : seul le contenu remonte, menu et pied de page restent fixes. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main.page-enter {
+  animation: page-enter 0.45s ease-out both;
+}
+
+main.page-enter dialog,
+dialog {
+  animation: none;
+}
+
+/* Accueil : les blocs restent visibles tant que le JS n'a pas pris le relais. */
 .scroll-reveal {
   transition:
-    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out;
 }
+
 
 .scroll-reveal--visible {
   opacity: 1;
@@ -241,11 +264,14 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  main.page-enter {
+    animation: none;
+  }
+
   .scroll-reveal,
-  .scroll-reveal:not(.scroll-reveal--visible) {
+  .home-reveal .scroll-reveal:not(.scroll-reveal--visible) {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
-    will-change: auto;
   }
 }

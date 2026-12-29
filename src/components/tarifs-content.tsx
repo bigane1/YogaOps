@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ScrollReveal } from "@/components/scroll-reveal";
 import {
   COLLECTIVE_CANCEL_HOURS,
   INDIVIDUAL_CANCEL_HOURS,
@@ -31,16 +30,13 @@ type Props = {
 };
 
 function TarifsBlock({
-  onceKey,
-  compact,
   children,
 }: {
   onceKey: string;
   compact: boolean;
   children: ReactNode;
 }) {
-  if (compact) return children;
-  return <ScrollReveal onceKey={onceKey}>{children}</ScrollReveal>;
+  return children;
 }
 
 const PACK_GROUPS = [

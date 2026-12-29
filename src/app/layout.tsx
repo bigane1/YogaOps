@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
+import { PageEnter } from "@/components/page-enter";
 import { SiteFooter } from "@/components/site-footer";
 import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
 import { scrollRevealBootScript } from "@/lib/scroll-reveal-memory";
@@ -78,6 +79,7 @@ export default function RootLayout({
         <Script id="scroll-reveal-boot" strategy="beforeInteractive">
           {scrollRevealBootScript}
         </Script>
+        <PageEnter />
         <SmoothScrollProvider>
           <div className="flex-1">{children}</div>
           <SiteFooter />

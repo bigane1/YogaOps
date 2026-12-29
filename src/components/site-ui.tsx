@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
@@ -27,6 +27,7 @@ export function OfferCard({
   variant = "secondary",
   wide = false,
   className = "",
+  style,
   imageUrl,
   imageAlt,
   selected = false,
@@ -43,6 +44,7 @@ export function OfferCard({
   variant?: "primary" | "secondary";
   wide?: boolean;
   className?: string;
+  style?: CSSProperties;
   imageUrl?: string;
   imageAlt?: string;
   selected?: boolean;
@@ -72,7 +74,7 @@ export function OfferCard({
   );
 
   return (
-    <article className={shellClass}>
+    <article className={shellClass} style={style}>
       {imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
