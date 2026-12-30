@@ -1,6 +1,7 @@
 import { SiteNav } from "@/components/site-nav";
+import { RichText } from "@/lib/rich-text";
 
-/** Page de texte juridique : le contenu vient de l'admin (Textes légaux), rien n'est figé dans le code. */
+/** Page de texte juridique : le contenu vient de l'admin (Textes légaux). */
 export function LegalPage({ title, content }: { title: string; content: string }) {
   return (
     <div className="page-shell">
@@ -10,9 +11,7 @@ export function LegalPage({ title, content }: { title: string; content: string }
           <h1 className="text-3xl font-semibold" style={{ color: "var(--brand)" }}>
             {title}
           </h1>
-          <div className="mt-4 whitespace-pre-line text-sm leading-relaxed opacity-90">
-            {content}
-          </div>
+          <RichText content={content} className="mt-4 whitespace-pre-line text-sm leading-relaxed opacity-90" />
         </section>
       </main>
     </div>

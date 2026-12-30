@@ -1,16 +1,15 @@
-// Page dynamique : le texte modifié dans l'admin s'affiche immédiatement.
 export const dynamic = "force-dynamic";
 
-import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
 import { getLandingContent } from "@/lib/landing-content";
+import { pageMetadata } from "@/lib/page-seo";
+import { getSiteCopy } from "@/lib/site-copy";
 
-export const metadata: Metadata = {
-  title: "Conditions Générales de Vente - YogaOps",
-  description: "Conditions générales de vente des séances de yoga YogaOps.",
-};
+export async function generateMetadata() {
+  return pageMetadata("cgv");
+}
 
 export default async function CgvPage() {
-  const landing = await getLandingContent();
-  return <LegalPage title="Conditions Générales de Vente" content={landing.cgvContent} />;
+  const [landing, copy] = await Promise.all([getLandingContent(), getSiteCopy()]);
+  return <LegalPage title={copy.legal.cgvTitle} content={landing.cgvContent} />;
 }

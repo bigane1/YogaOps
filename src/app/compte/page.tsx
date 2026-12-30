@@ -16,6 +16,8 @@ import {
 } from "@/lib/booking-policy";
 import { siteDayEndUtc, siteDayStartUtc } from "@/lib/site-timezone";
 import { prisma } from "@/lib/prisma";
+import { pageMetadata } from "@/lib/page-seo";
+import { getSiteCopy } from "@/lib/site-copy";
 import { fixGluedWords } from "@/lib/french-spelling";
 
 type Props = {
@@ -42,10 +44,15 @@ function monthLabel(monthKey: string): string {
   return d.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
+export async function generateMetadata() {
+  return pageMetadata("compte");
+}
+
 export default async function ComptePage({ searchParams }: Props) {
   const member = await getCurrentMember();
   if (!member) redirect("/compte/connexion?next=/compte");
   const params = await searchParams;
+  const copy = await getSiteCopy();
 
   const now = new Date();
   const monthFilter = isValidMonthKey(params.month) ? params.month : "";
@@ -127,9 +134,17 @@ export default async function ComptePage({ searchParams }: Props) {
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-3xl px-5 py-10 md:px-8">
-        <p className="text-sm text-[var(--muted)]">Bonjour {memberDisplayName(member)}</p>
-        <h1 className="font-display mt-1 text-3xl font-medium tracking-tight">Mon compte</h1>
-        <MemberSubnav />
+        <p className="text-sm text-[var(--muted)]">{copy.pages.compteGreeting} {memberDisplayName(member)}</p>
+        <h1 className="font-display mt-1 text-3xl font-medium tracking-tight">{copy.pages.compteTitle}</h1>
+        <MemberSubnav
+          labels={{
+            dashboard: copy.pages.memberNavDashboard,
+            cards: copy.pages.memberNavCards,
+            book: copy.pages.memberNavBook,
+            profile: copy.pages.memberNavProfile,
+            logout: copy.pages.memberLogout,
+          }}
+        />
 
         {params.cancelled ? (
           <p
@@ -158,7 +173,7 @@ export default async function ComptePage({ searchParams }: Props) {
         <section className="brand-card mt-8 rounded-xl p-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="font-display text-xl font-medium">Mes crédits</h2>
+              <h2 className="font-display text-xl font-medium">{copy.pages.compteCreditsTitle}</h2>
               <p className="mt-1 text-3xl font-semibold tabular-nums">{totalCredits}</p>
               <p className="text-sm text-[var(--muted)]">
                 crédit{totalCredits !== 1 ? "s" : ""} disponible
@@ -167,18 +182,18 @@ export default async function ComptePage({ searchParams }: Props) {
             </div>
             <div className="flex flex-wrap gap-2">
               <Link href="/compte/cartes#cartes-achetees" className="brand-btn-secondary rounded-lg px-4 py-2 text-sm">
-                Voir mes cartes
+                {copy.pages.compteViewCards}
               </Link>
               <Link href="/reserver-une-seance" className="brand-btn rounded-lg px-4 py-2 text-sm">
-                Réserver une séance
+                {copy.pages.compteBook}
               </Link>
             </div>
           </div>
           {activeCards.length === 0 ? (
             <p className="mt-4 text-sm text-[var(--muted)]">
-              Aucune carte active.{" "}
+              {copy.pages.compteNoActiveCard}{" "}
               <Link href="/compte/cartes" className="underline underline-offset-2">
-                Acheter une carte
+                {copy.pages.compteBuyCard}
               </Link>
             </p>
           ) : (
@@ -203,7 +218,7 @@ export default async function ComptePage({ searchParams }: Props) {
         </section>
 
         <section className="brand-card mt-8 rounded-xl p-5">
-          <h2 className="font-display text-xl font-medium">Mes cours</h2>
+          <h2 className="font-display text-xl font-medium">{copy.pages.compteCoursesTitle}</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
             Filtrez par mois ou entre deux dates.
           </p>
@@ -260,9 +275,9 @@ export default async function ComptePage({ searchParams }: Props) {
         {!monthFilter && !fromFilter && !toFilter ? (
           <>
             <section className="mt-8">
-              <h2 className="font-display text-xl font-medium">À venir</h2>
+              <h2 className="font-display text-xl font-medium">{copy.pages.compteUpcomingTitle}</h2>
               {upcoming.length === 0 ? (
-                <p className="mt-3 text-sm text-[var(--muted)]">Pas de réservation à venir.</p>
+                <p className="mt-3 text-sm text-[var(--muted)]">{copy.pages.compteEmptyUpcoming}</p>
               ) : (
                 <ul className="mt-3 space-y-2">
                   {upcoming.map((b) => (
@@ -273,9 +288,9 @@ export default async function ComptePage({ searchParams }: Props) {
             </section>
 
             <section className="mt-8">
-              <h2 className="font-display text-xl font-medium">Historique</h2>
+              <h2 className="font-display text-xl font-medium">{copy.pages.compteHistoryTitle}</h2>
               {history.length === 0 ? (
-                <p className="mt-3 text-sm text-[var(--muted)]">Aucun cours passé pour le moment.</p>
+                <p className="mt-3 text-sm text-[var(--muted)]">{copy.pages.compteEmptyHistory}</p>
               ) : (
                 <ul className="mt-3 space-y-2">
                   {history.slice(0, 12).map((b) => (

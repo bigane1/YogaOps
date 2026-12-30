@@ -1,20 +1,18 @@
 export const dynamic = "force-dynamic";
 
-import type { Metadata } from "next";
 import { HomepageSection } from "@/components/homepage-sections";
 import { SiteNav } from "@/components/site-nav";
 import { ensureSeedData } from "@/lib/db";
 import { getLandingContent } from "@/lib/landing-content";
+import { pageMetadata } from "@/lib/page-seo";
 
 type Props = {
   searchParams: Promise<{ contact?: string }>;
 };
 
-export const metadata: Metadata = {
-  title: "Contact | YogaOps",
-  description:
-    "Une question sur les séances, les ateliers ou le yoga en entreprise ? Écrivez à YogaOps.",
-};
+export async function generateMetadata() {
+  return pageMetadata("contact");
+}
 
 export default async function ContactPage({ searchParams }: Props) {
   const params = await searchParams;

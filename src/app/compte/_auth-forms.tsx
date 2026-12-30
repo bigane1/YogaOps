@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { loginMember } from "@/app/member-actions";
 import { SignupForm } from "@/app/compte/signup-form";
+import { getSiteCopy } from "@/lib/site-copy";
 
 const field = "brand-field rounded-md px-3 py-2.5 text-sm";
 
@@ -34,27 +35,28 @@ export async function ConnexionPage({
 }) {
   const params = await searchParams;
   const next = params.next || "/compte";
+  const copy = await getSiteCopy();
 
   return (
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-md px-5 py-10 md:px-8">
         <p className="text-sm font-medium uppercase tracking-wide text-[var(--muted)]">
-          Espace membre
+          {copy.pages.loginEyebrow}
         </p>
         <h1 className="font-display mt-2 text-3xl font-medium tracking-tight">
-          Connexion
+          {copy.pages.loginTitle}
         </h1>
         <ErrorBanner code={params.error} />
 
         <form action={loginMember} className="brand-card mt-6 space-y-3 rounded-xl p-6">
           <input type="hidden" name="next" value={next} />
           <label className="block text-sm">
-            Email
+            {copy.pages.loginEmailLabel}
             <input name="email" type="email" required autoComplete="email" className={`${field} mt-1`} />
           </label>
           <label className="block text-sm">
-            Mot de passe
+            {copy.pages.loginPasswordLabel}
             <input
               name="password"
               type="password"
@@ -64,17 +66,17 @@ export async function ConnexionPage({
             />
           </label>
           <button type="submit" className="brand-btn w-full rounded-lg px-4 py-2.5 text-sm">
-            Se connecter
+            {copy.pages.loginSubmit}
           </button>
         </form>
 
         <div className="brand-card-soft mt-4 rounded-xl p-4 text-sm">
-          <p className="font-medium">Pas encore de compte ?</p>
+          <p className="font-medium">{copy.pages.loginNoAccount}</p>
           <Link
             href={`/compte/inscription?next=${encodeURIComponent(next)}`}
             className="mt-2 inline-flex text-[var(--foreground)] underline underline-offset-2"
           >
-            Créer un compte en 1 minute
+            {copy.pages.loginCreate}
           </Link>
         </div>
       </main>
@@ -89,28 +91,29 @@ export async function InscriptionPage({
 }) {
   const params = await searchParams;
   const next = params.next || "/compte";
+  const copy = await getSiteCopy();
 
   return (
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-md px-5 py-10 md:px-8">
         <p className="text-sm font-medium uppercase tracking-wide text-[var(--muted)]">
-          Espace membre
+          {copy.pages.signupEyebrow}
         </p>
         <h1 className="font-display mt-2 text-3xl font-medium tracking-tight">
-          Créer mon compte
+          {copy.pages.signupTitle}
         </h1>
         <ErrorBanner code={params.error} />
 
         <SignupForm next={next} />
 
         <p className="mt-4 text-center text-sm text-[var(--muted)]">
-          Déjà inscrite ?{" "}
+          {copy.pages.signupHaveAccount}{" "}
           <Link
             href={`/compte/connexion?next=${encodeURIComponent(next)}`}
             className="text-[var(--foreground)] underline underline-offset-2"
           >
-            Se connecter
+            {copy.pages.signupLogin}
           </Link>
         </p>
       </main>

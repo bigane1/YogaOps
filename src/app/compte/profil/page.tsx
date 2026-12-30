@@ -6,6 +6,7 @@ import { MemberSubnav } from "@/components/member-subnav";
 import { completeMemberProfile, updateMarketingConsent } from "@/app/member-actions";
 import { MARKETING_CHECKBOX_TEXT } from "@/lib/consent-texts";
 import { getCurrentMember } from "@/lib/member-auth";
+import { getSiteCopy } from "@/lib/site-copy";
 
 const field = "brand-field rounded-md px-3 py-2.5 text-sm";
 
@@ -17,13 +18,22 @@ export default async function ProfilPage({ searchParams }: Props) {
 
   const params = await searchParams;
   const next = params.next || "/compte";
+  const copy = await getSiteCopy();
 
   return (
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-2xl px-5 py-10 md:px-8">
-        <h1 className="font-display text-3xl font-medium tracking-tight">Mon profil</h1>
-        <MemberSubnav />
+        <h1 className="font-display text-3xl font-medium tracking-tight">{copy.pages.profileTitle}</h1>
+        <MemberSubnav
+          labels={{
+            dashboard: copy.pages.memberNavDashboard,
+            cards: copy.pages.memberNavCards,
+            book: copy.pages.memberNavBook,
+            profile: copy.pages.memberNavProfile,
+            logout: copy.pages.memberLogout,
+          }}
+        />
 
         {params.error === "profile" ? (
           <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">

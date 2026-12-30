@@ -1,6 +1,5 @@
 export const dynamic = "force-dynamic";
 
-import type { Metadata } from "next";
 import { HomepageSection } from "@/components/homepage-sections";
 import { SiteNav } from "@/components/site-nav";
 import { splitBioParagraphs } from "@/components/site-ui";
@@ -11,12 +10,11 @@ import {
   resolveHeroBannerImageUrl,
   withImageCacheBust,
 } from "@/lib/landing-content";
+import { pageMetadata } from "@/lib/page-seo";
 
-export const metadata: Metadata = {
-  title: "À propos de Basma, fondatrice de YogaOps | YogaOps",
-  description:
-    "Recruteuse IT freelance, certifiée en Hatha, Vinyasa et Nidra : découvrez le parcours de Basma et la naissance de YogaOps.",
-};
+export async function generateMetadata() {
+  return pageMetadata("apropos");
+}
 
 export default async function AProposDeMoiPage() {
   await ensureSeedData();

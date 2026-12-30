@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type MouseEvent } from "react";
 import { useLenis } from "lenis/react";
 import { BrandLogo } from "@/components/brand-logo";
+import { useSiteNavLabels } from "@/components/site-nav-labels";
 
 const HOME_PATH = "/accueil";
 /** Posé au clic sur le logo depuis une autre page : l'accueil s'ouvre alors tout en haut. */
@@ -17,16 +18,16 @@ type NavLink = {
   separated?: boolean;
 };
 
-const links: NavLink[] = [
-  { href: "/reserver-une-seance", label: "Cours" },
-  { href: "/ateliers", label: "Ateliers" },
-  { href: "/entreprise", label: "Entreprise" },
-  { href: "/a-propos-de-moi", label: "À propos" },
-  { href: "/blog", label: "Blog" },
-  { href: "/compte", label: "Connexion", separated: true },
-];
-
 export function SiteNav() {
+  const labels = useSiteNavLabels();
+  const links: NavLink[] = [
+    { href: "/reserver-une-seance", label: labels.cours },
+    { href: "/ateliers", label: labels.ateliers },
+    { href: "/entreprise", label: labels.entreprise },
+    { href: "/a-propos-de-moi", label: labels.apropos },
+    { href: "/blog", label: labels.blog },
+    { href: "/compte", label: labels.connexion, separated: true },
+  ];
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const lenis = useLenis();
@@ -103,7 +104,7 @@ export function SiteNav() {
           onClick={onLogoClick}
         >
           <BrandLogo size={30} className="shrink-0" />
-          YogaOps
+          {labels.brandName}
         </Link>
 
         <button
@@ -113,7 +114,7 @@ export function SiteNav() {
           aria-controls="site-nav-mobile-panel"
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? "Fermer" : "Menu"}
+          {open ? labels.fermer : labels.menu}
         </button>
 
         <ul className="hidden items-center gap-0.5 text-sm lg:flex">

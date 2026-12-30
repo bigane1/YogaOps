@@ -1,6 +1,5 @@
 export const dynamic = "force-dynamic";
 
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SiteNav } from "@/components/site-nav";
 import { OfferCard } from "@/components/site-ui";
@@ -32,6 +31,7 @@ import {
 import { formatPriceEur, getOffers } from "@/lib/offers";
 import { getCurrentMember, isMemberProfileComplete, memberDisplayName } from "@/lib/member-auth";
 import { prisma } from "@/lib/prisma";
+import { getSiteCopy } from "@/lib/site-copy";
 import Link from "next/link";
 import {
   getReserverWeekdaysForGroup,
@@ -52,15 +52,15 @@ type Props = {
   }>;
 };
 
-export const metadata: Metadata = {
-  title: "Cours | YogaOps",
-  description:
-    "Consultez les prochains créneaux et réservez votre séance de yoga en ligne ou en présentiel.",
-};
+export async function generateMetadata() {
+  const { pageMetadata } = await import("@/lib/page-seo");
+  return pageMetadata("reserver");
+}
 
 export default async function ReserverPage({ searchParams }: Props) {
   await ensureSeedData();
   const landing = await getLandingContent();
+  const copy = await getSiteCopy();
   const member = await getCurrentMember();
   const params = await searchParams;
   const todayStart = startOfSiteDay();
@@ -215,45 +215,45 @@ export default async function ReserverPage({ searchParams }: Props) {
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-5xl px-5 py-8 md:px-8 md:py-12">
-        <h1 className="section-title">Cours</h1>
+        <h1 className="section-title">{copy.pages.reserverTitle}</h1>
         {member ? (
           <Link href="/compte" className="mt-3 inline-flex text-sm underline underline-offset-2">
-            ← Retour au tableau de bord
+            {copy.pages.reserverBackAccount}
           </Link>
         ) : null}
 
         {!member ? (
           <div className="brand-card mt-6 rounded-xl p-5">
-            <p className="font-medium">Connexion requise pour réserver</p>
+            <p className="font-medium">{copy.pages.reserverLoginTitle}</p>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Créez un compte ou connectez-vous pour payer une séance ou utiliser vos crédits.
+              {copy.pages.reserverLoginText}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 href={`/compte/connexion?next=${encodeURIComponent("/reserver-une-seance")}`}
                 className="brand-btn rounded-lg px-4 py-2 text-sm"
               >
-                Se connecter
+                {copy.pages.reserverLoginLabel}
               </Link>
               <Link
                 href={`/compte/inscription?next=${encodeURIComponent("/reserver-une-seance")}`}
                 className="brand-btn-secondary rounded-lg px-4 py-2 text-sm"
               >
-                Créer un compte
+                {copy.pages.reserverSignupLabel}
               </Link>
             </div>
           </div>
         ) : !isMemberProfileComplete(member) || !member.profileComplete ? (
           <div className="brand-card mt-6 rounded-xl p-5">
-            <p className="font-medium">Complétez votre profil</p>
+            <p className="font-medium">{copy.pages.reserverProfileTitle}</p>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Le prénom et le nom sont nécessaires avant une réservation.
+              {copy.pages.reserverProfileText}
             </p>
             <Link
               href={`/compte/profil?next=${encodeURIComponent("/reserver-une-seance")}`}
               className="brand-btn mt-4 inline-flex rounded-lg px-4 py-2 text-sm"
             >
-              Compléter mon profil
+              {copy.pages.reserverProfileLabel}
             </Link>
           </div>
         ) : (
@@ -293,7 +293,7 @@ export default async function ReserverPage({ searchParams }: Props) {
             <>
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-lg font-medium">Offre choisie</h2>
+                  <h2 className="font-display text-lg font-medium">{copy.pages.reserverOfferTitle}</h2>
                   <p className="mt-1 text-sm text-[var(--muted)]">
                     {bookingGroupLabels[bookingGroup]}
                   </p>
@@ -302,7 +302,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                   href="/reserver-une-seance"
                   className="text-sm underline underline-offset-2 text-[var(--muted)]"
                 >
-                  Changer d&apos;offre
+                  {copy.pages.reserverChangeOffer}
                 </Link>
               </div>
               <div className="mt-6 max-w-md">
@@ -320,10 +320,10 @@ export default async function ReserverPage({ searchParams }: Props) {
                   )}
                   imageAlt={
                     bookingGroup === "techWomen"
-                      ? "Cours collectif du vendredi en ligne"
+                      ? copy.alts.techWomen
                       : bookingGroup === "individual"
-                        ? "Accompagnement individuel en yoga"
-                        : "Cours de yoga collectif en ligne"
+                        ? copy.alts.individual
+                        : copy.alts.collectiveReserver
                   }
                   meta={offers[bookingGroup].meta}
                   href={offers[bookingGroup].href}
@@ -333,9 +333,9 @@ export default async function ReserverPage({ searchParams }: Props) {
             </>
           ) : (
             <>
-              <h2 className="font-display text-lg font-medium">Choisir un cours</h2>
+              <h2 className="font-display text-lg font-medium">{copy.pages.reserverChooseTitle}</h2>
               <p className="mt-1 text-sm text-[var(--muted)]">
-                Sélectionnez un cours pour découvrir les prochaines séances et choisir votre créneau.
+                {copy.pages.reserverChooseText}
               </p>
               <div className="mt-6 grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
                 <OfferCard
@@ -343,7 +343,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                   audience={offers.collective.audience}
                   description={offers.collective.description}
                   imageUrl={withImageCacheBust(landing.collectiveOfferImageUrl, landing.updatedAt ?? "")}
-                  imageAlt="Cours de yoga collectif en ligne"
+                  imageAlt={copy.alts.collectiveReserver}
                   meta={offers.collective.meta}
                   href={offers.collective.href}
                 />
@@ -352,7 +352,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                   audience={offers.techWomen.audience}
                   description={offers.techWomen.description}
                   imageUrl={withImageCacheBust(landing.techWomenOfferImageUrl, landing.updatedAt ?? "")}
-                  imageAlt="Cours collectif du vendredi en ligne"
+                  imageAlt={copy.alts.techWomen}
                   meta={offers.techWomen.meta}
                   href={offers.techWomen.href}
                 />
@@ -362,7 +362,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                   audience={offers.individual.audience}
                   description={offers.individual.description}
                   imageUrl={withImageCacheBust(landing.individualOfferImageUrl, landing.updatedAt ?? "")}
-                  imageAlt="Accompagnement individuel en yoga"
+                  imageAlt={copy.alts.individual}
                   meta={offers.individual.meta}
                   href={offers.individual.href}
                   external={offers.individual.external}
@@ -414,7 +414,7 @@ export default async function ReserverPage({ searchParams }: Props) {
         {typeSelected ? (
           <section id="creneaux" className="booking-panel mt-8 scroll-mt-24">
             <h2 className="font-display text-lg font-medium">
-              {`Créneaux — ${bookingGroupLabels[bookingGroup]}`}
+              {`${copy.pages.reserverSlotsTitle} — ${bookingGroupLabels[bookingGroup]}`}
             </h2>
             <p className="mt-1 text-sm text-[var(--muted)]">
               {bookingGroup === "techWomen"
@@ -426,7 +426,7 @@ export default async function ReserverPage({ searchParams }: Props) {
               <>
                 <div className="mt-6 flex flex-col gap-3">
                   <p className="text-xs font-medium uppercase tracking-wide opacity-70 md:text-sm md:normal-case md:tracking-normal">
-                    Choisir une date
+                    {copy.pages.reserverChooseDate}
                   </p>
                   {visibleDays.length === 0 ? (
                     <div className="brand-alert rounded-xl p-4 text-sm">
@@ -604,8 +604,8 @@ export default async function ReserverPage({ searchParams }: Props) {
                             }`}
                           >
                             {isSelected
-                              ? "Créneau sélectionné — continuer"
-                              : "Choisir ce créneau"}
+                              ? copy.pages.reserverSelectedSlot
+                              : copy.pages.reserverChooseSlot}
                           </Link>
                         </div>
                       </article>
@@ -830,7 +830,7 @@ export default async function ReserverPage({ searchParams }: Props) {
                 rel="noreferrer noopener"
                 className="brand-btn mt-6 inline-flex rounded-lg px-5 py-2.5 text-sm"
               >
-                Choisir mon créneau sur WhatsApp
+                {copy.pages.reserverWhatsappLabel}
               </a>
             ) : null}
           </section>

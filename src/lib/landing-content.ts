@@ -15,149 +15,174 @@ export {
   resolveHomepageSectionOrder,
 } from "@/lib/homepage-sections-config";
 
-const CGV_TEMPLATE = `CGV - Conditions Générales de Vente (Micro-entreprise)
+const CGV_TEMPLATE = `Conditions générales de vente (CGV)
 
-1. Objet
-Les présentes Conditions Générales de Vente (CGV) régissent la vente de séances de yoga (individuelles, collectives, en ligne, en présentiel ou en entreprise) et des formules associées proposées par YogaOps.
+Article 1 – Le prestataire
+Les présentes conditions générales de vente (CGV) sont proposées par YogaOps, BIGANE, Autoentrepreneur , 99251563500017, joignable à basma@yogaops.fr et au 07 60 44 13 72 (ci-après « YogaOps »).
 
-2. Prestations proposées
-Les prestations sont décrites sur le site (format, durée, tarifs). YogaOps se réserve le droit d'adapter le contenu pédagogique des séances selon le niveau et l'état de forme des participantes.
+Article 2 – Objet et champ d’application
+Les CGV s’appliquent à toute commande de séances de yoga, de cartes de crédits et d’ateliers passée sur yogaops.fr ou directement auprès de YogaOps par un client consommateur. Elles sont communiquées avant toute commande. En validant sa commande, le client reconnaît les avoir lues et acceptées. Les prestations pour les entreprises sont régies par l’article 14.
 
-3. Réservation
-La réservation d'une séance est effectuée via le site et vaut acceptation pleine et entière des présentes CGV.
+Article 3 – Les services proposés
+Cours collectifs en ligne : le mardi (femmes qui travaillent derrière un écran) et le vendredi (femmes de la tech), de 12h20 à 13h, durée 40 minutes, 4 places maximum par séance.
+Cours individuel : séance d’1 heure, en ligne, sur réservation, avec un créneau fixé ensemble par WhatsApp.
+Ateliers : thématiques annoncées sur le site, avec leurs dates, leur lieu et leur prix.
+Les séances sont des séances de yoga doux (mouvement, respiration, relâchement). Elles ne constituent ni un acte médical ni une thérapie.
 
-4. Tarifs et paiement
-Les prix sont indiques en euros. Le paiement peut être réalisé selon les moyens proposes sur le site (paiement en ligne ou sur place selon le cas).
+Article 4 – Prix
+Les prix sont indiqués en euros, toutes taxes comprises « TVA non applicable, article 293 B du CGI ».  Les prix en vigueur sont ceux affichés sur le site au moment de la commande (pages Tarifs et Réserver).
 
-5. Annulation et report
-Toute demande d'annulation ou de report doit être transmise dès que possible.
-Sauf mention contraire dans une offre spécifique:
-- annulation plus de 24h avant: report possible selon disponibilités;
-- annulation moins de 24h avant ou absence: séance due.
-En cas d'annulation par YogaOps, une nouvelle date est proposée ou un remboursement est effectue selon la situation.
+Article 5 – Compte client et réservation
+Pour réserver ou acheter une carte, le client crée un compte avec une adresse e-mail valide et des informations exactes. Il est responsable de la confidentialité de ses identifiants. La réservation est confirmée par un e-mail une fois le paiement effectué (ou le crédit débité).
+Pour le cours individuel, la réservation devient définitive après accord sur un créneau par WhatsApp et paiement.
 
-6. Conditions de participation
-Chaque participante confirme être apte à la pratique d'une activité physique douce.
-En cas de pathologie, grossesse, blessure ou doute, il est recommande de demander l'avis d'un professionnel de santé avant la séance.
+Article 6 – Paiement
+Le paiement s’effectue en ligne par carte bancaire, au moment de la réservation d’une séance ou de l’achat d’une carte, via le prestataire de paiement sécurisé Stripe. YogaOps n’a pas accès aux numéros complets de carte bancaire. Une facture ou un reçu est envoyé par e-mail.
 
-7. Responsabilité
-YogaOps met en œuvre tous les moyens raisonnables pour assurer des séances de qualité et sécurisées.
-La responsabilité de YogaOps ne saurait être engagée en cas de mauvaise exécution liée a une information incomplète ou inexacte fournie par la cliente, ou a un cas de force majeure.
+Article 7 – Cartes de crédits
+1 crédit = 1 séance. Les cartes proposées sont :
+•	Cours collectifs : 4 séances, 52 €, valable 1 mois ; 8 séances, 96 €, valable 3 mois ; 16 séances, 176 €, valable 6 mois.
+•	Cours individuels : 3 séances, 90 €, valable 3 mois ; 5 séances, 150 €, valable 6 mois.
+Les crédits d’une carte de cours collectifs sont utilisables sur tous les cours collectifs (mardi et vendredi). Les crédits d’une carte de cours individuels sont utilisables uniquement pour les cours individuels.
+La durée de validité court à partir de la date d’achat. La carte est personnelle, non cessible, non échangeable et non remboursable, sous réserve de l’article 10. Les crédits non utilisés à l’expiration de la carte sont perdus. 
+La séance découverte (15 €) est réservée à la première séance individuelle d’une cliente (une seule fois par personne).
 
-8. Propriété intellectuelle
-Les contenus, supports, textes, visuels et méthodes proposes restent la propriété de YogaOps, sauf mention contraire.
+Article 8 – Annulation, report et absence par le client
+Cours collectifs : annulation possible depuis le compte client jusqu’à 24 h avant le début du cours. Passé ce délai, l’annulation n’est plus possible : la séance (ou le crédit) est due, y compris en cas d’absence.
+Cours individuels : annulation ou report possible jusqu’à 48 h avant la séance, depuis le compte client ou par WhatsApp. Passé ce délai, l’annulation n’est plus possible : la séance est due, y compris en cas d’absence.
 
-9. Données personnelles
-Les données collectées via le site sont utilisées pour la gestion des réservations, la relation client et le suivi administratif.
+Ce que le client récupère en cas d’annulation dans les délais :
+Séance réglée par	Ce qui est restitué
+Un crédit de carte	Le crédit est recrédité automatiquement sur la carte, avec sa date de validité d’origine.
+Un paiement à l’unité (cours collectif, cours individuel ou séance découverte) Un crédit du même type est créé automatiquement sur le compte client, utilisable pendant 3 mois à partir de l’annulation. Il n’y a pas de remboursement en argent.
 
-10. Médiation de la consommation
-Conformément aux articles L.612-1 et suivants du Code de la consommation, la cliente peut recourir gratuitement a un médiateur de la consommation en vue de la résolution amiable d'un litige.
-Nom et coordonnées du médiateur: à compléter.
+Le crédit créé à l’annulation d’une séance payée à l’unité permet de réserver une autre séance du même type. Il n’est ni remboursable ni cessible et il est perdu s’il n’est pas utilisé avant la fin de sa durée de validité. Aucun frais n’est retenu. Ces conditions sont indiquées avant le paiement.
+Un retard ne donne droit ni à un report, ni à un remboursement : la séance se termine à l’heure prévue.
 
-11. Droit applicable
-Les présentes CGV sont soumises au droit français.
+Article 9 – Annulation ou modification par YogaOps
+YogaOps peut annuler ou déplacer une séance (maladie, impératif technique ...). Le client est prévenu par e-mail ou par message. La séance est alors recréditée automatiquement ou reportée à une autre date au choix du client. Si aucun report ne convient, elle est remboursée intégralement, sans retenue de frais bancaires, par le même moyen de paiement.
 
-12. Informations micro-entreprise
-Statut: micro-entreprise.
-TVA non applicable, article 293 B du CGI (si franchise en base applicable).`;
+Article 10 – Droit de rétractation
+Séances sur un créneau déterminé (cours collectif ou individuel réservé à une date et une heure précises) : conformément à l’article L221-28 12° du Code de la consommation, le droit de rétractation ne s’applique pas aux activités de loisirs fournies à une date ou à une période déterminée. Le client en est informé avant de payer. Les conditions d’annulation de l’article 8 s’appliquent.
 
-const CGU_TEMPLATE = `CGU - Conditions Générales d'Utilisation
+Cartes de crédits : le client dispose d’un délai de 14 jours à compter de l’achat pour se rétracter, sans justification (articles L221-18 et suivants du Code de la consommation). Pour l’exercer, il envoie une demande claire à basma@yogaops.fr (il peut utiliser le formulaire en annexe). Si le client a demandé expressément à utiliser des crédits avant la fin de ce délai, il règle un montant proportionnel aux séances déjà utilisées (prix de la carte divisé par le nombre de crédits, multiplié par les crédits utilisés). Le remboursement intervient au plus tard 14 jours après la demande, par le même moyen de paiement. Aucun frais bancaire n’est retenu au titre de la rétractation.
+Case à cocher prévue sur le site lors de l’achat d’une carte : « Je demande à pouvoir utiliser mes crédits dès maintenant et je reconnais que, si je me rétracte, je devrai régler les séances déjà utilisées. »
 
-1. Objet
-Les présentes CGU encadrent l'accès et l'utilisation du site YogaOps.
+Article 11 – Déroulement des séances
+Les séances en ligne ont lieu en visioconférence sur Zoom. Le lien de connexion est envoyé par e-mail après la réservation. Le client prévoit une connexion internet correcte, un espace dégagé et une tenue confortable. La caméra est recommandée pour permettre à l’enseignante de guider les mouvements.
+Il est interdit d’enregistrer, de filmer, de photographier ou de diffuser les séances, de même que de partager le lien de connexion avec des tiers.
 
-2. Acceptation
-En naviguant sur le site, l'utilisatrice reconnaît avoir pris connaissance des CGU et les accepter sans réserve.
+Article 12 – Santé et responsabilité
+Le client déclare être en état de santé compatible avec une pratique de yoga. Il informe l'enseignante avant la séance de toute blessure, grossesse ou contre-indication, et prend l’avis de son médecin en cas de doute. Il pratique sous sa propre responsabilité, à son rythme, en respectant ses limites. Il peut s’arrêter à tout moment.
+YogaOps s’engage à dispenser les séances avec soin et à adapter ses propositions. 
+Les présentes dispositions ne constituent pas une décharge de responsabilité de YogaOps en cas de faute qui lui serait imputable.
+YogaOps est couverte par une assurance responsabilité civile professionnelle : 4973786904, PACIFICA.
 
-3. Accès au site
-Le site est accessible 24h/24, 7j/7, sauf interruption pour maintenance, mise a jour ou cas de force majeure.
+Article 13 – Garanties légales
+Le client consommateur bénéficie des garanties légales prévues par le Code de la consommation. Les présentes CGV ne les remplacent pas.
 
-4. Utilisation du site
-L'utilisatrice s'engage a:
-- fournir des informations exactes lors des formulaires;
-- ne pas porter atteinte au bon fonctionnement du site;
-- ne pas tenter d'accéder de manière non autorisée aux données ou systèmes.
+Article 14 – Prestations pour les entreprises
+Les prestations pour les équipes en entreprise (séances ponctuelles ou programmes, en ligne ou sur site) font l’objet d’un devis. Le devis précise le format, la date, la durée, le nombre de participants, le lieu et le prix. Il est valable 30 jours. Il est accepté par retour signé ou par e-mail portant la mention « Bon pour accord ». Sauf mention contraire, le paiement intervient à 30 jours date de facture. En cas de retard de paiement, des pénalités de retard égales à trois fois le taux d'intérêt légal sont exigibles dès le lendemain de la date d'échéance, sans rappel nécessaire, ainsi qu'une indemnité forfaitaire de 40 € pour frais de recouvrement. Une séance annulée par l’entreprise moins de 48 h avant son début est due.
 
-5. Contenus et propriété intellectuelle
-L'ensemble des contenus du site (marque, textes, photos, graphismes, logos) est protégé.
-Toute reproduction, représentation ou diffusion sans autorisation préalable est interdite.
+Article 15 – Données personnelles
+Les données sont traitées conformément à la Politique de confidentialité, accessible sur le site.
 
-6. Liens externes
-Le site peut contenir des liens vers des sites tiers. YogaOps n'est pas responsable du contenu de ces sites externes.
+Article 16 – Propriété intellectuelle
+Les contenus des séances et du site restent la propriété de YogaOps. Le client bénéficie d’un droit d’usage personnel et non commercial.
 
-7. Responsabilité
-YogaOps met en œuvre des moyens raisonnables pour fournir des informations fiables et actualisées, sans garantir l'absence totale d'erreurs ou d'interruptions.
+Article 17 – Médiation de la consommation
+En cas de litige, le client contacte d’abord YogaOps à basma@yogaops.fr. Si aucune solution n’est trouvée, il peut recourir gratuitement au médiateur de la consommation : [À COMPLÉTER : nom, adresse postale et site du médiateur auquel YogaOps adhère. La médiation est obligatoire pour les professionnels qui vendent à des consommateurs.]
 
-8. Données personnelles
-L'utilisation du site peut entraîner la collecte de données personnelles strictement nécessaires au traitement des réservations et demandes de contact.
+Article 18 – Droit applicable et tribunaux
+Les CGV sont soumises au droit français. En cas de litige non résolu, les tribunaux compétents sont déterminés selon les règles de droit commun applicables aux consommateurs.
 
-9. Modification des CGU
-YogaOps peut modifier les présentes CGU à tout moment. La version en vigueur est celle publiée sur le site.
+Article 19 – Modification des CGV
+YogaOps peut modifier les CGV. Les CGV applicables sont celles en vigueur à la date de la commande.
 
-10. Droit applicable
-Les présentes CGU sont soumises au droit français.`;
+Annexe – Modèle de formulaire de rétractation (cartes de crédits)
+À envoyer à basma@yogaops.fr :
+« Je vous notifie par la présente ma rétractation du contrat portant sur l’achat de la carte suivante : [carte]. Commandée le : [date]. Nom : [nom]. Adresse e-mail : [e-mail]. Date : [date]. »`;
 
-const LEGAL_NOTICE_TEMPLATE = `Mentions légales (Micro-entreprise)
+const CGU_TEMPLATE = `Article 1 – Objet
+Les présentes CGU définissent les règles d’utilisation du site yogaops.fr (consultation, création de compte, réservation, achat de cartes). Utiliser le site implique l’acceptation des CGU. Les achats sont régis par les CGV.
 
-1. Éditeur du site
-Nom commercial: YogaOps
-Responsable de publication: la professeure exploitante du service
-Email de contact: contact@yogaops.fr
-Téléphone: +33 6 00 00 00 00
-Statut juridique: micro-entreprise
-Nom / Prénom de l'exploitante: à compléter
-Adresse de domiciliation: à compléter
-SIREN: à compléter
-RCS/RM: à compléter si applicable
-TVA: TVA non applicable, article 293 B du CGI (si franchise en base)
+Article 2 – Accès au site
+Le site est accessible gratuitement, hors frais de connexion. YogaOps peut suspendre ou limiter l’accès pour maintenance ou mise à jour, sans que cela ouvre droit à indemnité. YogaOps ne garantit pas une disponibilité continue.
 
-2. Hébergement
-Hébergeur: à compléter avec les informations de votre hébergeur (raison sociale, adresse, contact).
+Article 3 – Compte client
+La création de compte est réservée aux personnes majeures. Le client fournit des informations exactes et les met à jour. Il garde ses identifiants confidentiels et prévient YogaOps en cas d’usage non autorisé. Un compte est personnel et ne peut pas être cédé. Le compte client permet d’annuler une réservation dans les délais prévus par les CGV ; passé ce délai, l’annulation n’est plus possible.
 
-3. Activité
-Le site propose des services de réservation de séances de yoga (en ligne, présentiel et interventions en entreprise).
+Article 4 – Utilisation correcte
+Le client s’engage à ne pas perturber le fonctionnement du site, à ne pas tenter d’accéder à des données qui ne sont pas les siennes et à ne pas utiliser le site à des fins commerciales ou publicitaires non autorisées. YogaOps peut suspendre ou supprimer un compte en cas de manquement, après information du client.
 
-4. Propriété intellectuelle
-Les contenus du site sont protégés par le droit de la propriété intellectuelle.
-Toute reproduction, adaptation ou publication, totale ou partielle, sans autorisation écrite est interdite.
+Article 5 – Contenus et propriété intellectuelle
+Les contenus du site sont protégés (voir les Mentions légales). Toute extraction ou réutilisation sans autorisation est interdite.
 
-5. Données personnelles
-Les informations collectées via les formulaires sont utilisées pour gérer les réservations, répondre aux demandes et assurer le suivi client.
-Les données sont conservées uniquement pendant la durée nécessaire à ces finalités, sauf obligation légale contraire.
+Article 6 – Responsabilité
+YogaOps met en œuvre les moyens raisonnables pour assurer le bon fonctionnement du site, sans pouvoir garantir l’absence totale d’erreur ou d’interruption. Le client est responsable de son matériel de connexion et de la protection de ses données. Les informations du blog sont données à titre informatif et ne remplacent pas un avis médical.
 
-6. Cookies et mesures d'audience
-Le site peut utiliser des cookies techniques nécessaires a son fonctionnement.
-En cas d'ajout de cookies de mesure d'audience ou marketing, un bandeau de consentement doit être mis en place.
+Article 7 – Données personnelles
+Voir la Politique de confidentialité (partie 2 de ce document).
 
-7. Médiation de la consommation
-Conformément au Code de la consommation, vous pouvez recourir gratuitement a un médiateur de la consommation en cas de litige.
-Nom et coordonnées du médiateur: à compléter.
+Article 8 – Modification et droit applicable
+YogaOps peut modifier les CGU ; la version en ligne est la seule applicable. Droit français.`;
 
-8. Contact
-Pour toute question juridique ou relative à vos données, vous pouvez contacter YogaOps via l'email indique ci-dessus.`;
+const LEGAL_NOTICE_TEMPLATE = `1. Éditeur du site
+Le site yogaops.fr est édité par :
+Dénomination : BIGANE Basma auto entrepreneuse
+Statut : micro-entreprise 
+SIRET : 99251563500017
+Adresse :  40 -52 rue Paul Cézanne Carrières-sous-Poissy (78955)
+Téléphone : 07 60 44 13 72
+E-mail : basma@yogaops.fr
+TVA : « TVA non applicable, article 293 B du CGI » 
+Directrice de la publication
+Basma BIGANE 
 
-const PRIVACY_TEMPLATE = `Politique de confidentialité
+2. Hébergeur du site
+[À COMPLÉTER : nom, adresse postale et téléphone de l’hébergeur]
 
-1. Responsable du traitement
-YogaOps, exploité en micro-entreprise. Contact : contact@yogaops.fr.
+3. Propriété intellectuelle
+L’ensemble des contenus du site (textes, photographies, illustrations, logo, vidéos, structure) est protégé par le droit de la propriété intellectuelle et appartient à YogaOps ou à ses partenaires. Toute reproduction, représentation ou adaptation, totale ou partielle, sans autorisation écrite préalable, est interdite. Crédits photos : [À COMPLÉTER].
 
-2. Données collectées
-- Création de compte : nom, prénom, adresse e-mail, téléphone, mot de passe (conservé sous forme chiffrée).
-- Réservations et achats : séances réservées, cartes de crédits, historique des paiements, acceptation des CGV (date, heure et version).
-- Formulaires de contact et d'inscription aux ateliers : les informations que vous saisissez.
-Les paiements par carte bancaire sont traités par Stripe : YogaOps ne voit ni ne conserve votre numéro de carte.
+4. Données personnelles et cookies
+Le traitement des données personnelles est décrit dans la Politique de confidentialité, accessible depuis le site.
 
-3. Finalités
-Gérer votre compte, vos réservations et vos crédits, vous envoyer les e-mails liés à vos séances (confirmation, annulation, reçu, rappel d'expiration), répondre à vos demandes et respecter nos obligations légales et comptables.
+5. Liens hypertextes
+Les liens vers d’autres sites (Instagram, LinkedIn, Facebook) sont fournis à titre d’information. YogaOps n’est pas responsable de leur contenu. Les liens vers yogaops.fr sont autorisés ; YogaOps peut demander leur retrait.
 
-4. Cookies
-Le site utilise uniquement des cookies strictement nécessaires à son fonctionnement (session de connexion à votre compte). Aucun cookie de mesure d'audience ni de publicité n'est déposé.
+6. Droit applicable
+Le site est soumis au droit français.`;
 
-5. Durée de conservation
-Vos données sont conservées pendant la durée de la relation commerciale, puis pendant les durées légales applicables (par exemple pour les pièces comptables).
+const PRIVACY_TEMPLATE = `Qui est responsable de vos données ?
+YogaOps, Basma BIGANE , basma@yogaops.fr.
 
-6. Vos droits
-Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, d'opposition, de limitation et de portabilité de vos données. Pour les exercer, écrivez à contact@yogaops.fr. Vous pouvez aussi adresser une réclamation à la CNIL (www.cnil.fr).`;
+Quelles données sont collectées ?
+•	À la création de compte et à la réservation : nom, prénom, adresse e-mail, numéro de téléphone (pour WhatsApp, en cas de cours individuel).
+•	Historique des réservations, des crédits et des achats.
+•	Messages envoyés via le formulaire de contact ou par WhatsApp.
+•	Paiement : géré par Stripe (qui peut traiter certaines données hors de l’Union européenne avec les garanties prévues par le RGPD). YogaOps ne conserve pas les numéros de carte bancaire.
+•	Données de santé : YogaOps n’en demande pas systématiquement. Si vous en communiquez pour adapter une séance (blessure, grossesse), elles restent confidentielles et ne sont utilisées que pour cet usage.
+
+Pourquoi et sur quelle base légale ?
+•	Gérer votre compte, vos réservations et vos paiements : exécution du contrat.
+•	Répondre à vos messages : exécution de mesures précontractuelles ou intérêt légitime.
+•	Envoyer des informations sur les séances et ateliers : votre consentement ou, pour les clientes, l’intérêt légitime (désinscription possible à tout moment).
+•	Respecter les obligations comptables et légales : obligation légale.
+
+Qui reçoit vos données ?
+Seuls YogaOps et ses prestataires techniques, dans la limite de leurs missions : hébergeur du site, prestataire de paiement, outil de visioconférence, outil d’envoi d’e-mails . Aucune vente de données.
+
+Combien de temps ?
+•	Compte et historique : pendant la relation commerciale, puis 3 ans après le dernier contact.
+•	Factures et pièces comptables : 10 ans (obligation légale).
+•	Messages de contact : 3 ans maximum.
+
+Vos droits
+Vous pouvez demander l’accès, la rectification, l’effacement, la limitation, la portabilité de vos données et vous opposer à leur traitement, en écrivant à basma@yogaops.fr. Une réponse est donnée dans un délai d’un mois. Vous pouvez aussi introduire une réclamation auprès de la CNIL (cnil.fr).
+
+Cookies
+[À COMPLÉTER avec le développeur : liste des cookies réellement utilisés.] Les cookies strictement nécessaires (connexion au compte, panier, sécurité) ne demandent pas de consentement. Les cookies de mesure d’audience ou de publicité sont déposés uniquement après votre accord, via le bandeau cookies. Vous pouvez les refuser ou les supprimer à tout moment dans les paramètres de votre navigateur.`;
 
 /** Phrase affichée sous le prix de chaque cours, avec un lien vers les cartes. */
 export const DEFAULT_COURSE_CREDITS_TEXT = "Des cartes de crédits sont aussi disponibles.";
@@ -259,6 +284,7 @@ export type LandingContent = {
   extraOfferPrice: string;
   extraOfferButtonLabel: string;
   extraOfferButtonUrl: string;
+  siteCopyJson: string;
   updatedAt?: string;
 };
 
@@ -332,7 +358,7 @@ const HERO_COPY_VERSION = "2026-12-accueil";
 export const defaultLandingContent: LandingContent = {
   heroTitle: "La pause qui vous fait souffler",
   heroSubtitle:
-    "Pour toutes les femmes derrière un écran — avec un espace pensé pour celles de la tech",
+    "Yoga en ligne pour femmes qui travaillent derrière un écran & les femmes qui travaillent dans la tech.",
   heroImage1Url:
     "https://images.pexels.com/photos/4050315/pexels-photo-4050315.jpeg?auto=compress&cs=tinysrgb&w=1200",
   heroImage2Url:
@@ -345,14 +371,15 @@ export const defaultLandingContent: LandingContent = {
     "https://images.pexels.com/photos/3822622/pexels-photo-3822622.jpeg?auto=compress&cs=tinysrgb&w=1200",
   heroIntro:
     "Des séances de mouvement, de respiration et de relâchement, pour souffler sans quitter votre poste. Pas de posture parfaite à atteindre. Pas de discours à suivre. Juste une vraie pause, opérationnelle.",
-  whyTitle: "Un espace pour ralentir",
+  whyTitle: "Votre journée avance. Votre corps, lui, attend toujours sa pause.",
   whyParagraphs: [
-    "Entre écrans, réunions et responsabilités, le rythme du quotidien laisse peu de place pour souffler.",
-    "YogaOps est un espace pour revenir à l'essentiel : respirer, relâcher, se recentrer.",
-    "Des séances courtes, accessibles et sans performance, conçues pour s'intégrer naturellement dans vos journées.",
+    "Réunions, messages, tickets, deadlines. Vous enchaînez, et le déjeuner devient souvent le seul vrai break — quand il a lieu.",
+    "Pendant ce temps, le corps encaisse : nuque et épaules crispées, dos fatigué, hanches raides, respiration courte, et cette sensation de ne jamais vraiment décrocher.",
+    "YogaOps a été pensé pour ça : une pause simple, accessible et efficace, entre midi et deux.",
+    "Pas besoin d'être sportive. Pas besoin d'être souple. Juste quelques minutes pour relâcher la pression et remettre le corps en mouvement.",
   ],
-  formatTitle: "Des séances adaptées à votre rythme",
-  formatText: "Et à votre emploi du temps.",
+  formatTitle: "Nos cours",
+  formatText: "Des séances adaptées à votre rythme & à votre emploi du temps : Mobilité douce, yoga sur chaise , Hatha , flow ...",
   formatItems: [
     "Cours en ligne",
     "Petits groupes",
@@ -360,14 +387,14 @@ export const defaultLandingContent: LandingContent = {
     "Yoga en entreprise sur demande",
   ],
   techWomenLabel: "Femmes de la tech",
-  techWomenTitle: "Une attention particulière aux femmes de la tech",
+  techWomenTitle: "Un espace rien qu'à vous",
   techWomenParagraphs: [
-    "Dev, PM, data, RH tech, freelances… Le quotidien de la tech ajoute souvent une couche : environnements majoritairement masculins, charge mentale liée à la disponibilité permanente, sentiment de devoir constamment prouver sa légitimité.",
-    "YogaOps propose un créneau et un espace pensés spécifiquement pour les femmes de la tech — un moment où souffler ne demande aucune justification.",
+    "Dev, BA, PM, data, freelances IT… Dans la tech, on encaisse souvent une couche en plus : des environnements majoritairement masculins, une charge mentale liée à la disponibilité permanente, et ce sentiment de devoir sans cesse prouver sa légitimité.",
+    "Ici, pas besoin de justifier votre pause. Un créneau, un espace, pensés pour vous — entre femmes qui vivent le même quotidien.",
   ],
   techWomenCtaLabel: "Réserver le cours du vendredi",
   offerCollectiveLabel: "Séances collectives — en ligne",
-  offerCollectiveTitle: "Votre pause opérationnelle",
+  offerCollectiveTitle: "Pour les femmes qui travaillent derrière un écran.",
   offerCollectiveDescription: "",
   offerCollectiveMeta: [
     "Mardi midi",
@@ -380,7 +407,7 @@ export const defaultLandingContent: LandingContent = {
   techWomenOfferImageUrl:
     "https://images.pexels.com/photos/3822622/pexels-photo-3822622.jpeg?auto=compress&cs=tinysrgb&w=1200",
   offerTechLabel: "Séances collectives du vendredi — en ligne",
-  offerTechTitle: "Votre reset, entre femmes tech",
+  offerTechTitle: "Pour les femmes qui travaillent dans la tech.",
   offerTechDescription: "",
   offerTechMeta: [
     "Vendredi midi",
@@ -390,7 +417,7 @@ export const defaultLandingContent: LandingContent = {
     "Séance à l'unité : 12 €",
   ],
   offerIndividualLabel: "Accompagnement individuel",
-  offerIndividualTitle: "Votre pause, sur-mesure",
+  offerIndividualTitle: "Une séance rien que pour vous !",
   offerIndividualDescription: "",
   offerIndividualMeta: [
     "1h",
@@ -405,12 +432,14 @@ export const defaultLandingContent: LandingContent = {
     "déconnecter des écrans",
   outdoorMessage:
     "retrouver du calme et de la clarté mentale",
-  firstSessionOffer: "Votre première vraie pause offerte\nSans engagement",
-  socialProofTitle: "Expériences vécues",
+  firstSessionOffer: "Sans engagement",
+  socialProofTitle: "Elles en parlent mieux que moi",
   socialProofItems: [
-    "Super cours ! Basma explique très bien, c'est facile à suivre et très relaxant. Je recommande. – Julia",
-    "Chaque séance est adaptée à mes besoins. Un vrai moment pour moi. – Maha",
-    "Je pratique entre midi et deux depuis plusieurs mois. Une vraie parenthèse de calme dans mes journées. – AB",
+    "Super cours ! Basma explique très bien les mouvements, c'est facile à suivre et très relaxant. Je recommande. Julia (Senior HR Specialist)",
+    "Chaque séance est adaptée à mes besoins. J'en ressors plus détendue et apaisée. Maha (Consultante IT)",
+    "Une belle parenthèse pendant ma pause déjeuner, pour se recentrer, relâcher les tensions et repartir pleine d'énergie. Merci pour ce moment ! Alison (Staffing Manager)",
+    "Basma prend toujours le temps d'expliquer chaque mouvement avec clarté et bienveillance. Son énergie apaisante crée une vraie parenthèse de calme. Un vrai plaisir de suivre ses séances ! Katherine (Digital Talent Acquisition Business Partner)",
+    "Les séances sont devenues une véritable parenthèse de calme et de bien-être dans mes journées. A.B (Consultante IT)",
   ],
   chairYogaTitle: "Yoga en entreprise",
   chairYogaText:
@@ -426,27 +455,30 @@ export const defaultLandingContent: LandingContent = {
   entreprisesHeroTitle:
     "Offrez à vos équipes une vraie pause, sans qu'elles quittent leur poste",
   entreprisesHeroText:
-    "Les journées en entreprise tech et digitale sont denses : sprints, deadlines, réunions à la chaîne. YogaOps propose des séances de mouvement et de respiration directement intégrées à la journée de travail — en ligne ou sur site.",
+    "Le quotidien professionnel de chaque entreprise est rythmé par des défis, des objectifs et des responsabilités. YogaOps accompagne les organisations en proposant des séances de yoga sur chaise, de mouvement et de respiration, directement intégrées à la journée de travail, en ligne ou sur site.",
   entreprisesWhyTitle: "Pourquoi le proposer à vos équipes",
   entreprisesWhyItems: [
-    "Prévenir les tensions liées à la sédentarité et au travail d'écran prolonge",
-    "Offrir une vraie coupure au milieu d'une journée chargée, sans organisation complexe",
-    "Renforcer la marque employeur et l'attention portée au bien-être au travail",
-    "Un format particulièrement pertinent pour les équipes avec une forte proportion de femmes dans la tech",
+    "Prévenir les tensions liées à la sédentarité et au travail prolongé sur écran.",
+    "Favoriser le bien-être et la détente tout au long de la journée.",
+    "Améliorer la qualité de vie au travail (QVCT) grâce à des pauses actives accessibles.",
+    "Renforcer votre démarche RSE en plaçant l'humain au cœur de vos engagements.",
+    "Valoriser votre marque employeur avec une attention concrète portée aux collaborateurs.",
+    "Faciliter la participation de tous : sans niveau requis, sans matériel et sans organisation complexe",
   ],
-  entreprisesHowTitle: "Comment ca fonctionne",
+  entreprisesHowTitle: "Comment intégrer YogaOps à votre entreprise ?",
   entreprisesHowItems: [
-    "Séances ponctuelles ou programme sur plusieurs semaines",
-    "Format 30 à 45 minutes, en ligne ou sur site",
-    "Adapte au niveau et au rythme de vos équipes, aucune expérience requise",
+    "Durée : séances de 30 à 40 minutes.",
+    "Format : en ligne partout en France ou en présentiel dans les Yvelines (78).",
+    "Fréquence : séances ponctuelles ou programmes sur plusieurs semaines.",
+    "Accessibilité : des séances adaptées au niveau et au rythme de vos équipes, sans expérience préalable requise.",
   ],
-  entreprisesCtaLabel: "Demander une pause sur mesure pour mon équipe",
+  entreprisesCtaLabel: "Demander un devis",
   ateliersPageTitle: "Des temps forts autour de ce qui pèse le plus dans votre quotidien",
   ateliersPageIntro:
     "Au-delà des séances régulières, les ateliers YogaOps prennent le temps d'aller plus loin sur une thématique précise.",
   ateliersWorkshops: serializeWorkshopItems(defaultWorkshopItems),
   ateliersAnnounceText:
-    "Les prochains ateliers, dates et lieux, seront annonces très prochainement. Envie d'être prévenue en priorité ?",
+    "Les prochains ateliers, dates et lieux, seront annoncés très prochainement. Envie d'être prévenue en priorité ?",
   ateliersSignupTitle: "Être informée des prochaines dates",
   ateliersSignupButtonLabel: "Être informée des prochaines dates",
   ateliersBlogTitle: "Le blog YogaOps",
@@ -460,25 +492,26 @@ export const defaultLandingContent: LandingContent = {
     "https://images.pexels.com/photos/3822863/pexels-photo-3822863.jpeg?auto=compress&cs=tinysrgb&w=800",
   teacherBioTitle: "Une pratique ancrée dans la vraie vie",
   teacherBioText:
-    "Je suis Basma. Recruteuse IT freelance. Certifiée en Hatha, Vinyasa et Nidra. Formée au mouvement, à la respiration et au relâchement.\n\nJ'ai passé plusieurs années dans le recrutement tech. Les écrans. Les réunions, les entretiens qui s'enchaînent. Une charge mentale qui ne s'arrête jamais vraiment.\n\nLe mouvement et la respiration m'ont appris à prendre soin de moi. Entre deux appels, dans des journées qui ne laissaient aucune place pour souffler.\n\nEn en parlant autour de moi, j'ai compris que je n'étais pas la seule. Beaucoup de femmes du digital et de la tech vivent le même rythme, sans espace pour le relâcher.\n\nYogaOps est né de ce constat.",
-  practicalInfoTitle: "Ce que ces séances vous apportent",
+    "Je suis Basma, recruteuse freelance et professeure de yoga, certifiée en Hatha, Vinyasa et Nidra, et formée au mouvement, à la respiration et au relâchement.\n\nJ'ai passé plusieurs années dans le recrutement tech, au rythme des écrans, des réunions et des entretiens qui s'enchaînent. Des journées intenses, une charge mentale importante et peu de place pour souffler.\n\nC'est le mouvement et la respiration qui m'ont appris à retrouver des moments de pause, même au cœur des journées les plus chargées.\n\nEn partageant cette expérience autour de moi, j'ai réalisé que beaucoup de femmes, notamment dans les secteurs du digital et de la tech, ressentaient ce même besoin.\n\nC'est de ce constat qu'est né YogaOps : rendre le mouvement et le bien-être accessibles au quotidien professionnel, sans avoir à bouleverser nos habitudes de travail.",
+  practicalInfoTitle: "Ce que vous ressentez après une séance",
   practicalInfoItems: [
-    "Apaisement du stress et de la charge mentale",
-    "Détente profonde du corps",
-    "Amélioration de la posture au quotidien",
-    "Souplesse et tonicité en douceur",
-    "Clarté mentale et énergie renouvelée",
+    "Nuque, épaules et dos relâchés",
+    "Une mobilité retrouvée après plusieurs heures assise",
+    "Une respiration plus ample, plus calme",
+    "La pression de la matinée qui redescend",
+    "Le reste de la journée abordé avec plus d'énergie et de clarté",
+    "L'écran quitté avec un corps plus léger",
   ],
-  finalCtaTitle: "Prête à faire une vraie pause ?",
-  finalCtaText: "Première séance offerte",
-  finalCtaButtonLabel: "Réserver ma pause découverte",
+  finalCtaTitle: "Votre corps a besoin d’une vraie pause.",
+  finalCtaText: "Bouger, respirer, relâcher les tensions et continuer votre journée avec plus de confort.",
+  finalCtaButtonLabel: "Réserver ma séance",
   footerAddress: "Carrières-sous-Poissy",
   footerPhone: "07 60 44 13 72",
   footerEmail: "basma@yogaops.fr",
-  facebookUrl: "https://www.facebook.com/",
-  instagramUrl: "https://www.instagram.com/",
+  facebookUrl: "https://www.facebook.com/profile.php?id=61575038380799",
+  instagramUrl: "https://www.instagram.com/basma_okl/",
   tiktokUrl: "https://www.tiktok.com/",
-  linkedinUrl: "https://www.linkedin.com/",
+  linkedinUrl: "https://www.linkedin.com/company/yogaops/",
   cgvContent:
     CGV_TEMPLATE,
   cguContent:
@@ -489,14 +522,15 @@ export const defaultLandingContent: LandingContent = {
   offerCollectiveSchedule: "Mardi, 12h20 à 13h",
   offerTechSchedule: "Vendredi, 12h20 à 13h",
   offerIndividualSchedule: "Créneaux à fixer via WhatsApp",
-  offerCollectiveCredits: DEFAULT_COURSE_CREDITS_TEXT,
-  offerTechCredits: DEFAULT_COURSE_CREDITS_TEXT,
-  offerIndividualCredits: DEFAULT_COURSE_CREDITS_TEXT,
+  offerCollectiveCredits: "Cartes de crédits disponibles",
+  offerTechCredits: "Cartes de crédits disponibles",
+  offerIndividualCredits: "Cartes de crédits disponibles",
   extraOfferTitle: "",
   extraOfferDescription: "",
   extraOfferPrice: "",
   extraOfferButtonLabel: "",
   extraOfferButtonUrl: "",
+  siteCopyJson: "",
   updatedAt: "",
 };
 
@@ -650,6 +684,7 @@ async function ensureLandingContentTableInner() {
     "reserverTechWomenMatch",
     "heroCopyVersion",
     "spellingVersion",
+    "siteCopyJson",
   ];
 
   for (const column of requiredColumns) {
@@ -846,6 +881,7 @@ type LandingRow = {
   extraOfferPrice: string;
   extraOfferButtonLabel: string;
   extraOfferButtonUrl: string;
+  siteCopyJson: string;
   updatedAt?: string;
 };
 
@@ -1268,6 +1304,7 @@ const LANDING_COLUMNS = new Set<string>([
   "extraOfferPrice",
   "extraOfferButtonLabel",
   "extraOfferButtonUrl",
+  "siteCopyJson",
 ]);
 
 /** Met à jour seulement les champs envoyés. Le reste de la ligne n'est pas réécrit. */
@@ -1438,6 +1475,7 @@ export async function getLandingContent(): Promise<LandingContent> {
     extraOfferPrice: row.extraOfferPrice || "",
     extraOfferButtonLabel: row.extraOfferButtonLabel || "",
     extraOfferButtonUrl: row.extraOfferButtonUrl || "",
+    siteCopyJson: row.siteCopyJson || "",
     updatedAt: row.updatedAt || "",
   };
 }

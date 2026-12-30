@@ -7,6 +7,7 @@ import { SiteNav } from "@/components/site-nav";
 import { BlogContent } from "@/components/blog-content";
 import { getPublishedBlogPostBySlug } from "@/lib/blog";
 import { withImageCacheBust } from "@/lib/landing-content";
+import { getSiteCopy } from "@/lib/site-copy";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -47,6 +48,7 @@ export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const post = await getPublishedBlogPostBySlug(slug);
   if (!post) notFound();
+  const copy = await getSiteCopy();
   const coverSrc = post.coverImage
     ? withImageCacheBust(post.coverImage, post.updatedAt)
     : "";
@@ -80,7 +82,7 @@ export default async function BlogPostPage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
         />
         <Link href="/blog" className="brand-btn-secondary brand-btn-sm inline-block rounded-md px-3 py-1">
-          Retour au blog
+          {copy.pages.blogBackLabel}
         </Link>
         <article className="brand-card mt-4 rounded-xl p-6">
           {coverSrc ? (

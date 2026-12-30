@@ -21,7 +21,9 @@ const adminItems = [
   { href: "/admin/planning", label: "Planning" },
   { href: "/admin/clients", label: "Clients" },
   { href: "/admin/reservations", label: "Réservations" },
+  { href: "/admin/tarifs", label: "Tarifs et conditions" },
   { href: "/admin/textes-legaux", label: "Textes légaux" },
+  { href: "/admin/menu", label: "Menu et pied de page" },
 ];
 
 function NavLinks({

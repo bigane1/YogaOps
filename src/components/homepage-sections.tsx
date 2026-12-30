@@ -9,6 +9,7 @@ import { stripContactLabel } from "@/lib/contact-links";
 import type { HomepageSectionId } from "@/lib/homepage-sections-config";
 import type { LandingContent } from "@/lib/landing-content";
 import type { Offers } from "@/lib/offers";
+import { getSiteCopy } from "@/lib/site-copy";
 
 export type HomepageSectionsProps = {
   landing: LandingContent;
@@ -44,7 +45,7 @@ function RevealBlock({
   );
 }
 
-export function HomepageSection({
+export async function HomepageSection({
   id,
   props,
 }: {
@@ -63,6 +64,7 @@ export function HomepageSection({
     offers,
     reveal = false,
   } = props;
+  const copy = await getSiteCopy();
 
   switch (id) {
     case "hero":
@@ -71,7 +73,7 @@ export function HomepageSection({
           <RevealBlock reveal={reveal} onceKey="hero" className="mx-auto w-full max-w-5xl px-5 md:px-8">
             <div className="grid w-full items-center gap-10 md:grid-cols-2">
               <div className="order-2 md:order-1">
-                <SectionLabel>YogaOps</SectionLabel>
+                <SectionLabel>{copy.pages.heroLabel}</SectionLabel>
                 <h1 className="section-title mt-3">{landing.heroTitle}</h1>
                 <p className="font-display mt-4 text-xl font-medium leading-snug text-[var(--foreground)] md:text-2xl">
                   {landing.heroSubtitle}
@@ -101,7 +103,7 @@ export function HomepageSection({
                     <img
                       key={heroBannerSrc}
                       src={heroBannerSrc}
-                      alt="Femme active en posture de yoga douce"
+                      alt={copy.alts.hero}
                       className="h-full w-full object-cover"
                       loading="eager"
                     />
@@ -155,7 +157,7 @@ export function HomepageSection({
                 audience={offers.collective.audience}
                 description={offers.collective.description}
                 imageUrl={collectiveOfferSrc}
-                imageAlt="Séances collectives de yoga en ligne"
+                imageAlt={copy.alts.collective}
                 meta={offers.collective.meta}
                 href={offers.collective.href}
               />
@@ -164,7 +166,7 @@ export function HomepageSection({
                 audience={offers.techWomen.audience}
                 description={offers.techWomen.description}
                 imageUrl={techWomenOfferSrc}
-                imageAlt="Cours collectif du vendredi en ligne"
+                imageAlt={copy.alts.techWomen}
                 meta={offers.techWomen.meta}
                 href={offers.techWomen.href}
               />
@@ -173,7 +175,7 @@ export function HomepageSection({
                 audience={offers.individual.audience}
                 description={offers.individual.description}
                 imageUrl={individualOfferSrc}
-                imageAlt="Accompagnement individuel en yoga"
+                imageAlt={copy.alts.individual}
                 meta={offers.individual.meta}
                 href={offers.individual.href}
                 external={offers.individual.external}
@@ -186,7 +188,7 @@ export function HomepageSection({
                 audience={offers.collective.audience}
                 description={offers.collective.description}
                 imageUrl={collectiveOfferSrc}
-                imageAlt="Séances collectives de yoga en ligne"
+                imageAlt={copy.alts.collective}
                 meta={offers.collective.meta}
                 href={offers.collective.href}
               />
@@ -195,7 +197,7 @@ export function HomepageSection({
                 audience={offers.techWomen.audience}
                 description={offers.techWomen.description}
                 imageUrl={techWomenOfferSrc}
-                imageAlt="Cours collectif du vendredi en ligne"
+                imageAlt={copy.alts.techWomen}
                 meta={offers.techWomen.meta}
                 href={offers.techWomen.href}
               />
@@ -204,7 +206,7 @@ export function HomepageSection({
                 audience={offers.individual.audience}
                 description={offers.individual.description}
                 imageUrl={individualOfferSrc}
-                imageAlt="Accompagnement individuel en yoga"
+                imageAlt={copy.alts.individual}
                 meta={offers.individual.meta}
                 href={offers.individual.href}
                 external={offers.individual.external}
@@ -219,7 +221,7 @@ export function HomepageSection({
       return (
         <section id="pourquoi" className="section-block">
           <RevealBlock reveal={reveal} onceKey="pourquoi" className="mx-auto w-full max-w-3xl px-5 md:px-8">
-            <SectionLabel>Pourquoi YogaOps</SectionLabel>
+            <SectionLabel>{copy.pages.whyLabel}</SectionLabel>
             <h2 className="section-title mt-3">{landing.whyTitle}</h2>
             <div className="mt-6 space-y-4 text-[var(--muted)] leading-relaxed">
               {landing.whyParagraphs.map((paragraph) => (
@@ -234,7 +236,7 @@ export function HomepageSection({
       return (
         <section id="benefices" className="section-block bg-[var(--beige)]">
           <RevealBlock reveal={reveal} onceKey="benefices" className="mx-auto w-full max-w-5xl px-5 md:px-8">
-            <SectionLabel>Bénéfices</SectionLabel>
+            <SectionLabel>{copy.pages.benefitsLabel}</SectionLabel>
             <h2 className="section-title mt-3">
               {landing.practicalInfoTitle.replaceAll("—", " ").replaceAll("–", " ").replace(/ {2,}/g, " ").trim()}
             </h2>
@@ -276,14 +278,14 @@ export function HomepageSection({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={landing.teacherPhotoUrl || landing.heroImage2Url}
-                  alt="Basma, fondatrice de YogaOps"
+                  alt={copy.alts.teacher}
                   className="h-full w-full object-cover"
                   loading="lazy"
                 />
               ) : null}
             </div>
             <div>
-              <SectionLabel>À propos</SectionLabel>
+              <SectionLabel>{copy.pages.aproposLabel}</SectionLabel>
               <h1 className="section-title mt-3">{landing.teacherBioTitle}</h1>
               <div className="mt-5 space-y-4 text-[var(--muted)] leading-relaxed">
                 {bioParagraphs.map((paragraph) => (
@@ -301,7 +303,7 @@ export function HomepageSection({
           <div className="mx-auto w-full max-w-5xl px-5 md:px-8">
             <RevealBlock reveal={reveal} onceKey="temoignages">
             <div className="text-center">
-              <SectionLabel>Témoignages</SectionLabel>
+              <SectionLabel>{copy.pages.testimonialsLabel}</SectionLabel>
               <h2 className="section-title mt-3">{landing.socialProofTitle}</h2>
             </div>
             </RevealBlock>
@@ -366,11 +368,9 @@ export function HomepageSection({
         <section id="contact" className="section-block bg-[var(--beige)]">
           <RevealBlock reveal={reveal} onceKey="contact" className="mx-auto w-full max-w-5xl px-5 md:px-8">
             <div className="text-center">
-              <SectionLabel>Communauté</SectionLabel>
-              <h2 className="section-title mt-3">L&apos;univers YogaOps</h2>
-              <p className="section-subtitle mx-auto mt-3">
-                Instagram, LinkedIn, Facebook — suivez le quotidien de YogaOps.
-              </p>
+              <SectionLabel>{copy.pages.contactLabel}</SectionLabel>
+              <h2 className="section-title mt-3">{copy.pages.contactTitle}</h2>
+              <p className="section-subtitle mx-auto mt-3">{copy.pages.contactIntro}</p>
             </div>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <a
@@ -379,7 +379,7 @@ export function HomepageSection({
                 rel="noreferrer noopener"
                 className="brand-btn-secondary rounded-lg px-5 py-2.5"
               >
-                Instagram
+                {copy.pages.socialInstagram}
               </a>
               <a
                 href={landing.linkedinUrl}
@@ -387,7 +387,7 @@ export function HomepageSection({
                 rel="noreferrer noopener"
                 className="brand-btn-secondary rounded-lg px-5 py-2.5"
               >
-                LinkedIn
+                {copy.pages.socialLinkedin}
               </a>
               <a
                 href={landing.facebookUrl}
@@ -395,7 +395,7 @@ export function HomepageSection({
                 rel="noreferrer noopener"
                 className="brand-btn-secondary rounded-lg px-5 py-2.5"
               >
-                Facebook
+                {copy.pages.socialFacebook}
               </a>
             </div>
 
@@ -404,7 +404,7 @@ export function HomepageSection({
               className="mt-16 grid gap-8 md:grid-cols-2 md:items-start"
             >
               <div className="space-y-4">
-                <h3 className="font-display text-lg font-medium">Contact</h3>
+                <h3 className="font-display text-lg font-medium">{copy.pages.contactFormHeading}</h3>
                 <p className="text-sm">
                   <a href={`mailto:${contactEmail}`} className="underline decoration-[var(--brand)]">
                     {contactEmail}
@@ -415,15 +415,15 @@ export function HomepageSection({
               </div>
 
               <div className="brand-card rounded-2xl p-6">
-                <h3 className="font-display text-lg font-medium">Contact</h3>
+                <h3 className="font-display text-lg font-medium">{copy.pages.contactFormTitle}</h3>
                 {contactStatus === "ok" ? (
                   <p className="brand-alert mt-4 rounded-lg p-3 text-sm">
-                    Merci, votre message a bien été envoyé.
+                    {copy.pages.contactThanks}
                   </p>
                 ) : null}
                 {contactStatus === "error" ? (
                   <p className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                    Merci de remplir tous les champs.
+                    {copy.pages.contactError}
                   </p>
                 ) : null}
                 <form action={sendContactMessage} className="mt-4 grid gap-3">
@@ -440,25 +440,25 @@ export function HomepageSection({
                   <input
                     name="fullName"
                     required
-                    placeholder="Votre nom"
+                    placeholder={copy.pages.contactNamePlaceholder}
                     className="brand-field px-3 py-2 text-sm"
                   />
                   <input
                     name="email"
                     type="email"
                     required
-                    placeholder="Votre email"
+                    placeholder={copy.pages.contactEmailPlaceholder}
                     className="brand-field px-3 py-2 text-sm"
                   />
                   <textarea
                     name="message"
                     required
                     rows={4}
-                    placeholder="Votre message"
+                    placeholder={copy.pages.contactMessagePlaceholder}
                     className="brand-field px-3 py-2 text-sm"
                   />
                   <button type="submit" className="brand-btn brand-btn-sm w-fit rounded-lg px-4 py-2">
-                    Envoyer
+                    {copy.pages.contactSendLabel}
                   </button>
                 </form>
               </div>

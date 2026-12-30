@@ -1,6 +1,5 @@
 export const dynamic = "force-dynamic";
 
-import type { Metadata } from "next";
 import { HomepageSection } from "@/components/homepage-sections";
 import { SiteNav } from "@/components/site-nav";
 import { splitBioParagraphs } from "@/components/site-ui";
@@ -12,12 +11,11 @@ import {
   resolveHeroBannerImageUrl,
   withImageCacheBust,
 } from "@/lib/landing-content";
+import { pageMetadata } from "@/lib/page-seo";
 
-export const metadata: Metadata = {
-  title: "La pause qui vous fait souffler | YogaOps",
-  description:
-    "Des séances de mouvement, de respiration et de relâchement pour les femmes derrière un écran, avec un espace pensé pour celles de la tech.",
-};
+export async function generateMetadata() {
+  return pageMetadata("accueil");
+}
 
 export default async function AccueilPage() {
   await ensureSeedData();

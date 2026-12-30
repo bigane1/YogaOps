@@ -14,6 +14,8 @@ import {
 import { eligibilityLabel } from "@/lib/credits";
 import { cleanPackText, PACK_CATEGORY_TITLES, splitPacksByCategory } from "@/lib/credit-packs";
 import { prisma } from "@/lib/prisma";
+import { PageCopyEditor } from "@/components/page-copy-editor";
+import { getSiteCopy } from "@/lib/site-copy";
 
 const field = "brand-field rounded-md px-3 py-2 text-sm";
 
@@ -44,6 +46,7 @@ export default async function AdminCartesPage() {
     );
   }
 
+  const copy = await getSiteCopy();
   const rawPacks = await prisma.creditPack.findMany({
     where: { isSystem: false },
     include: { _count: { select: { memberCards: true } } },
@@ -69,6 +72,28 @@ export default async function AdminCartesPage() {
           indiquez-la en mois (prioritaire) ou, à défaut, en jours. Chaque réservation = 1 crédit.
         </p>
         <AdminSubnav />
+
+        <section className="brand-card mt-8 rounded-xl p-6">
+          <PageCopyEditor
+            copy={copy}
+            title="Textes de la page Cartes de crédits"
+            previewUrl="/compte/cartes"
+            seoKey="cartes"
+            pageFields={[
+              { key: "cartesTitle", label: "Titre de la page" },
+              { key: "cartesIntro", label: "Introduction", rows: 2 },
+              { key: "cartesCollectiveTitle", label: "Titre cartes collectives" },
+              { key: "cartesCollectiveInfo", label: "Texte cartes collectives", rows: 2 },
+              { key: "cartesIndividualTitle", label: "Titre cartes individuelles" },
+              { key: "cartesIndividualInfo", label: "Texte cartes individuelles", rows: 2 },
+              { key: "cartesPayLabel", label: "Bouton de paiement" },
+              { key: "cartesBoughtTitle", label: "Titre cartes déjà achetées" },
+              { key: "cartesLoginToSee", label: "Bouton connexion" },
+              { key: "cartesEmptyOwned", label: "Texte aucune carte achetée" },
+              { key: "cartesEmptyCategory", label: "Texte aucune carte disponible" },
+            ]}
+          />
+        </section>
 
         <section className="brand-card mt-8 rounded-xl p-6">
           <h2 className="text-xl font-medium" style={{ color: "var(--brand)" }}>

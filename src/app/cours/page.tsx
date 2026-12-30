@@ -1,22 +1,16 @@
 export const dynamic = "force-dynamic";
 
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, Clock, Users, Wifi, MapPin, Star } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
 import { withImageCacheBust } from "@/lib/landing-content";
+import { pageMetadata } from "@/lib/page-seo";
+import { getSiteCopy } from "@/lib/site-copy";
 import { prisma } from "@/lib/prisma";
 
-export const metadata: Metadata = {
-  title: "Nos cours de yoga - YogaOps",
-  description:
-    "Découvrez tous nos cours de yoga pour femmes : yoga bien-être, yoga dos, yoga en ligne et sur place. Bienfaits détaillés, tarifs et réservation en ligne.",
-  openGraph: {
-    title: "Nos cours de yoga - YogaOps",
-    description:
-      "Cours de yoga pour femmes : bienfaits, formats et réservation en ligne. En ligne ou en présentiel, individuel ou collectif.",
-  },
-};
+export async function generateMetadata() {
+  return pageMetadata("cours");
+}
 
 function parseBenefits(raw: string): string[] {
   return raw
@@ -26,6 +20,7 @@ function parseBenefits(raw: string): string[] {
 }
 
 export default async function CoursPage() {
+  const copy = await getSiteCopy();
   const courses = await prisma.course.findMany({
     where: { isActive: true, isWorkshop: false },
     orderBy: { createdAt: "asc" },
@@ -41,18 +36,15 @@ export default async function CoursPage() {
 
         <section className="brand-card rounded-2xl p-8 text-center">
           <h1 className="text-3xl font-semibold tracking-tight md:text-4xl" style={{ color: "var(--brand)" }}>
-            Nos cours de yoga
+            {copy.pages.coursTitle}
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl opacity-90">
-            Des séances pensées pour les femmes actives : réduire le stress, soulager le dos et retrouver de l&apos;énergie.
-            En ligne ou sur place, en solo ou en groupe.
-          </p>
+          <p className="mx-auto mt-3 max-w-2xl opacity-90">{copy.pages.coursIntro}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/reserver-une-seance" className="brand-btn rounded-lg px-5 py-2.5">
-              Réserver une séance
+              {copy.pages.coursBookLabel}
             </Link>
             <Link href="/tarifs" className="brand-btn-secondary rounded-lg px-5 py-2.5">
-              Voir les tarifs & cartes
+              {copy.pages.coursTarifsLabel}
             </Link>
           </div>
         </section>
@@ -61,12 +53,12 @@ export default async function CoursPage() {
           <section>
             <h2 className="mb-5 flex items-center gap-2 text-2xl font-semibold" style={{ color: "var(--brand)" }}>
               <Users className="h-6 w-6" />
-              Cours collectifs
+              {copy.pages.coursCollectiveTitle}
             </h2>
             <div className="grid gap-6 md:grid-cols-2">
               {collective.map((course) => (
                 <div key={course.id} className="h-full">
-                  <CourseCard course={course} />
+                  <CourseCard course={course} copy={copy.pages} />
                 </div>
               ))}
             </div>
@@ -77,12 +69,12 @@ export default async function CoursPage() {
           <section>
             <h2 className="mb-5 flex items-center gap-2 text-2xl font-semibold" style={{ color: "var(--brand)" }}>
               <Star className="h-6 w-6" />
-              Cours individuels (suivi personnalisé)
+              {copy.pages.coursIndividualTitle}
             </h2>
             <div className="grid gap-6 md:grid-cols-2">
               {individual.map((course) => (
                 <div key={course.id} className="h-full">
-                  <CourseCard course={course} />
+                  <CourseCard course={course} copy={copy.pages} />
                 </div>
               ))}
             </div>
@@ -91,13 +83,11 @@ export default async function CoursPage() {
 
         <section className="brand-card rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-semibold" style={{ color: "var(--brand)" }}>
-            Prête à commencer ?
+            {copy.pages.coursCtaTitle}
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm opacity-90">
-            Première séance offerte, sans engagement. Choisissez votre créneau et réservez en quelques clics.
-          </p>
+          <p className="mx-auto mt-3 max-w-xl text-sm opacity-90">{copy.pages.coursCtaText}</p>
           <Link href="/reserver-une-seance" className="brand-btn mt-5 inline-block rounded-lg px-5 py-2.5">
-            Voir les créneaux disponibles
+            {copy.pages.coursCtaLabel}
           </Link>
         </section>
 
@@ -106,7 +96,13 @@ export default async function CoursPage() {
   );
 }
 
-function CourseCard({ course }: { course: { title: string; description: string; benefits: string; coverImage: string; location: string; durationMin: number; priceEur: number; capacity: number; updatedAt: Date } }) {
+function CourseCard({
+  course,
+  copy,
+}: {
+  course: { title: string; description: string; benefits: string; coverImage: string; location: string; durationMin: number; priceEur: number; capacity: number; updatedAt: Date };
+  copy: Record<string, string>;
+}) {
   const benefits = parseBenefits(course.benefits);
 
   return (
@@ -134,21 +130,21 @@ function CourseCard({ course }: { course: { title: string; description: string; 
           </span>
           <span className="flex items-center gap-1">
             {course.location === "en_ligne" ? (
-              <><Wifi className="h-3.5 w-3.5" /> En ligne</>
+              <><Wifi className="h-3.5 w-3.5" /> {copy.coursOnlineLabel}</>
             ) : (
-              <><MapPin className="h-3.5 w-3.5" /> Présentiel</>
+              <><MapPin className="h-3.5 w-3.5" /> {copy.coursPresentielLabel}</>
             )}
           </span>
           <span className="flex items-center gap-1">
             <Users className="h-3.5 w-3.5" />
-            {course.capacity === 1 ? "Individuel" : `Jusqu'à ${course.capacity} personnes`}
+            {course.capacity === 1 ? copy.coursIndividualCapacity : `Jusqu'à ${course.capacity} personnes`}
           </span>
         </div>
 
         {/* Bienfaits */}
         {benefits.length > 0 && (
           <div className="mt-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-50">Bienfaits</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-50">{copy.coursBenefitsLabel}</p>
             <ul className="space-y-1.5">
               {benefits.map((b) => (
                 <li key={b} className="flex items-start gap-2 text-sm">
@@ -163,10 +159,10 @@ function CourseCard({ course }: { course: { title: string; description: string; 
         {/* Prix + CTA */}
         <div className="mt-auto flex items-center justify-between pt-5">
           <span className="text-lg font-semibold" style={{ color: "var(--brand)" }}>
-            {course.priceEur} €<span className="text-sm font-normal opacity-60"> / séance</span>
+            {course.priceEur} €<span className="text-sm font-normal opacity-60"> {copy.coursPerSession}</span>
           </span>
           <Link href="/reserver-une-seance" className="brand-btn brand-btn-sm rounded-lg px-4 py-2 text-sm">
-            Réserver
+            {copy.coursBookCardLabel}
           </Link>
         </div>
       </div>

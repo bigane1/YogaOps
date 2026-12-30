@@ -1,25 +1,18 @@
 export const dynamic = "force-dynamic";
 
-import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { getLandingContent, withImageCacheBust } from "@/lib/landing-content";
+import { pageMetadata } from "@/lib/page-seo";
+import { getSiteCopy } from "@/lib/site-copy";
 
-export const metadata: Metadata = {
-  title: "Yoga en entreprise pour équipes tech | YogaOps",
-  description:
-    "Des séances pensées pour les équipes du digital et de la tech afin de réduire la charge mentale et ramener du calme.",
-  openGraph: {
-    title: "Yoga en entreprise pour équipes tech | YogaOps",
-    description:
-      "Réduire le stress, retrouver du focus et renforcer la cohésion d'équipe.",
-    type: "website",
-    url: "/entreprise",
-  },
-};
+export async function generateMetadata() {
+  return pageMetadata("entreprise");
+}
 
 export default async function EntreprisesPage() {
   const landing = await getLandingContent();
+  const copy = await getSiteCopy();
   const enterpriseImageSrc = withImageCacheBust(
     landing.chairYogaImageUrl,
     landing.updatedAt ?? "",
@@ -37,13 +30,14 @@ export default async function EntreprisesPage() {
   return (
     <div className="page-shell">
       <SiteNav />
-      <main className="mx-auto w-full max-w-5xl px-5 py-10 md:px-8 md:py-14">
+      <main className="home-flow">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
         />
 
-        <section className="grid items-center gap-10 md:grid-cols-2">
+        <section className="section-block">
+          <div className="mx-auto grid w-full max-w-5xl items-center gap-10 px-5 md:grid-cols-2 md:px-8">
           <div>
             <h1 className="section-title">{landing.entreprisesHeroTitle}</h1>
             <p className="section-subtitle mt-4">{landing.entreprisesHeroText}</p>
@@ -57,7 +51,7 @@ export default async function EntreprisesPage() {
               <img
                 key={enterpriseImageSrc}
                 src={enterpriseImageSrc}
-                alt="Yoga en entreprise pour équipes tech"
+                alt={copy.alts.entreprise}
                 className="h-full w-full object-cover"
                 loading="lazy"
               />
@@ -67,9 +61,11 @@ export default async function EntreprisesPage() {
               </div>
             )}
           </div>
+          </div>
         </section>
 
-        <section className="pt-[clamp(3rem,8vw,5rem)]">
+        <section className="section-block">
+          <div className="mx-auto w-full max-w-5xl px-5 md:px-8">
           <h2 className="font-display text-xl font-medium">{landing.entreprisesWhyTitle}</h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {landing.entreprisesWhyItems.map((item) => (
@@ -81,9 +77,11 @@ export default async function EntreprisesPage() {
               </li>
             ))}
           </ul>
+          </div>
         </section>
 
-        <section className="mt-6 pb-[clamp(3rem,8vw,5rem)] md:mt-10">
+        <section className="section-block">
+          <div className="mx-auto w-full max-w-5xl px-5 md:px-8">
           <h2 className="font-display text-xl font-medium">{landing.entreprisesHowTitle}</h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {landing.entreprisesHowItems.map((item) => (
@@ -101,6 +99,7 @@ export default async function EntreprisesPage() {
           >
             {landing.entreprisesCtaLabel}
           </Link>
+          </div>
         </section>
       </main>
     </div>

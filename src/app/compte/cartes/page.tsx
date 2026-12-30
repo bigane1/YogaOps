@@ -10,12 +10,12 @@ import { packValidityLabel } from "@/lib/credits";
 import {
   getSellablePacks,
   packPurchaseSummary,
-  PACK_CATEGORY_INFO,
-  PACK_CATEGORY_TITLES,
   splitPacksByCategory,
   type PackCategory,
 } from "@/lib/credit-packs";
 import { getCurrentMember } from "@/lib/member-auth";
+import { pageMetadata } from "@/lib/page-seo";
+import { getSiteCopy } from "@/lib/site-copy";
 import { prisma } from "@/lib/prisma";
 import { fulfillPaidCheckoutSession } from "@/lib/stripe-fulfill";
 import { isLocalDevEnvironment } from "@/lib/stripe";
@@ -30,8 +30,13 @@ type Props = {
   }>;
 };
 
+export async function generateMetadata() {
+  return pageMetadata("cartes");
+}
+
 export default async function CartesPage({ searchParams }: Props) {
   const member = await getCurrentMember();
+  const copy = await getSiteCopy();
 
   const params = await searchParams;
   let paymentJustActivated = false;
@@ -78,7 +83,7 @@ export default async function CartesPage({ searchParams }: Props) {
                 <form action={buyCreditPack}>
                   <input type="hidden" name="packId" value={pack.id} />
                   <ConfirmPurchaseDialog
-                    triggerLabel="Payer par carte bancaire"
+                    triggerLabel={copy.pages.cartesPayLabel}
                     summary={packPurchaseSummary(pack)}
                     requireWithdrawal
                     localAction={isLocal ? grantCreditPackLocalDev : undefined}
@@ -89,7 +94,7 @@ export default async function CartesPage({ searchParams }: Props) {
                   href="/compte/connexion?next=/compte/cartes"
                   className="brand-btn inline-flex w-full justify-center rounded-lg px-4 py-2.5 text-sm"
                 >
-                  Payer par carte bancaire
+                  {copy.pages.cartesPayLabel}
                 </Link>
               )}
             </div>          </li>
@@ -102,10 +107,14 @@ export default async function CartesPage({ searchParams }: Props) {
     const list = packsByCategory[category];
     return (
       <section id={`cartes-${category === "collectif" ? "collectives" : "individuelles"}`} className="mt-8 scroll-mt-24">
-        <h2 className="font-display text-xl font-medium">{PACK_CATEGORY_TITLES[category]}</h2>
-        <p className="mt-2 text-sm text-[var(--muted)]">{PACK_CATEGORY_INFO[category]}</p>
+        <h2 className="font-display text-xl font-medium">
+          {category === "collectif" ? copy.pages.cartesCollectiveTitle : copy.pages.cartesIndividualTitle}
+        </h2>
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          {category === "collectif" ? copy.pages.cartesCollectiveInfo : copy.pages.cartesIndividualInfo}
+        </p>
         {list.length === 0 ? (
-          <p className="mt-3 text-sm text-[var(--muted)]">Aucune carte disponible pour le moment.</p>
+          <p className="mt-3 text-sm text-[var(--muted)]">{copy.pages.cartesEmptyCategory}</p>
         ) : (
           renderPackCards(list)
         )}
@@ -118,11 +127,19 @@ export default async function CartesPage({ searchParams }: Props) {
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-3xl px-5 py-10 md:px-8">
-        <h1 className="font-display text-3xl font-medium tracking-tight">Cartes de crédits</h1>
-        <p className="mt-2 text-[var(--muted)]">
-          1 crédit = 1 séance. Chaque carte est valable à partir de sa date d&apos;achat, pour la durée indiquée.
-        </p>
-        {member ? <MemberSubnav /> : null}
+        <h1 className="font-display text-3xl font-medium tracking-tight">{copy.pages.cartesTitle}</h1>
+        <p className="mt-2 text-[var(--muted)]">{copy.pages.cartesIntro}</p>
+        {member ? (
+          <MemberSubnav
+            labels={{
+              dashboard: copy.pages.memberNavDashboard,
+              cards: copy.pages.memberNavCards,
+              book: copy.pages.memberNavBook,
+              profile: copy.pages.memberNavProfile,
+              logout: copy.pages.memberLogout,
+            }}
+          />
+        ) : null}
 
         {isLocal ? (
           <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
@@ -169,16 +186,16 @@ export default async function CartesPage({ searchParams }: Props) {
         ) : null}
 
         <section id="cartes-achetees" className="mt-8 scroll-mt-24">
-          <h2 className="font-display text-xl font-medium">Cartes déjà achetées</h2>
+          <h2 className="font-display text-xl font-medium">{copy.pages.cartesBoughtTitle}</h2>
           {!member ? (
             <Link
               href="/compte/connexion?next=/compte/cartes"
               className="brand-btn mt-3 inline-flex rounded-lg px-5 py-2.5 text-sm"
             >
-              Se connecter pour voir mes cartes
+              {copy.pages.cartesLoginToSee}
             </Link>
           ) : myCards.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--muted)]">Vous n&apos;avez pas encore de carte.</p>
+            <p className="mt-3 text-sm text-[var(--muted)]">{copy.pages.cartesEmptyOwned}</p>
           ) : (
             <ul className="mt-4 space-y-2">
               {myCards.map((card) => {

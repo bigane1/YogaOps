@@ -1,33 +1,31 @@
 export const dynamic = "force-dynamic";
 
-import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { listPublishedBlogPosts } from "@/lib/blog";
 import { withImageCacheBust } from "@/lib/landing-content";
+import { pageMetadata } from "@/lib/page-seo";
+import { getSiteCopy } from "@/lib/site-copy";
 
-export const metadata: Metadata = {
-  title: "Blog yoga: stress, charge mentale | YogaOps",
-  description:
-    "Conseils pratiques pour ralentir, respirer et prendre soin de soi au quotidien.",
-};
+export async function generateMetadata() {
+  return pageMetadata("blog");
+}
 
 export default async function BlogPage() {
+  const copy = await getSiteCopy();
   const posts = await listPublishedBlogPosts();
 
   return (
     <div className="page-shell">
       <SiteNav />
       <main className="mx-auto w-full max-w-5xl px-5 py-10 md:px-8 md:py-14">
-        <h1 className="section-title">Blog YogaOps</h1>
-        <p className="section-subtitle mt-3">
-          Des conseils simples pour mieux vivre ses journées de travail
-        </p>
+        <h1 className="section-title">{copy.pages.blogTitle}</h1>
+        <p className="section-subtitle mt-3">{copy.pages.blogIntro}</p>
 
         <div className="mt-10 grid gap-5">
           {posts.length === 0 ? (
             <article className="offer-card text-[var(--muted)]">
-              Aucun article publie pour le moment.
+              {copy.pages.blogEmpty}
             </article>
           ) : (
             posts.map((post) => {
@@ -56,7 +54,7 @@ export default async function BlogPage() {
                     href={`/blog/${post.slug}`}
                     className="brand-btn-secondary brand-btn-sm mt-4 inline-flex rounded-lg px-3 py-1.5"
                   >
-                    Lire l&apos;article
+                    {copy.pages.blogReadLabel}
                   </Link>
                 </div>
               </article>

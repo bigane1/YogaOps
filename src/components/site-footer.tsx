@@ -1,43 +1,44 @@
 import Link from "next/link";
 import { stripContactLabel } from "@/lib/contact-links";
 import { getLandingContent } from "@/lib/landing-content";
+import { getSiteCopy } from "@/lib/site-copy";
 
 export async function SiteFooter() {
-  const landing = await getLandingContent();
+  const [landing, copy] = await Promise.all([getLandingContent(), getSiteCopy()]);
 
   return (
     <footer className="mt-auto border-t border-[var(--border-soft)] bg-[var(--beige)]">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 py-10 text-sm md:px-8">
         <div className="grid grid-cols-1 gap-8 text-left md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
           <div className="space-y-1 md:col-start-1 md:row-start-1">
-            <p className="font-display text-base font-medium">YogaOps</p>
+            <p className="font-display text-base font-medium">{copy.nav.brandName}</p>
             <p className="text-[var(--muted)]">{stripContactLabel(landing.footerAddress)}</p>
             <p className="text-[var(--muted)]">{stripContactLabel(landing.footerPhone)}</p>
             <p className="text-[var(--muted)]">{stripContactLabel(landing.footerEmail)}</p>
           </div>
           <div className="flex flex-col gap-1 md:col-start-2 md:row-start-1">
             <Link href="/compte" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              Mon compte
+              {copy.footer.compte}
             </Link>
             <Link href="/reserver-une-seance" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              Cours
+              {copy.footer.cours}
             </Link>
             <Link href="/compte/cartes" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              Cartes de crédits
+              {copy.footer.cartes}
             </Link>
             <Link href="/tarifs" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              Tarifs
+              {copy.footer.tarifs}
             </Link>
           </div>
           <div className="flex flex-col gap-1 md:col-start-3 md:row-start-1">
             <Link href="/a-propos-de-moi" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              Qui suis-je ?
+              {copy.footer.apropos}
             </Link>
             <Link href="/blog" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              Blog
+              {copy.footer.blog}
             </Link>
             <Link href="/contact" className="text-[var(--muted)] hover:text-[var(--foreground)]">
-              Contact
+              {copy.footer.contact}
             </Link>
           </div>
         </div>
@@ -47,7 +48,7 @@ export async function SiteFooter() {
             target="_blank"
             rel="noreferrer noopener"
             className="brand-btn-secondary inline-flex h-9 w-9 items-center justify-center rounded-full"
-            aria-label="Instagram"
+            aria-label={copy.pages.socialInstagram}
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
               <path
@@ -61,7 +62,7 @@ export async function SiteFooter() {
             target="_blank"
             rel="noreferrer noopener"
             className="brand-btn-secondary inline-flex h-9 w-9 items-center justify-center rounded-full"
-            aria-label="Facebook"
+            aria-label={copy.pages.socialFacebook}
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
               <path
@@ -75,7 +76,7 @@ export async function SiteFooter() {
             target="_blank"
             rel="noreferrer noopener"
             className="brand-btn-secondary inline-flex h-9 w-9 items-center justify-center rounded-full"
-            aria-label="LinkedIn"
+            aria-label={copy.pages.socialLinkedin}
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
               <path
@@ -90,22 +91,22 @@ export async function SiteFooter() {
           className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-[var(--border-soft)] pt-6 text-xs text-[var(--muted)]"
         >
           <Link href="/mentions-legales" className="underline underline-offset-2 hover:text-[var(--foreground)]">
-            Mentions légales
+            {copy.footer.mentions}
           </Link>
           <span aria-hidden="true">·</span>
           <Link href="/cgv" className="underline underline-offset-2 hover:text-[var(--foreground)]">
-            CGV
+            {copy.footer.cgv}
           </Link>
           <span aria-hidden="true">·</span>
           <Link href="/cgu" className="underline underline-offset-2 hover:text-[var(--foreground)]">
-            CGU
+            {copy.footer.cgu}
           </Link>
           <span aria-hidden="true">·</span>
           <Link
             href="/politique-de-confidentialite"
             className="underline underline-offset-2 hover:text-[var(--foreground)]"
           >
-            Politique de confidentialité
+            {copy.footer.privacy}
           </Link>
         </nav>      </div>
     </footer>

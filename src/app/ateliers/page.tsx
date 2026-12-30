@@ -1,6 +1,5 @@
 export const dynamic = "force-dynamic";
 
-import type { Metadata } from "next";
 import { SiteNav } from "@/components/site-nav";
 import { notifyAtelierInterest, reserveSlot } from "@/app/actions";
 import { ensureSeedData, formatDateFR } from "@/lib/db";
@@ -10,12 +9,12 @@ import {
   parseWorkshopItems,
 } from "@/lib/landing-content";
 import { prisma } from "@/lib/prisma";
+import { pageMetadata } from "@/lib/page-seo";
+import { getSiteCopy } from "@/lib/site-copy";
 
-export const metadata: Metadata = {
-  title: "Ateliers yoga | YogaOps",
-  description:
-    "Ateliers autour du stress, de la charge mentale et des transitions professionnelles.",
-};
+export async function generateMetadata() {
+  return pageMetadata("ateliers");
+}
 
 type Props = {
   searchParams: Promise<{ signup?: string }>;
@@ -27,6 +26,7 @@ export default async function AteliersPage({ searchParams }: Props) {
   await ensureSeedData();
 
   const landing = await getLandingContent();
+  const copy = await getSiteCopy();
   const workshops = parseWorkshopItems(landing.ateliersWorkshops, defaultWorkshopItems);
 
   const now = new Date();
@@ -47,7 +47,7 @@ export default async function AteliersPage({ searchParams }: Props) {
         <p className="section-subtitle mt-3">{landing.ateliersPageIntro}</p>
 
         <section className="section-block">
-          <h2 className="font-display text-xl font-medium">Ateliers</h2>
+          <h2 className="font-display text-xl font-medium">{copy.pages.ateliersHeading}</h2>
 
           {slots.length === 0 ? (
             <ul className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -74,14 +74,14 @@ export default async function AteliersPage({ searchParams }: Props) {
                       <p>{formatDateFR(slot.startsAt)}</p>
                       <p>{slot.course.durationMin} min</p>
                       <p>
-                        {slot.course.location === "en_ligne" ? "En ligne" : "Présentiel"}
+                        {slot.course.location === "en_ligne" ? copy.pages.coursOnlineLabel : copy.pages.coursPresentielLabel}
                       </p>
                       <p className="font-medium text-[var(--foreground)]">
                         {slot.course.priceEur} EUR
                       </p>
                     </div>
                     {complet ? (
-                      <p className="text-sm text-red-700">Complet</p>
+                      <p className="text-sm text-red-700">{copy.pages.ateliersFullLabel}</p>
                     ) : (
                       <form action={reserveSlot} className="mt-2 grid gap-2">
                         <input type="hidden" name="slotId" value={slot.id} />
@@ -89,21 +89,21 @@ export default async function AteliersPage({ searchParams }: Props) {
                         <input
                           name="customerName"
                           required
-                          placeholder="Votre nom"
+                          placeholder={copy.pages.contactNamePlaceholder}
                           className="brand-field px-3 py-2 text-sm"
                         />
                         <input
                           name="customerEmail"
                           type="email"
                           required
-                          placeholder="Votre email"
+                          placeholder={copy.pages.ateliersEmailPlaceholder}
                           className="brand-field px-3 py-2 text-sm"
                         />
                         <button
                           type="submit"
                           className="brand-btn brand-btn-sm w-fit rounded-lg px-4 py-2"
                         >
-                          S&apos;inscrire
+                          {copy.pages.ateliersSignupSlotLabel}
                         </button>
                       </form>
                     )}
@@ -121,12 +121,12 @@ export default async function AteliersPage({ searchParams }: Props) {
             <h3 className="font-display text-lg font-medium">{landing.ateliersSignupTitle}</h3>
             {signupStatus === "ok" ? (
               <p className="brand-alert mt-4 rounded-lg p-3 text-sm">
-                Merci, vous serez informée en priorité des prochaines dates.
+                {copy.pages.ateliersThanks}
               </p>
             ) : null}
             {signupStatus === "error" ? (
               <p className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                Merci de remplir votre prénom et votre email.
+                {copy.pages.ateliersError}
               </p>
             ) : null}
             <form action={notifyAtelierInterest} className="mt-4 grid gap-3">
@@ -136,14 +136,14 @@ export default async function AteliersPage({ searchParams }: Props) {
               <input
                 name="firstName"
                 required
-                placeholder="Votre prénom"
+                placeholder={copy.pages.ateliersFirstNamePlaceholder}
                 className="brand-field px-3 py-2 text-sm"
               />
               <input
                 name="email"
                 type="email"
                 required
-                placeholder="Votre email"
+                placeholder={copy.pages.ateliersEmailPlaceholder}
                 className="brand-field px-3 py-2 text-sm"
               />
               <button type="submit" className="brand-btn brand-btn-sm w-fit rounded-lg px-4 py-2">
@@ -151,8 +151,7 @@ export default async function AteliersPage({ searchParams }: Props) {
               </button>
             </form>
             <p className="mt-5 text-sm leading-relaxed text-[var(--muted)]">
-              Un atelier est un rendez-vous unique, avec sa date et son tarif. Les cartes de crédits
-              ne s&apos;appliquent pas aux ateliers.
+              {copy.pages.ateliersCreditsNote}
             </p>
           </div>
         </section>

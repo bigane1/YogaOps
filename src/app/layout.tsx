@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import { PageEnter } from "@/components/page-enter";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteNavLabelsProvider } from "@/components/site-nav-labels";
+import { getSiteCopy } from "@/lib/site-copy";
 import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
 import { scrollRevealBootScript } from "@/lib/scroll-reveal-memory";
 import "./globals.css";
@@ -65,11 +67,12 @@ export const viewport: Viewport = {
   themeColor: "#faf8f5",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const copy = await getSiteCopy();
   return (
     <html
       lang="fr"
@@ -80,10 +83,12 @@ export default function RootLayout({
           {scrollRevealBootScript}
         </Script>
         <PageEnter />
-        <SmoothScrollProvider>
-          <div className="flex-1">{children}</div>
-          <SiteFooter />
-        </SmoothScrollProvider>
+        <SiteNavLabelsProvider labels={copy.nav}>
+          <SmoothScrollProvider>
+            <div className="flex-1">{children}</div>
+            <SiteFooter />
+          </SmoothScrollProvider>
+        </SiteNavLabelsProvider>
       </body>
     </html>
   );
