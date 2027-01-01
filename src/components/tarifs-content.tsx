@@ -10,7 +10,7 @@ import { packValidityLabel } from "@/lib/credits";
 import { formatDurationFr, formatPriceEur, type Offers } from "@/lib/offers";
 import { RESERVER_BOOKING_GROUPS } from "@/lib/reserver-config";
 import { RichText } from "@/lib/rich-text";
-import { fillTemplate, type SiteCopy } from "@/lib/site-copy-defaults";
+import { fillTarifsTemplate, type TarifsCopy } from "@/lib/tarifs-copy";
 
 type Pack = {
   id: string;
@@ -27,9 +27,8 @@ type Props = {
   offers: Offers;
   packs: Pack[];
   discoveryPriceEur: number;
-  copy: SiteCopy["tarifs"];
+  copy: TarifsCopy;
   email: string;
-  /** Version réduite (bloc d'information sur la page Réserver). */
   compact?: boolean;
 };
 
@@ -37,7 +36,7 @@ function TarifsBlock({ children }: { onceKey: string; compact: boolean; children
   return children;
 }
 
-function packGroups(copy: SiteCopy["tarifs"]) {
+function packGroups(copy: TarifsCopy) {
   return [
     { eligibility: "collectif", title: copy.packsCollectiveTitle },
     { eligibility: "individuel", title: copy.packsIndividualTitle },
@@ -78,12 +77,9 @@ export function TarifsContent({
     withdrawalDays: WITHDRAWAL_DAYS,
     email,
   };
-  const sectionOrder = (copy.sectionOrder || "prices,cancel,withdrawal")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
 
-  const pricesSection = (
+  return (
+    <div className={`${text} text-[var(--foreground)]`}>
       <TarifsBlock onceKey="tarifs-seances" compact={compact}>
         <section className={compact ? "" : "mt-2"}>
           <H2 className={h2Class} style={{ color: "var(--brand)" }}>
@@ -101,7 +97,7 @@ export function TarifsContent({
                     <p className="font-semibold">{offer.course?.title ?? offer.title}</p>
                     <p className="text-[var(--muted)]">{unitLine(offer)}</p>
                     {group === "individual" ? (
-                      <p className="text-[var(--muted)]">{fillTemplate(copy.discoveryLabel, values)}</p>
+                      <p className="text-[var(--muted)]">{fillTarifsTemplate(copy.discoveryLabel, values)}</p>
                     ) : null}
                   </div>
                 );
@@ -146,83 +142,42 @@ export function TarifsContent({
           <div className="mt-6">
             <H3 className={h3Class}>{copy.paymentTitle}</H3>
             <RichText content={copy.paymentText} className="mt-1 text-[var(--muted)]" />
-            <p className="mt-3 text-[var(--muted)]">
-              {copy.paymentVat.includes("CGV") ? (
-                <>
-                  {copy.paymentVat.split("CGV")[0]}
-                  <Link href="/cgv" className="underline underline-offset-2">
-                    CGV
-                  </Link>
-                  {copy.paymentVat.split("CGV").slice(1).join("CGV")}
-                </>
-              ) : (
-                copy.paymentVat
-              )}
-            </p>
+            <RichText content={copy.paymentVat} className="mt-3 text-[var(--muted)]" />
           </div>
         </section>
       </TarifsBlock>
-  );
 
-  const cancelSection = (
       <TarifsBlock onceKey="tarifs-annulation" compact={compact}>
         <section id="annulation" className={`${sectionGap} scroll-mt-24`}>
           <H2 className={h2Class} style={{ color: "var(--brand)" }}>
             {copy.cancelTitle}
           </H2>
           <div className="mt-1 space-y-2 text-[var(--muted)]">
-            <RichText content={fillTemplate(copy.cancelCollective, values)} />
-            <RichText content={fillTemplate(copy.cancelIndividual, values)} />
+            <RichText content={fillTarifsTemplate(copy.cancelCollective, values)} />
+            <RichText content={fillTarifsTemplate(copy.cancelIndividual, values)} />
             <p>{copy.cancelIntro}</p>
             <ul className="list-disc space-y-0.5 pl-5">
               <li>{copy.cancelCredit}</li>
-              <li>{fillTemplate(copy.cancelUnit, values)}</li>
+              <li>{fillTarifsTemplate(copy.cancelUnit, values)}</li>
             </ul>
             <RichText content={copy.cancelByTeacher} />
           </div>
         </section>
       </TarifsBlock>
-  );
 
-  const withdrawalSection = (
       <TarifsBlock onceKey="tarifs-retractation" compact={compact}>
         <section id="retractation" className={`${sectionGap} scroll-mt-24`}>
           <H2 className={h2Class} style={{ color: "var(--brand)" }}>
             {copy.withdrawalTitle}
           </H2>
           <div className="mt-1 space-y-2 text-[var(--muted)]">
-            <RichText content={fillTemplate(copy.withdrawalIntro, values)} />
+            <RichText content={fillTarifsTemplate(copy.withdrawalIntro, values)} />
             <RichText content={copy.withdrawalUsed} />
             <RichText content={copy.withdrawalUnit} />
-            <p>
-              {fillTemplate(copy.withdrawalContact, values).includes(email) ? (
-                <>
-                  {fillTemplate(copy.withdrawalContact, values).split(email)[0]}
-                  <a href={`mailto:${email}`} className="underline underline-offset-2">
-                    {email}
-                  </a>
-                  {fillTemplate(copy.withdrawalContact, values).split(email).slice(1).join(email)}
-                </>
-              ) : (
-                fillTemplate(copy.withdrawalContact, values)
-              )}
-            </p>
+            <RichText content={fillTarifsTemplate(copy.withdrawalContact, values)} />
           </div>
         </section>
       </TarifsBlock>
-  );
-
-  const sections: Record<string, typeof pricesSection> = {
-    prices: pricesSection,
-    cancel: cancelSection,
-    withdrawal: withdrawalSection,
-  };
-
-  return (
-    <div className={`${text} text-[var(--foreground)]`}>
-      {sectionOrder.map((id) => (
-        <div key={id}>{sections[id] ?? null}</div>
-      ))}
     </div>
   );
 }

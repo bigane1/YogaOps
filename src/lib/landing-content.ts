@@ -685,6 +685,7 @@ async function ensureLandingContentTableInner() {
     "heroCopyVersion",
     "spellingVersion",
     "siteCopyJson",
+    "tarifsCopyJson",
   ];
 
   for (const column of requiredColumns) {

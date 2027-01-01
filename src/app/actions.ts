@@ -21,8 +21,7 @@ import {
   sendSubscriptionActivationEmail,
 } from "@/lib/mail";
 import { defaultLandingContent, getLandingContent, isCustomUploadedImage, isStockPlaceholderImage, updateLandingContentInDb, updateLandingFields, type LandingContent } from "@/lib/landing-content";
-import { getLegalRevision, saveLegalRevision } from "@/lib/legal-history";
-import { getSiteCopy, parseSiteCopy, saveSiteCopy, type SiteCopy } from "@/lib/site-copy";
+import { parseTarifsCopy, saveTarifsCopy, type TarifsCopy } from "@/lib/tarifs-copy";
 import { resolveHomepageSectionOrder } from "@/lib/homepage-sections-config";
 import { getCurrentMember, isMemberProfileComplete, memberDisplayName } from "@/lib/member-auth";
 import { adminError, adminOk, type AdminResult } from "@/lib/admin-result";
@@ -191,7 +190,6 @@ function revalidatePublicAndAdmin() {
   revalidatePath("/reserver-une-seance");
   revalidatePath("/tarifs");
   revalidatePath("/blog");
-  revalidatePath("/blog", "layout");
   revalidatePath("/ateliers");
   revalidatePath("/entreprise");
   revalidatePath("/cgv");
@@ -200,9 +198,6 @@ function revalidatePublicAndAdmin() {
   revalidatePath("/politique-de-confidentialite");
   revalidatePath("/compte/inscription");
   revalidatePath("/compte/cartes");
-  revalidatePath("/compte");
-  revalidatePath("/compte/connexion");
-  revalidatePath("/compte/profil");
 }
 
 export async function reserveSlot(formData: FormData) {
@@ -1561,30 +1556,6 @@ export async function updateLandingBlock(formData: FormData): Promise<LandingBlo
       if (!formData.has(field)) continue;
       (patch as Record<string, unknown>)[field] = merged[field];
     }
-    const legalKind = String(formData.get("legalKind") ?? "").trim();
-    if (legalKind && fields.length === 1) {
-      const field = fields[0];
-      const previous = String(current[field] ?? "");
-      const next = String(patch[field] ?? previous);
-      await saveLegalRevision(legalKind, previous, next);
-      const copy = await getSiteCopy();
-      const seoKey = String(formData.get("seoKey") ?? "").trim();
-      const legalTitle = String(formData.get("legalTitle") ?? "").trim();
-      if (seoKey) {
-        copy.seo[seoKey] = {
-          title: String(formData.get("seoTitle") ?? copy.seo[seoKey]?.title ?? "").trim() || copy.seo[seoKey]?.title || "",
-          description:
-            String(formData.get("seoDescription") ?? copy.seo[seoKey]?.description ?? "").trim() ||
-            copy.seo[seoKey]?.description ||
-            "",
-        };
-      }
-      if (legalKind === "cgv" && legalTitle) copy.legal.cgvTitle = legalTitle;
-      if (legalKind === "cgu" && legalTitle) copy.legal.cguTitle = legalTitle;
-      if (legalKind === "mentions" && legalTitle) copy.legal.mentionsTitle = legalTitle;
-      if (legalKind === "privacy" && legalTitle) copy.legal.privacyTitle = legalTitle;
-      await saveSiteCopy(copy);
-    }
     await updateLandingFields(patch);
     revalidatePublicAndAdmin();
     return { ok: true };
@@ -1593,63 +1564,17 @@ export async function updateLandingBlock(formData: FormData): Promise<LandingBlo
   }
 }
 
-export async function updateSiteCopy(patch: {
-  tarifs?: SiteCopy["tarifs"];
-  seo?: Record<string, { title: string; description: string }>;
-  nav?: SiteCopy["nav"];
-  footer?: SiteCopy["footer"];
-  pages?: Record<string, string>;
-  alts?: Record<string, string>;
-  legal?: Partial<SiteCopy["legal"]>;
-}): Promise<LandingBlockResult> {
+export async function updateTarifsCopy(copy: TarifsCopy): Promise<LandingBlockResult> {
   if (!(await isAdmin())) {
     return { ok: false, error: "Session expirée. Reconnectez-vous au backoffice." };
   }
   try {
-    const current = await getSiteCopy();
-    const next = parseSiteCopy(
-      JSON.stringify({
-        ...current,
-        ...patch,
-        seo: { ...current.seo, ...(patch.seo ?? {}) },
-        pages: { ...current.pages, ...(patch.pages ?? {}) },
-        alts: { ...current.alts, ...(patch.alts ?? {}) },
-        legal: { ...current.legal, ...(patch.legal ?? {}) },
-        tarifs: patch.tarifs ?? current.tarifs,
-        nav: patch.nav ?? current.nav,
-        footer: patch.footer ?? current.footer,
-      }),
-    );
-    await saveSiteCopy(next);
-    revalidatePublicAndAdmin();
+    await saveTarifsCopy(parseTarifsCopy(JSON.stringify(copy)));
+    revalidatePath("/tarifs");
+    revalidatePath("/admin/tarifs");
     return { ok: true };
   } catch {
     return { ok: false, error: "Impossible d'enregistrer. Réessayez dans un instant." };
-  }
-}
-
-export async function restoreLegalRevision(id: string): Promise<LandingBlockResult> {
-  if (!(await isAdmin())) {
-    return { ok: false, error: "Session expirée. Reconnectez-vous au backoffice." };
-  }
-  try {
-    const revision = await getLegalRevision(id);
-    if (!revision) return { ok: false, error: "Version introuvable." };
-    const fieldByKind: Record<string, keyof LandingContent> = {
-      cgv: "cgvContent",
-      cgu: "cguContent",
-      mentions: "legalNoticeContent",
-      privacy: "privacyContent",
-    };
-    const field = fieldByKind[revision.kind];
-    if (!field) return { ok: false, error: "Version introuvable." };
-    const current = await getLandingContent();
-    await saveLegalRevision(revision.kind, String(current[field] ?? ""), revision.content);
-    await updateLandingFields({ [field]: revision.content });
-    revalidatePublicAndAdmin();
-    return { ok: true };
-  } catch {
-    return { ok: false, error: "Impossible de rétablir cette version." };
   }
 }
 

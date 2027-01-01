@@ -28,8 +28,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
       const link = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (link) {
         const href = link[2];
-        const openInNewTab =
-          /^https?:\/\//i.test(href) || href.startsWith("mailto:") || isPrivacyHref(href);
+        const openInNewTab = /^https?:\/\//i.test(href) || isPrivacyHref(href);
         nodes.push(
           <a
             key={`${keyPrefix}-a-${index}`}

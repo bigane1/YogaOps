@@ -8,8 +8,6 @@ import { cookies } from "next/headers";
 import { adminLogin, createCourse, deleteCourse, updateCourse } from "@/app/actions";
 import { ensureSeedData } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
-import { PageCopyEditor } from "@/components/page-copy-editor";
-import { getSiteCopy } from "@/lib/site-copy";
 
 const fieldMd = "brand-field rounded-md px-3 py-2 text-sm";
 const fieldSm = "brand-field rounded px-2 py-1 text-sm";
@@ -48,7 +46,6 @@ export default async function AdminCoursPage({
   }
 
   const courses = await prisma.course.findMany({ where: { isActive: true }, orderBy: { createdAt: "desc" } });
-  const copy = await getSiteCopy();
 
   return (
     <div className="page-shell">
@@ -56,31 +53,6 @@ export default async function AdminCoursPage({
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <h1 className="text-3xl font-semibold tracking-tight" style={{ color: "var(--brand)" }}>Cours & créneaux</h1>
         <AdminSubnav />
-        <section className="brand-card mt-6 rounded-xl p-6">
-          <PageCopyEditor
-            copy={copy}
-            title="Textes de la page Cours"
-            previewUrl="/cours"
-            seoKey="cours"
-            pageFields={[
-              { key: "coursTitle", label: "Titre de la page" },
-              { key: "coursIntro", label: "Introduction", rows: 2 },
-              { key: "coursBookLabel", label: "Bouton Réserver une séance" },
-              { key: "coursTarifsLabel", label: "Bouton tarifs" },
-              { key: "coursCollectiveTitle", label: "Titre cours collectifs" },
-              { key: "coursIndividualTitle", label: "Titre cours individuels" },
-              { key: "coursCtaTitle", label: "Titre d'appel" },
-              { key: "coursCtaText", label: "Texte d'appel", rows: 2 },
-              { key: "coursCtaLabel", label: "Bouton d'appel" },
-              { key: "coursBenefitsLabel", label: "Libellé Bienfaits" },
-              { key: "coursBookCardLabel", label: "Bouton Réserver" },
-              { key: "coursOnlineLabel", label: "Libellé En ligne" },
-              { key: "coursPresentielLabel", label: "Libellé Présentiel" },
-              { key: "coursIndividualCapacity", label: "Libellé Individuel" },
-              { key: "coursPerSession", label: "Libellé / séance" },
-            ]}
-          />
-        </section>
 
         {one("created") ? (
           <p role="status" className="brand-badge-ok mt-4 rounded-lg px-3 py-2 text-sm">

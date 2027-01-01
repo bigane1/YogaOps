@@ -2,163 +2,162 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { updateSiteCopy } from "@/app/actions";
+import { updateTarifsCopy } from "@/app/actions";
 import { AdminDialog } from "@/components/admin-dialog";
-import type { SiteCopy } from "@/lib/site-copy-defaults";
+import type { TarifsCopy } from "@/lib/tarifs-copy";
 
 const fieldMd = "brand-field rounded-md px-3 py-2 text-sm";
 
-const TARIF_FIELDS: Array<{ key: keyof SiteCopy["tarifs"]; label: string; rows?: number }> = [
-  { key: "pageTitle", label: "Titre de la page" },
-  { key: "sectionTitle", label: "Titre de la section Tarifs" },
-  { key: "intro", label: "Introduction", rows: 3 },
-  { key: "unitTitle", label: "Titre séance à l'unité" },
-  { key: "discoveryLabel", label: "Séance découverte ({discoveryPrice})" },
-  { key: "packsTitle", label: "Titre cartes de crédits" },
-  { key: "packsCollectiveTitle", label: "Titre cartes collectives" },
-  { key: "packsIndividualTitle", label: "Titre cartes individuelles" },
-  { key: "packsAllTitle", label: "Titre cartes tous les cours" },
-  { key: "packsNote", label: "Note sur les cartes", rows: 2 },
-  { key: "buyPackLabel", label: "Bouton acheter une carte" },
-  { key: "emptyPacks", label: "Texte si aucune carte" },
-  { key: "paymentTitle", label: "Titre paiement" },
-  { key: "paymentText", label: "Texte paiement", rows: 2 },
-  { key: "paymentVat", label: "Texte TVA", rows: 2 },
-  { key: "cancelTitle", label: "Titre annulation" },
-  { key: "cancelCollective", label: "Annulation cours collectifs ({collectiveCancelHours})", rows: 2 },
-  { key: "cancelIndividual", label: "Annulation cours individuels ({individualCancelHours})", rows: 2 },
-  { key: "cancelIntro", label: "Introduction des cas d'annulation" },
-  { key: "cancelCredit", label: "Annulation payée avec un crédit", rows: 2 },
-  { key: "cancelUnit", label: "Annulation payée à l'unité ({unitCreditMonths})", rows: 2 },
-  { key: "cancelByTeacher", label: "Annulation par YogaOps", rows: 2 },
-  { key: "withdrawalTitle", label: "Titre rétractation" },
-  { key: "withdrawalIntro", label: "Rétractation ({withdrawalDays})", rows: 2 },
-  { key: "withdrawalUsed", label: "Rétractation après utilisation", rows: 3 },
-  { key: "withdrawalUnit", label: "Séance à l'unité et rétractation", rows: 2 },
-  { key: "withdrawalContact", label: "Contact rétractation ({email})" },
+const SECTIONS: Array<{
+  title: string;
+  fields: Array<{ key: keyof TarifsCopy; label: string; rows?: number }>;
+}> = [
+  {
+    title: "Titre de la page",
+    fields: [{ key: "pageTitle", label: "Titre de la page" }],
+  },
+  {
+    title: "Introduction",
+    fields: [{ key: "intro", label: "Introduction", rows: 4 }],
+  },
+  {
+    title: "Tarifs",
+    fields: [
+      { key: "sectionTitle", label: "Titre de la section" },
+      { key: "unitTitle", label: "Séance à l'unité" },
+      { key: "discoveryLabel", label: "Séance découverte", rows: 2 },
+      { key: "packsTitle", label: "Cartes de crédits" },
+      { key: "packsCollectiveTitle", label: "Cartes cours collectifs" },
+      { key: "packsIndividualTitle", label: "Cartes cours individuels" },
+      { key: "packsAllTitle", label: "Cartes tous les cours" },
+      { key: "buyPackLabel", label: "Bouton" },
+      { key: "emptyPacks", label: "Texte si aucune carte" },
+    ],
+  },
+  {
+    title: "Utilisation des cartes",
+    fields: [{ key: "packsNote", label: "Utilisation des cartes", rows: 3 }],
+  },
+  {
+    title: "Paiement",
+    fields: [
+      { key: "paymentTitle", label: "Titre" },
+      { key: "paymentText", label: "Paiement", rows: 3 },
+    ],
+  },
+  {
+    title: "Annulation par la cliente",
+    fields: [
+      { key: "cancelTitle", label: "Titre" },
+      { key: "cancelCollective", label: "Cours collectifs", rows: 3 },
+      { key: "cancelIndividual", label: "Cours individuels", rows: 3 },
+      { key: "cancelIntro", label: "Introduction" },
+      { key: "cancelCredit", label: "Séance payée avec un crédit", rows: 2 },
+      { key: "cancelUnit", label: "Séance payée à l'unité", rows: 3 },
+    ],
+  },
+  {
+    title: "Annulation par YogaOps",
+    fields: [{ key: "cancelByTeacher", label: "Annulation par YogaOps", rows: 3 }],
+  },
+  {
+    title: "Rétractation",
+    fields: [
+      { key: "withdrawalTitle", label: "Titre" },
+      { key: "withdrawalIntro", label: "Délai", rows: 3 },
+      { key: "withdrawalUsed", label: "Crédits déjà utilisés", rows: 4 },
+      { key: "withdrawalUnit", label: "Séance à l'unité", rows: 2 },
+    ],
+  },
+  {
+    title: "TVA",
+    fields: [{ key: "paymentVat", label: "TVA et lien CGV", rows: 2 }],
+  },
+  {
+    title: "Liens utiles",
+    fields: [{ key: "withdrawalContact", label: "Contact pour la rétractation", rows: 2 }],
+  },
 ];
 
-export function TarifsEditor({ copy }: { copy: SiteCopy }) {
+function wrapSelection(value: string, start: number, end: number, before: string, after: string) {
+  return `${value.slice(0, start)}${before}${value.slice(start, end) || "texte"}${after}${value.slice(end)}`;
+}
+
+export function TarifsEditor({ copy }: { copy: TarifsCopy }) {
   const router = useRouter();
-  const [tarifs, setTarifs] = useState(copy.tarifs);
-  const [seoTitle, setSeoTitle] = useState(copy.seo.tarifs.title);
-  const [seoDescription, setSeoDescription] = useState(copy.seo.tarifs.description);
+  const [tarifs, setTarifs] = useState(copy);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [preview, setPreview] = useState(false);
-  const sectionIds = (tarifs.sectionOrder || "prices,cancel,withdrawal")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-  const sectionLabels: Record<string, string> = {
-    prices: "Tarifs",
-    cancel: "Annulation",
-    withdrawal: "Rétractation",
-  };
+  const [loading, setLoading] = useState(false);
 
-  function moveSection(index: number, direction: -1 | 1) {
-    const next = [...sectionIds];
-    const target = index + direction;
-    if (target < 0 || target >= next.length) return;
-    const [item] = next.splice(index, 1);
-    next.splice(target, 0, item);
-    setTarifs((current) => ({ ...current, sectionOrder: next.join(",") }));
+  function applyMarkup(key: keyof TarifsCopy, before: string, after = "") {
+    const textarea = document.getElementById(`tarifs-${key}`) as HTMLTextAreaElement | null;
+    const current = tarifs[key] ?? "";
+    const start = textarea?.selectionStart ?? current.length;
+    const end = textarea?.selectionEnd ?? current.length;
+    setTarifs((prev) => ({ ...prev, [key]: wrapSelection(current, start, end, before, after) }));
   }
 
   async function save() {
-    const result = await updateSiteCopy({
-      tarifs,
-      seo: { tarifs: { title: seoTitle, description: seoDescription } },
-    });
+    setLoading(true);
+    setError(null);
+    const result = await updateTarifsCopy(tarifs);
+    setLoading(false);
     if (!result.ok) {
       setError(result.error);
       return;
     }
-    setMessage("La page Tarifs et conditions a été enregistrée. La page publique est à jour.");
+    setMessage("Les textes de la page Tarifs et conditions ont été enregistrés.");
     router.refresh();
   }
 
   return (
-    <div className="grid gap-3">
-      <label className="grid gap-1 text-sm">
-        Titre de l&apos;onglet
-        <input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} className={fieldMd} />
-      </label>
-      <label className="grid gap-1 text-sm">
-        Description Google
-        <textarea value={seoDescription} onChange={(e) => setSeoDescription(e.target.value)} rows={2} className={fieldMd} />
-      </label>
-      <div className="grid gap-2">
-        <p className="text-sm font-medium">Ordre des sections</p>
-        {sectionIds.map((id, index) => (
-          <div key={id} className="flex flex-wrap items-center gap-2 rounded-md border border-[var(--border-soft)] px-3 py-2 text-sm">
-            <span className="flex-1">{sectionLabels[id] ?? id}</span>
-            <button type="button" className="brand-btn-secondary rounded-md px-2 py-1 text-xs" onClick={() => moveSection(index, -1)}>
-              Monter
-            </button>
-            <button type="button" className="brand-btn-secondary rounded-md px-2 py-1 text-xs" onClick={() => moveSection(index, 1)}>
-              Descendre
-            </button>
-          </div>
-        ))}
-      </div>
-      {TARIF_FIELDS.map((field) => (
-        <label key={field.key} className="grid gap-1 text-sm">
-          {field.label}
-          {field.rows ? (
-            <textarea
-              value={tarifs[field.key]}
-              onChange={(e) => setTarifs((current) => ({ ...current, [field.key]: e.target.value }))}
-              rows={field.rows}
-              className={fieldMd}
-            />
-          ) : (
-            <input
-              value={tarifs[field.key]}
-              onChange={(e) => setTarifs((current) => ({ ...current, [field.key]: e.target.value }))}
-              className={fieldMd}
-            />
-          )}
-        </label>
+    <div className="grid gap-6">
+      <p className="text-sm text-[var(--muted)]">
+        Les prix, durées et validités restent gérés dans Cartes crédits. Un champ vide reprend le texte
+        actuellement publié. Mise en forme : gras, liste à puces, lien.
+      </p>
+      {SECTIONS.map((section) => (
+        <section key={section.title} className="grid gap-3">
+          <h2 className="text-base font-medium" style={{ color: "var(--brand)" }}>
+            {section.title}
+          </h2>
+          {section.fields.map((field) => (
+            <label key={field.key} className="grid gap-1 text-sm">
+              {field.label}
+              <span className="flex flex-wrap gap-2">
+                <button type="button" className="brand-btn-secondary rounded-md px-2 py-1 text-xs" onClick={() => applyMarkup(field.key, "**", "**")}>
+                  Gras
+                </button>
+                <button type="button" className="brand-btn-secondary rounded-md px-2 py-1 text-xs" onClick={() => applyMarkup(field.key, "\n- ", "")}>
+                  Liste
+                </button>
+                <button type="button" className="brand-btn-secondary rounded-md px-2 py-1 text-xs" onClick={() => applyMarkup(field.key, "[", "](/cgv)")}>
+                  Lien
+                </button>
+              </span>
+              <textarea
+                id={`tarifs-${field.key}`}
+                value={tarifs[field.key]}
+                rows={field.rows ?? 2}
+                onChange={(event) => setTarifs((prev) => ({ ...prev, [field.key]: event.target.value }))}
+                className={fieldMd}
+              />
+            </label>
+          ))}
+        </section>
       ))}
-      <p className="text-sm text-[var(--muted)]">
-        Mise en forme possible dans les textes : **gras**, listes avec « - », liens [texte](/cgv), titres ##.
-      </p>
-      <p className="text-sm text-[var(--muted)]">
-        Les prix, durées, places et validités affichés viennent des cours et des cartes. Modifiez-les dans Cours et Cartes crédits.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={save} className="brand-btn w-fit rounded-lg px-4 py-2 text-sm">
-          Enregistrer
-        </button>
-        <button type="button" onClick={() => setPreview((value) => !value)} className="brand-btn-secondary rounded-lg px-4 py-2 text-sm">
-          {preview ? "Masquer l'aperçu" : "Aperçu"}
-        </button>
-        <a href="/tarifs" target="_blank" rel="noreferrer" className="brand-btn-secondary rounded-lg px-4 py-2 text-sm">
-          Voir la page publique
-        </a>
-      </div>
-      {preview ? (
-        <div className="brand-card rounded-xl p-4 text-sm">
-          <p className="text-2xl font-semibold" style={{ color: "var(--brand)" }}>
-            {tarifs.pageTitle}
-          </p>
-          <p className="mt-3 font-medium">{tarifs.sectionTitle}</p>
-          <p className="mt-2 whitespace-pre-line text-[var(--muted)]">{tarifs.intro}</p>
-          <p className="mt-4 font-medium">{tarifs.cancelTitle}</p>
-          <p className="mt-2 whitespace-pre-line text-[var(--muted)]">{tarifs.cancelCollective}</p>
-          <p className="mt-4 font-medium">{tarifs.withdrawalTitle}</p>
-          <p className="mt-2 whitespace-pre-line text-[var(--muted)]">{tarifs.withdrawalIntro}</p>
-        </div>
-      ) : null}
+      <button type="button" className="brand-btn w-fit rounded-lg px-5 py-2.5 text-sm" onClick={save} disabled={loading}>
+        {loading ? "Enregistrement…" : "Enregistrer"}
+      </button>
       {message ? (
-        <AdminDialog title="Enregistrement réussi" variant="success" onClose={() => setMessage(null)}>
-          <p>{message}</p>
+        <AdminDialog title="Enregistré" variant="success" onClose={() => setMessage(null)}>
+          {message}
         </AdminDialog>
       ) : null}
       {error ? (
         <AdminDialog title="Erreur" variant="error" onClose={() => setError(null)}>
-          <p>{error}</p>
+          {error}
         </AdminDialog>
       ) : null}
     </div>

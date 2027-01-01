@@ -2,8 +2,6 @@ export const dynamic = "force-dynamic";
 
 import { updateOffer } from "@/app/actions";
 import { AdminPageFrame, isAdminLoggedIn } from "@/components/admin-page-frame";
-import { PageCopyEditor } from "@/components/page-copy-editor";
-import { getSiteCopy } from "@/lib/site-copy";
 import { ensureSeedData } from "@/lib/db";
 import { getLandingContent } from "@/lib/landing-content";
 import { getOffers, type Offer } from "@/lib/offers";
@@ -133,7 +131,6 @@ export default async function AdminReserverPage({
   const isLogged = await isAdminLoggedIn();
   const landing = isLogged ? await getLandingContent() : null;
   const offers = landing ? await getOffers(landing) : null;
-  const copy = isLogged ? await getSiteCopy() : null;
 
   const savedGroup = typeof params.offer_saved === "string" ? params.offer_saved : "";
   const errorGroup = typeof params.offer === "string" ? params.offer : "";
@@ -170,41 +167,6 @@ export default async function AdminReserverPage({
             ))}
           </section>
         </>
-      ) : null}
-      {copy ? (
-        <section className="brand-card mt-8 rounded-xl p-6">
-          <PageCopyEditor
-            copy={copy}
-            title="Libellés de la page Réserver"
-            previewUrl="/reserver-une-seance"
-            seoKey="reserver"
-            pageFields={[
-              { key: "reserverTitle", label: "Titre de la page" },
-              { key: "reserverLoginTitle", label: "Titre connexion requise" },
-              { key: "reserverLoginText", label: "Texte connexion requise", rows: 2 },
-              { key: "reserverLoginLabel", label: "Bouton Se connecter" },
-              { key: "reserverSignupLabel", label: "Bouton Créer un compte" },
-              { key: "reserverChooseTitle", label: "Titre Choisir un cours" },
-              { key: "reserverChooseText", label: "Texte Choisir un cours", rows: 2 },
-              { key: "reserverBackAccount", label: "Lien retour compte" },
-              { key: "reserverProfileTitle", label: "Titre profil incomplet" },
-              { key: "reserverProfileText", label: "Texte profil incomplet", rows: 2 },
-              { key: "reserverProfileLabel", label: "Bouton compléter le profil" },
-              { key: "reserverOfferTitle", label: "Titre offre choisie" },
-              { key: "reserverChangeOffer", label: "Lien changer d'offre" },
-              { key: "reserverSlotsTitle", label: "Titre créneaux" },
-              { key: "reserverChooseDate", label: "Libellé choisir une date" },
-              { key: "reserverChooseSlot", label: "Bouton choisir ce créneau" },
-              { key: "reserverSelectedSlot", label: "Bouton créneau sélectionné" },
-              { key: "reserverWhatsappLabel", label: "Bouton WhatsApp" },
-            ]}
-            altFields={[
-              { key: "collectiveReserver", label: "Texte alternatif cours collectif" },
-              { key: "techWomen", label: "Texte alternatif cours du vendredi" },
-              { key: "individual", label: "Texte alternatif cours individuel" },
-            ]}
-          />
-        </section>
       ) : null}
     </AdminPageFrame>
   );
