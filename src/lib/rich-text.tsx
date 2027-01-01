@@ -1,10 +1,16 @@
 import type { ReactNode } from "react";
 
 /** Les titres numérotés déjà publiés (« 1. Hébergeur ») restent du texte simple. */
+const BLOCK_MARKDOWN_RE = /(^|\n)\s{0,3}(#{1,3}\s|[-*]\s)/;
+const INLINE_MARKDOWN_RE = /\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\)/;
 const MARKDOWN_RE = /(^|\n)\s{0,3}(#{1,3}\s|[-*]\s)|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\)/;
 
 export function hasRichTextMarkup(content: string): boolean {
   return MARKDOWN_RE.test(content);
+}
+
+function isPrivacyHref(href: string): boolean {
+  return href === "/politique-de-confidentialite" || /\/politique-de-confidentialite\/?$/.test(href);
 }
 
 function renderInline(text: string, keyPrefix: string): ReactNode[] {
@@ -22,13 +28,14 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
       const link = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (link) {
         const href = link[2];
-        const external = /^https?:\/\//i.test(href) || href.startsWith("mailto:");
+        const openInNewTab =
+          /^https?:\/\//i.test(href) || href.startsWith("mailto:") || isPrivacyHref(href);
         nodes.push(
           <a
             key={`${keyPrefix}-a-${index}`}
             href={href}
             className="underline underline-offset-2"
-            {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
+            {...(openInNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           >
             {link[1]}
           </a>,
@@ -48,6 +55,10 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
 export function RichText({ content, className }: { content: string; className?: string }) {
   if (!hasRichTextMarkup(content)) {
     return <div className={className ?? "whitespace-pre-line"}>{content}</div>;
+  }
+
+  if (!BLOCK_MARKDOWN_RE.test(content) && INLINE_MARKDOWN_RE.test(content) && !/\*\*[^*]+\*\*/.test(content)) {
+    return <div className={className ?? "whitespace-pre-line"}>{renderInline(content, "plain")}</div>;
   }
 
   const blocks = content.replace(/\r\n/g, "\n").split(/\n{2,}/);

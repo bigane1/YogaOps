@@ -110,7 +110,7 @@ Article 2 – Accès au site
 Le site est accessible gratuitement, hors frais de connexion. YogaOps peut suspendre ou limiter l’accès pour maintenance ou mise à jour, sans que cela ouvre droit à indemnité. YogaOps ne garantit pas une disponibilité continue.
 
 Article 3 – Compte client
-La création de compte est réservée aux personnes majeures. Le client fournit des informations exactes et les met à jour. Il garde ses identifiants confidentiels et prévient YogaOps en cas d’usage non autorisé. Un compte est personnel et ne peut pas être cédé. Le compte client permet d’annuler une réservation dans les délais prévus par les CGV ; passé ce délai, l’annulation n’est plus possible.
+La création de compte est réservée aux personnes majeures. Le client fournit des informations exactes et les met à jour. Il garde ses identifiants confidentiels et prévient YogaOps en cas d’usage non autorisé. Un compte est personnel et ne peut pas être cédé. Le compte client permet d’annuler une réservation dans les délais prévus par les CGV ; passé ce délai (24 h avant un cours collectif, 48 h avant un cours individuel, voir les [CGV](/cgv)), l’annulation n’est plus possible.
 
 Article 4 – Utilisation correcte
 Le client s’engage à ne pas perturber le fonctionnement du site, à ne pas tenter d’accéder à des données qui ne sont pas les siennes et à ne pas utiliser le site à des fins commerciales ou publicitaires non autorisées. YogaOps peut suspendre ou supprimer un compte en cas de manquement, après information du client.
@@ -122,7 +122,7 @@ Article 6 – Responsabilité
 YogaOps met en œuvre les moyens raisonnables pour assurer le bon fonctionnement du site, sans pouvoir garantir l’absence totale d’erreur ou d’interruption. Le client est responsable de son matériel de connexion et de la protection de ses données. Les informations du blog sont données à titre informatif et ne remplacent pas un avis médical.
 
 Article 7 – Données personnelles
-Voir la Politique de confidentialité (partie 2 de ce document).
+Pour le détail du traitement de vos données, consultez notre [politique de confidentialité](/politique-de-confidentialite).
 
 Article 8 – Modification et droit applicable
 YogaOps peut modifier les CGU ; la version en ligne est la seule applicable. Droit français.`;
@@ -1327,6 +1327,31 @@ export async function updateLandingFields(
   );
 }
 
+const CGU_ARTICLE_3_OLD =
+  "Le compte client permet d’annuler une réservation dans les délais prévus par les CGV ; passé ce délai, l’annulation n’est plus possible.";
+const CGU_ARTICLE_3_NEW =
+  "Le compte client permet d’annuler une réservation dans les délais prévus par les CGV ; passé ce délai (24 h avant un cours collectif, 48 h avant un cours individuel, voir les [CGV](/cgv)), l’annulation n’est plus possible.";
+const CGU_ARTICLE_7_OLD = "Voir la Politique de confidentialité (partie 2 de ce document).";
+const CGU_ARTICLE_7_NEW =
+  "Pour le détail du traitement de vos données, consultez notre [politique de confidentialité](/politique-de-confidentialite).";
+
+/** Met à jour seulement les deux phrases CGU encore identiques au texte publié. */
+async function applyPublishedCguFixes(cguContent: string): Promise<string> {
+  if (!cguContent.includes(CGU_ARTICLE_3_OLD) && !cguContent.includes(CGU_ARTICLE_7_OLD)) {
+    return cguContent;
+  }
+  const next = cguContent.replace(CGU_ARTICLE_3_OLD, CGU_ARTICLE_3_NEW).replace(CGU_ARTICLE_7_OLD, CGU_ARTICLE_7_NEW);
+  try {
+    await prisma.$executeRawUnsafe(
+      "UPDATE LandingContent SET cguContent = ?, updatedAt = CURRENT_TIMESTAMP WHERE id = 1",
+      next,
+    );
+  } catch {
+    // La page publique affiche quand même les deux phrases corrigées.
+  }
+  return next;
+}
+
 export async function getLandingContent(): Promise<LandingContent> {
   // Lecture seule. Les anciens textes du code ne sont réécrits en base que s'ils
   // servent de secours à un champ vide, au moment de l'affichage, pas à chaque visite.
@@ -1336,6 +1361,9 @@ export async function getLandingContent(): Promise<LandingContent> {
   )) as LandingRow[];
   const row = rows?.[0];
   if (!row) return defaultLandingContent;
+  if (row.cguContent) {
+    row.cguContent = await applyPublishedCguFixes(row.cguContent);
+  }
 
   return {
     heroTitle: row.heroTitle || defaultLandingContent.heroTitle,
